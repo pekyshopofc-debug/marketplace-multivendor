@@ -17,9 +17,8 @@ export async function getSession(): Promise<User | null> {
 export async function signIn(email: string, password: string): Promise<User | null> {
   const db = getDb();
 
-  const user = db
-    .prepare('SELECT * FROM users WHERE email = ?')
-    .get(email) as any;
+  const res = await db.query('SELECT * FROM users WHERE email = $1', [email]);
+  const user = res.rows[0];
 
   if (!user) return null;
 
@@ -52,19 +51,15 @@ export async function signUp(
   const { v4: uuidv4 } = require('uuid');
 
   // Verificar se email já existe
-  const existingEmail = db
-    .prepare('SELECT id FROM users WHERE email = ?')
-    .get(email);
+  const existingEmailRes = await db.query('SELECT id FROM users WHERE email = $1', [email]);
 
-  if (existingEmail) return null;
+  if (existingEmailRes.rows.length > 0) return null;
 
   // Verificar se CPF/CNPJ já existe (para lojistas)
   if (sellerData?.document) {
-    const existingDoc = db
-      .prepare('SELECT id FROM users WHERE cpf_cnpj = ?')
-      .get(sellerData.document);
+    const existingDocRes = await db.query('SELECT id FROM users WHERE cpf_cnpj = $1', [sellerData.document]);
 
-    if (existingDoc) return null;
+    if (existingDocRes.rows.length > 0) return null;
   }
 
   // Criar novo usuário
@@ -75,10 +70,10 @@ export async function signUp(
   const allowed = ['seller', 'customer']
   const assignedRole = allowed.includes(String(role)) ? String(role) : 'seller'
 
-  db.prepare(`
+  await db.query(`
     INSERT INTO users (id, email, password, role, full_name, cpf_cnpj, phone, created_at, updated_at)
-    VALUES (?, ?, ?, ?, ?, ?, ?, datetime('now'), datetime('now'))
-  `).run(
+    VALUES ($1, $2, $3, $4, $5, $6, $7, NOW(), NOW())
+  `, [
     userId,
     email,
     hashedPassword,
@@ -86,7 +81,7 @@ export async function signUp(
     fullName,
     sellerData?.document || null,
     sellerData?.whatsapp || null
-  );
+  ]);
 
   // Se for lojista, criar a loja automaticamente
   if (assignedRole === 'seller' && sellerData?.storeName) {
@@ -99,17 +94,17 @@ export async function signUp(
       .replace(/^-+|-+$/g, '')
       + '-' + Date.now().toString(36);
 
-    db.prepare(`
+    await db.query(`
       INSERT INTO stores (id, owner_id, name, slug, email, phone, status, created_at, updated_at)
-      VALUES (?, ?, ?, ?, ?, ?, 'pending_approval', datetime('now'), datetime('now'))
-    `).run(
+      VALUES ($1, $2, $3, $4, $5, $6, 'pending_approval', NOW(), NOW())
+    `, [
       storeId,
       userId,
       sellerData.storeName,
       slug,
       email,
       sellerData.whatsapp || null
-    );
+    ]);
   }
 
   return {

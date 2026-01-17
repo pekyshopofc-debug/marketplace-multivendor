@@ -1,9 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getSession } from '@/lib/auth'
-import Database from 'better-sqlite3'
-import path from 'path'
-
-const dbPath = path.join(process.cwd(), 'database', 'marketplace.db')
+import getDb from '@/lib/db'
 
 export async function GET() {
     try {
@@ -12,8 +9,15 @@ export async function GET() {
             return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
         }
 
-        const db = new Database(dbPath)
-        const settings = db.prepare('SELECT * FROM system_settings').all()
+        const db = getDb()
+        const res = await db.query('SELECT * FROM system_settings')
+        const settings = res.rows
+
+        // Convert array of settings to object key-value
+        // SQLite might have been doing this automatically or the frontend expects array? 
+        // Based on original code `db.prepare(...).all()`, it returned an array of objects.
+        // Frontend likely iterates or reduces it. 
+        // Wait, original code returned `settings` which is `[{key, value, ...}]`. This is fine.
 
         return NextResponse.json(settings)
     } catch (error: any) {
@@ -29,17 +33,28 @@ export async function POST(request: NextRequest) {
         }
 
         const body = await request.json()
-        const db = new Database(dbPath)
+        const db = getDb() // This is the Pool
+        const client = await db.connect() // Get a client for transaction
 
-        const stmt = db.prepare('INSERT OR REPLACE INTO system_settings (key, value, updated_at) VALUES (?, ?, CURRENT_TIMESTAMP)')
+        try {
+            await client.query('BEGIN')
 
-        const transaction = db.transaction((settings: any) => {
-            for (const [key, value] of Object.entries(settings)) {
-                stmt.run(key, String(value))
+            for (const [key, value] of Object.entries(body)) {
+                await client.query(`
+                    INSERT INTO system_settings (key, value, updated_at) 
+                    VALUES ($1, $2, NOW()) 
+                    ON CONFLICT (key) 
+                    DO UPDATE SET value = EXCLUDED.value, updated_at = NOW()
+                `, [key, String(value)])
             }
-        })
 
-        transaction(body)
+            await client.query('COMMIT')
+        } catch (e) {
+            await client.query('ROLLBACK')
+            throw e
+        } finally {
+            client.release()
+        }
 
         return NextResponse.json({ success: true })
     } catch (error: any) {

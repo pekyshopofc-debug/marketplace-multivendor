@@ -40,7 +40,8 @@ export async function POST(request: Request) {
             const orderId = uuidv4()
 
             // Fetch Store API Key
-            const store = db.prepare('SELECT name, asaas_api_key FROM stores WHERE id = ?').get(storeId) as any
+            const storeRes = await db.query('SELECT name, asaas_api_key FROM stores WHERE id = $1', [storeId])
+            const store = storeRes.rows[0]
             const storeApiKey = store?.asaas_api_key
 
             let asaasPaymentId = null
@@ -117,7 +118,7 @@ export async function POST(request: Request) {
             }
 
             // 4. Save Order to DB
-            const insertOrder = db.prepare(`
+            await db.query(`
                 INSERT INTO orders (
                     id, store_id, customer_name, customer_email, customer_phone, customer_document,
                     address_street, address_number, address_complement, address_neighborhood, address_city, address_state, address_zipcode,
@@ -125,10 +126,8 @@ export async function POST(request: Request) {
                     payment_method, payment_status,
                     delivery_method, delivery_status,
                     transaction_id, payment_link
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-            `)
-
-            insertOrder.run(
+                ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21, $22)
+            `, [
                 orderId, storeId,
                 customer.name, customer.email || '', customer.phone, customer.document || '',
                 customer.street, customer.number, customer.complement || '', customer.neighborhood, customer.city, customer.state, customer.zipcode,
@@ -139,15 +138,13 @@ export async function POST(request: Request) {
                 'pending',
                 asaasPaymentId,
                 invoiceUrl
-            )
-
-            const insertItem = db.prepare(`
-                INSERT INTO order_items (id, order_id, product_id, product_title, quantity, unit_price, total_price)
-                VALUES (?, ?, ?, ?, ?, ?, ?)
-            `)
+            ])
 
             for (const item of storeItems) {
-                insertItem.run(uuidv4(), orderId, item.product_id, item.title, item.quantity, item.price, item.price * item.quantity)
+                await db.query(`
+                    INSERT INTO order_items (id, order_id, product_id, product_title, quantity, unit_price, total_price)
+                    VALUES ($1, $2, $3, $4, $5, $6, $7)
+                `, [uuidv4(), orderId, item.product_id, item.title, item.quantity, item.price, item.price * item.quantity])
             }
 
             createdOrderIds.push(orderId)

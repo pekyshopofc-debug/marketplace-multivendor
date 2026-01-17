@@ -1,9 +1,6 @@
 import { NextResponse } from 'next/server'
 import { getSession } from '@/lib/auth'
-import Database from 'better-sqlite3'
-import path from 'path'
-
-const dbPath = path.join(process.cwd(), 'database', 'marketplace.db')
+import getDb from '@/lib/db'
 
 export async function GET() {
     try {
@@ -12,8 +9,8 @@ export async function GET() {
             return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
         }
 
-        const db = new Database(dbPath)
-        const stores = db.prepare(`
+        const db = getDb()
+        const res = await db.query(`
             SELECT 
                 s.*,
                 u.full_name as owner_name,
@@ -26,7 +23,9 @@ export async function GET() {
             LEFT JOIN subscriptions sub ON s.id = sub.store_id AND sub.status IN ('active', 'trial')
             LEFT JOIN plans p ON sub.plan_id = p.id
             ORDER BY s.created_at DESC
-        `).all()
+        `)
+
+        const stores = res.rows
 
         return NextResponse.json(stores)
     } catch (error: any) {
