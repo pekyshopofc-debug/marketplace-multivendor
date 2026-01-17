@@ -1,28 +1,32 @@
-import { Pool } from 'pg';
+import { createClient } from '@supabase/supabase-js';
 
-let pool: Pool;
+// Configuração do Supabase
+// Em produção, essas variáveis devem estar definidas na Vercel
+const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || 'https://muxmdkbpjspiujzqdmjh.supabase.co';
+const supabaseKey = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 
-export function getDb() {
-  if (!pool) {
-    pool = new Pool({
-      connectionString: process.env.DATABASE_URL,
-      ssl: {
-        rejectUnauthorized: false
-      }
-    });
+if (!supabaseKey) {
+  console.error('❌ ERRO CRÍTICO: Chave do Supabase não encontrada. Configure SUPABASE_SERVICE_ROLE_KEY.');
+}
 
-    // Error handling to prevent crashing on idle timeout
-    pool.on('error', (err, client) => {
-      console.error('Unexpected error on idle client', err);
-    });
+// Cria o cliente Supabase
+// Usamos a Service Role Key no backend para ignorar RLS (Row Level Security) e ter acesso total
+export const supabase = createClient(supabaseUrl, supabaseKey || '', {
+  auth: {
+    persistSession: false, // Backend não precisa persistir sessão
   }
-  return pool;
-}
+});
 
-// Helper para consultas simples (facilita migração)
-export async function query(text: string, params?: any[]) {
-  const pool = getDb();
-  return pool.query(text, params);
-}
+/**
+ * Interface unificada para compatibilidade (opcional)
+ * Se quisermos manter o estilo db.query, teríamos que fazer um parser SQL -> Supabase,
+ * o que é inviável e propenso a falhas.
+ * 
+ * A melhor abordagem agora é EXPORTAR o supabase e corrigir os arquivos que usam db.query.
+ */
+export default supabase;
 
-export default getDb;
+// Função auxiliar para logs
+export function logError(context: string, error: any) {
+  console.error(`[Supabase Error][${context}]`, error);
+}

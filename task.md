@@ -1,0 +1,32 @@
+# Implementação Conexão via API Supabase
+
+O objetivo é substituir as chamadas diretas de SQL (`pg` / `db.query`) pelo uso da biblioteca cliente do Supabase (`@supabase/supabase-js`) via HTTP.
+
+## Configuração Inicial
+- [x] Instalar `@supabase/supabase-js`
+- [x] Configurar `src/lib/db.ts` para exportar o client Supabase
+- [ ] **Configurar Variáveis de Ambiente** (`SUPABASE_SERVICE_ROLE_KEY`)
+
+## Refatoração de Rotas (Backend)
+Substituir SQL Query por `supabase.from(...).select(...)` ou `insert/update/delete`.
+
+### Autenticação (`src/lib/auth.ts`)
+- [ ] `signIn`: Buscar usuário por email
+- [ ] `signUp`: Criar usuário e loja (transação ou chamadas sequenciais)
+
+### Admin API
+- [ ] `api/admin/stores` (Listagem de lojas)
+- [ ] `api/admin/marketplace/settings` (Configurações)
+- [ ] `api/admin/marketplace/categories` (Categorias)
+
+### Seller API
+- [ ] `api/seller/products` (CRUD Produtos)
+- [ ] `api/seller/orders` (se houver)
+
+### Checkout
+- [ ] `api/checkout` (Criação de pedidos e itens)
+
+## Verificação
+- [ ] Testar Login/Cadastro
+- [ ] Testar criação de produtos
+- [ ] Testar Checkout

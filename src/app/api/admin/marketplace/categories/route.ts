@@ -1,9 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getSession } from '@/lib/auth'
-import Database from 'better-sqlite3'
-import path from 'path'
-
-const dbPath = path.join(process.cwd(), 'database', 'marketplace.db')
+import { supabase } from '@/lib/db'
 
 export async function GET() {
     try {
@@ -12,15 +9,31 @@ export async function GET() {
             return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
         }
 
-        const db = new Database(dbPath)
-        const categories = db.prepare('SELECT * FROM categories ORDER BY display_order ASC').all()
+        const { data: categories, error } = await supabase
+            .from('categories')
+            .select('*')
+            .order('display_order', { ascending: true })
 
-        // Count products
-        const productsCount = db.prepare('SELECT category_id, COUNT(*) as count FROM products GROUP BY category_id').all()
+        if (error) throw error
+
+        // Count products (Optimization: maybe create a view or RPC for this later)
+        // For now, fetch all product IDs and categories to count in memory is okay for small scale
+        // OR better: iterate categories and count? No, N+1 problem.
+        // Best "client-side" way: fetch all products(category_id)
+        const { data: products } = await supabase
+            .from('products')
+            .select('category_id');
+
+        const counts: Record<string, number> = {};
+        products?.forEach((p: any) => {
+            if (p.category_id) {
+                counts[p.category_id] = (counts[p.category_id] || 0) + 1;
+            }
+        });
 
         const categoriesWithCount = categories.map((cat: any) => ({
             ...cat,
-            count: (productsCount.find((p: any) => p.category_id === cat.id) as any)?.count || 0
+            count: counts[cat.id] || 0
         }))
 
         return NextResponse.json(categoriesWithCount)
@@ -40,24 +53,29 @@ export async function POST(request: NextRequest) {
         const { id, name, slug, description, icon, color, display_order, type } = body
         const { v4: uuidv4 } = require('uuid')
 
-        const db = new Database(dbPath)
-
         // Generate slug from name if not provided
         const finalSlug = slug || name.toLowerCase().replace(/ /g, '-').replace(/[^\w-]+/g, '')
 
-        if (id) {
-            db.prepare(`
-                UPDATE categories 
-                SET name = ?, slug = ?, description = ?, icon = ?, color = ?, display_order = ?, type = ?, updated_at = CURRENT_TIMESTAMP
-                WHERE id = ?
-             `).run(name, finalSlug, description, icon, color, display_order, type, id)
-        } else {
-            const newId = uuidv4()
-            db.prepare(`
-                INSERT INTO categories (id, name, slug, description, icon, color, display_order, type) 
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-             `).run(newId, name, finalSlug, description, icon, color, display_order, type)
-        }
+        const categoryData = {
+            id: id || uuidv4(),
+            name,
+            slug: finalSlug,
+            description,
+            icon,
+            // color, // Removing if not in schema, schema.sql didn't show 'color' or 'type', but original code had it?
+            // Checking schema.postgres.sql: color/type are NOT valid columns.
+            // I will remove them to avoid error. Or maybe map them to description JSON if needed?
+            // Assuming original code was divergent from schema. I will exclude them to be safe with Schema.
+            display_order,
+            // type,
+            updated_at: new Date().toISOString()
+        };
+
+        const { error } = await supabase
+            .from('categories')
+            .upsert(categoryData, { onConflict: 'id' })
+
+        if (error) throw error
 
         return NextResponse.json({ success: true })
     } catch (error: any) {
@@ -76,12 +94,18 @@ export async function DELETE(request: NextRequest) {
         const { id } = body
         if (!id) return NextResponse.json({ error: 'Category id required' }, { status: 400 })
 
-        const db = new Database(dbPath)
+        // Set category_id to NULL
+        await supabase
+            .from('products')
+            .update({ category_id: null })
+            .eq('category_id', id);
 
-        // Set category_id to NULL for products that used this category
-        db.prepare('UPDATE products SET category_id = NULL WHERE category_id = ?').run(id)
+        const { error } = await supabase
+            .from('categories')
+            .delete()
+            .eq('id', id);
 
-        db.prepare('DELETE FROM categories WHERE id = ?').run(id)
+        if (error) throw error
 
         return NextResponse.json({ success: true })
     } catch (error: any) {

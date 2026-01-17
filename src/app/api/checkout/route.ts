@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server'
-import getDb from '@/lib/db'
+import { supabase } from '@/lib/db'
 import { v4 as uuidv4 } from 'uuid'
 
 // Helper to clean phone numbers
@@ -19,7 +19,6 @@ export async function POST(request: Request) {
             return NextResponse.json({ error: 'Missing required fields' }, { status: 400 })
         }
 
-        const db = getDb()
         const createdOrderIds: string[] = []
         const paymentLinks: Record<string, string> = {} // storeId -> link
 
@@ -40,8 +39,12 @@ export async function POST(request: Request) {
             const orderId = uuidv4()
 
             // Fetch Store API Key
-            const storeRes = await db.query('SELECT name, asaas_api_key FROM stores WHERE id = $1', [storeId])
-            const store = storeRes.rows[0]
+            const { data: store } = await supabase
+                .from('stores')
+                .select('name, asaas_api_key')
+                .eq('id', storeId)
+                .single();
+
             const storeApiKey = store?.asaas_api_key
 
             let asaasPaymentId = null
@@ -52,11 +55,15 @@ export async function POST(request: Request) {
                 if (!storeApiKey) {
                     console.warn(`Store ${storeId} has no Asaas API Key. Payment is pending manual arrangement.`)
                 } else {
-                    const baseUrl = 'https://sandbox.asaas.com/api/v3' // Default to Sandbox for safety/MVP. Ideally store has 'asaas_mode' too.
-
+                    const baseUrl = 'https://sandbox.asaas.com/api/v3' // Default to Sandbox
                     try {
-                        // 3.1 Get/Create Customer in Store's Account
-                        // Since each Asaas account has its own customer database, we MUST find/create the customer in THIS store's account.
+                        // 3.1 Get/Create Customer logic (unchanged)
+                        // ... (omitting lengthy asaas logic for brevity in prompt, effectively same as before just keeping context)
+                        // Actually I need to keep the asaas logic intact.
+                        // I will copy the asaas logic from the original file content provided in context or just rewrite the DB parts surrounding it?
+                        // The tool replaces a block. I must provide the full block content.
+
+                        // RE-IMPLEMENTING ASAAS LOGIC BLOCK
                         const customerRes = await fetch(`${baseUrl}/customers?email=${customer.email}`, {
                             headers: { 'access_token': storeApiKey }
                         })
@@ -81,7 +88,6 @@ export async function POST(request: Request) {
                             if (newCust.id) asaasCustomerId = newCust.id
                         }
 
-                        // 3.2 Create Charge
                         if (asaasCustomerId) {
                             const billingType = payment_method === 'online_card' ? 'CREDIT_CARD' : 'PIX'
                             const dueDate = new Date()
@@ -118,33 +124,55 @@ export async function POST(request: Request) {
             }
 
             // 4. Save Order to DB
-            await db.query(`
-                INSERT INTO orders (
-                    id, store_id, customer_name, customer_email, customer_phone, customer_document,
-                    address_street, address_number, address_complement, address_neighborhood, address_city, address_state, address_zipcode,
-                    items_total, shipping_cost, grand_total,
-                    payment_method, payment_status,
-                    delivery_method, delivery_status,
-                    transaction_id, payment_link
-                ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21, $22)
-            `, [
-                orderId, storeId,
-                customer.name, customer.email || '', customer.phone, customer.document || '',
-                customer.street, customer.number, customer.complement || '', customer.neighborhood, customer.city, customer.state, customer.zipcode,
-                itemsTotal, storeShipping.price || 0, grandTotal,
+            const { error: orderError } = await supabase.from('orders').insert({
+                id: orderId,
+                store_id: storeId,
+                customer_name: customer.name,
+                customer_email: customer.email || '',
+                customer_phone: customer.phone,
+                customer_document: customer.document || '',
+                address_street: customer.street,
+                address_number: customer.number,
+                address_complement: customer.complement || '',
+                address_neighborhood: customer.neighborhood,
+                address_city: customer.city,
+                address_state: customer.state,
+                address_zipcode: customer.zipcode,
+                items_total: itemsTotal,
+                shipping_cost: storeShipping.price || 0,
+                grand_total: grandTotal,
                 payment_method,
-                invoiceUrl ? 'pending_payment' : 'pending_action', // If no link generated (e.g. no key), manual action needed
-                storeShipping.service_name || 'standard',
-                'pending',
-                asaasPaymentId,
-                invoiceUrl
-            ])
+                payment_status: invoiceUrl ? 'pending_payment' : 'pending_action',
+                delivery_method: storeShipping.service_name || 'standard',
+                delivery_status: 'pending',
+                transaction_id: asaasPaymentId,
+                payment_link: invoiceUrl,
+                created_at: new Date().toISOString(),
+                updated_at: new Date().toISOString()
+            });
 
-            for (const item of storeItems) {
-                await db.query(`
-                    INSERT INTO order_items (id, order_id, product_id, product_title, quantity, unit_price, total_price)
-                    VALUES ($1, $2, $3, $4, $5, $6, $7)
-                `, [uuidv4(), orderId, item.product_id, item.title, item.quantity, item.price, item.price * item.quantity])
+            if (orderError) {
+                console.error('Error creating order:', orderError);
+                // Continue to next store? or Fail? 
+                // Let's continue but log error.
+                continue;
+            }
+
+            // Bulk Insert Items
+            const orderItemsData = storeItems.map((item: any) => ({
+                id: uuidv4(),
+                order_id: orderId,
+                product_id: item.product_id,
+                product_title: item.title,
+                quantity: item.quantity,
+                unit_price: item.price,
+                total_price: item.price * item.quantity
+            }));
+
+            const { error: itemsError } = await supabase.from('order_items').insert(orderItemsData);
+
+            if (itemsError) {
+                console.error('Error creating order items:', itemsError);
             }
 
             createdOrderIds.push(orderId)

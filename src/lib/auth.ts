@@ -1,6 +1,6 @@
 import { cookies } from 'next/headers';
 import bcrypt from 'bcryptjs';
-import getDb from './db';
+import { supabase } from './db';
 import { type User, createToken, verifyToken } from './jwt';
 
 export type { User };
@@ -15,13 +15,16 @@ export async function getSession(): Promise<User | null> {
 }
 
 export async function signIn(email: string, password: string): Promise<User | null> {
-  const db = getDb();
+  const { data: user, error } = await supabase
+    .from('users')
+    .select('*')
+    .eq('email', email)
+    .single();
 
-  const res = await db.query('SELECT * FROM users WHERE email = $1', [email]);
-  const user = res.rows[0];
+  if (error || !user) return null;
 
-  if (!user) return null;
-
+  // Em produção/migration real: a senha já estaria criptografada
+  // Se o usuário veio do SQLite direto, a senha está com bcrypt
   const passwordMatch = bcrypt.compareSync(password, user.password);
   if (!passwordMatch) return null;
 
@@ -47,41 +50,53 @@ export async function signUp(
   role?: string,
   sellerData?: SellerData
 ): Promise<User | null> {
-  const db = getDb();
   const { v4: uuidv4 } = require('uuid');
 
   // Verificar se email já existe
-  const existingEmailRes = await db.query('SELECT id FROM users WHERE email = $1', [email]);
+  const { data: existingUser } = await supabase
+    .from('users')
+    .select('id')
+    .eq('email', email)
+    .single();
 
-  if (existingEmailRes.rows.length > 0) return null;
+  if (existingUser) return null;
 
   // Verificar se CPF/CNPJ já existe (para lojistas)
   if (sellerData?.document) {
-    const existingDocRes = await db.query('SELECT id FROM users WHERE cpf_cnpj = $1', [sellerData.document]);
+    const { data: existingDoc } = await supabase
+      .from('users')
+      .select('id')
+      .eq('cpf_cnpj', sellerData.document)
+      .single();
 
-    if (existingDocRes.rows.length > 0) return null;
+    if (existingDoc) return null;
   }
 
   // Criar novo usuário
   const userId = uuidv4();
   const hashedPassword = bcrypt.hashSync(password, 10);
 
-  // Apenas roles permitidas via signup: 'seller' (logista) ou 'customer' (cliente final)
   const allowed = ['seller', 'customer']
   const assignedRole = allowed.includes(String(role)) ? String(role) : 'seller'
 
-  await db.query(`
-    INSERT INTO users (id, email, password, role, full_name, cpf_cnpj, phone, created_at, updated_at)
-    VALUES ($1, $2, $3, $4, $5, $6, $7, NOW(), NOW())
-  `, [
-    userId,
-    email,
-    hashedPassword,
-    assignedRole,
-    fullName,
-    sellerData?.document || null,
-    sellerData?.whatsapp || null
-  ]);
+  const { error: insertError } = await supabase
+    .from('users')
+    .insert({
+      id: userId,
+      email,
+      password: hashedPassword,
+      role: assignedRole,
+      full_name: fullName,
+      cpf_cnpj: sellerData?.document || null,
+      phone: sellerData?.whatsapp || null,
+      created_at: new Date().toISOString(),
+      updated_at: new Date().toISOString()
+    });
+
+  if (insertError) {
+    console.error('Error creating user:', insertError);
+    return null;
+  }
 
   // Se for lojista, criar a loja automaticamente
   if (assignedRole === 'seller' && sellerData?.storeName) {
@@ -94,17 +109,17 @@ export async function signUp(
       .replace(/^-+|-+$/g, '')
       + '-' + Date.now().toString(36);
 
-    await db.query(`
-      INSERT INTO stores (id, owner_id, name, slug, email, phone, status, created_at, updated_at)
-      VALUES ($1, $2, $3, $4, $5, $6, 'pending_approval', NOW(), NOW())
-    `, [
-      storeId,
-      userId,
-      sellerData.storeName,
+    await supabase.from('stores').insert({
+      id: storeId,
+      owner_id: userId,
+      name: sellerData.storeName,
       slug,
       email,
-      sellerData.whatsapp || null
-    ]);
+      phone: sellerData.whatsapp || null,
+      status: 'pending_approval',
+      created_at: new Date().toISOString(),
+      updated_at: new Date().toISOString()
+    });
   }
 
   return {
