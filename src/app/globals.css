@@ -1,0 +1,87 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    /* Creme Suave (PekyShop Background) */
+    --background: 67 23% 93%;
+    --foreground: 222.2 84% 4.9%;
+
+    /* Branco (PekyShop Cards) */
+    --card: 0 0% 100%;
+    --card-foreground: 222.2 84% 4.9%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 222.2 84% 4.9%;
+
+    /* Verde Floresta (PekyShop Primary) */
+    --primary: 132 25% 30%;
+    --primary-foreground: 0 0% 100%;
+
+    /* Amarelo Dourado (PekyShop Accent/Secondary) */
+    --secondary: 47 76% 60%;
+    --secondary-foreground: 132 25% 30%;
+    /* Texto verde sobre o amarelo */
+
+    --muted: 210 40% 96.1%;
+    --muted-foreground: 215.4 16.3% 46.9%;
+
+    --accent: 47 76% 60%;
+    --accent-foreground: 132 25% 30%;
+
+    --destructive: 0 84.2% 60.2%;
+    --destructive-foreground: 210 40% 98%;
+
+    --border: 214.3 31.8% 91.4%;
+    --input: 214.3 31.8% 91.4%;
+    --ring: 132 25% 30%;
+    /* Ring verde */
+
+    --radius: 1rem;
+  }
+
+  .dark {
+    /* Dark Mode (Adaptado para manter a identidade mas escuro) */
+    --background: 132 30% 10%;
+    /* Verde muito escuro de fundo */
+    --foreground: 210 40% 98%;
+
+    --card: 132 25% 15%;
+    /* Verde escuro para cards */
+    --card-foreground: 210 40% 98%;
+
+    --popover: 132 25% 15%;
+    --popover-foreground: 210 40% 98%;
+
+    --primary: 132 25% 40%;
+    /* Verde um pouco mais claro que o original para contraste no dark */
+    --primary-foreground: 0 0% 100%;
+
+    --secondary: 47 76% 60%;
+    /* Mantém o amarelo */
+    --secondary-foreground: 132 25% 30%;
+
+    --muted: 132 20% 20%;
+    --muted-foreground: 215 20.2% 65.1%;
+
+    --accent: 132 20% 25%;
+    --accent-foreground: 210 40% 98%;
+
+    --destructive: 0 62.8% 30.6%;
+    --destructive-foreground: 210 40% 98%;
+
+    --border: 132 20% 20%;
+    --input: 132 20% 20%;
+    --ring: 132 25% 40%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground;
+  }
+}
