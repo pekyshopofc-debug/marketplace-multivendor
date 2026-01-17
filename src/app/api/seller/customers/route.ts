@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import getDb from '@/lib/db';
+import { supabase } from '@/lib/db';
 import { getSession } from '@/lib/auth';
 import { v4 as uuidv4 } from 'uuid';
 
@@ -10,7 +10,6 @@ export async function POST(request: Request) {
         return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
-    const db = getDb();
     const body = await request.json();
 
     const { full_name, email, phone, cpf_cnpj } = body;
@@ -26,10 +25,19 @@ export async function POST(request: Request) {
         // Nota: Como é um cadastro simplificado pelo PDV, não pedimos senha. 
         // Em um sistema real, poderíamos gerar uma senha aleatória ou deixar nula se permitido.
         // Aqui usaremos 'nopassword' como placeholder.
-        db.prepare(`
-      INSERT INTO users (id, email, password, role, full_name, phone, cpf_cnpj)
-      VALUES (?, ?, ?, 'customer', ?, ?, ?)
-    `).run(id, email || `pos_${id}@marketplace.com`, 'nopassword', full_name, phone, cpf_cnpj);
+        const { error } = await supabase
+            .from('users')
+            .insert({
+                id,
+                email: email || `pos_${id}@marketplace.com`,
+                password: 'nopassword',
+                role: 'customer',
+                full_name,
+                phone,
+                cpf_cnpj
+            });
+
+        if (error) throw error;
 
         return NextResponse.json({ id, full_name, email, phone, cpf_cnpj });
     } catch (error) {

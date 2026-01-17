@@ -1,9 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getSession } from '@/lib/auth'
-import Database from 'better-sqlite3'
-import path from 'path'
-
-const dbPath = path.join(process.cwd(), 'database', 'marketplace.db')
+import { supabase } from '@/lib/db'
 
 export async function GET() {
     try {
@@ -12,8 +9,12 @@ export async function GET() {
             return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
         }
 
-        const db = new Database(dbPath)
-        const items = db.prepare('SELECT * FROM social_proof ORDER BY display_order ASC').all()
+        const { data: items, error } = await supabase
+            .from('social_proof')
+            .select('*')
+            .order('display_order', { ascending: true });
+
+        if (error) throw error;
 
         return NextResponse.json(items)
     } catch (error: any) {
@@ -30,22 +31,35 @@ export async function POST(request: NextRequest) {
 
         const body = await request.json()
         const { id, author_name, author_role, content, rating, active, avatar } = body
-        const { v4: uuidv4 } = require('uuid')
-
-        const db = new Database(dbPath)
 
         if (id) {
-            db.prepare(`
-                UPDATE social_proof 
-                SET author_name = ?, author_role = ?, content = ?, rating = ?, author_avatar = ?, is_active = ?, updated_at = CURRENT_TIMESTAMP 
-                WHERE id = ?
-            `).run(author_name, author_role, content, rating, avatar, active ? 1 : 0, id)
+            const { error } = await supabase
+                .from('social_proof')
+                .update({
+                    author_name,
+                    author_role,
+                    content,
+                    rating,
+                    author_avatar: avatar,
+                    is_active: active ? 1 : 0,
+                    updated_at: new Date().toISOString()
+                })
+                .eq('id', id);
+
+            if (error) throw error;
         } else {
-            const newId = uuidv4()
-            db.prepare(`
-                INSERT INTO social_proof (id, author_name, author_role, content, rating, author_avatar, is_active) 
-                VALUES (?, ?, ?, ?, ?, ?, ?)
-            `).run(newId, author_name, author_role, content, rating, avatar, active ? 1 : 0)
+            const { error } = await supabase
+                .from('social_proof')
+                .insert({
+                    author_name,
+                    author_role,
+                    content,
+                    rating,
+                    author_avatar: avatar,
+                    is_active: active ? 1 : 0
+                });
+
+            if (error) throw error;
         }
 
         return NextResponse.json({ success: true })

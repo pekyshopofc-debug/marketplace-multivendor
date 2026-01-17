@@ -1,9 +1,6 @@
 import { NextResponse } from 'next/server'
 import { getSession } from '@/lib/auth'
-import Database from 'better-sqlite3'
-import path from 'path'
-
-const dbPath = path.join(process.cwd(), 'database', 'marketplace.db')
+import { supabase } from '@/lib/db'
 
 export async function GET() {
     try {
@@ -12,12 +9,13 @@ export async function GET() {
             return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
         }
 
-        const db = new Database(dbPath)
-        const plans = db.prepare(`
-            SELECT * FROM plans 
-            ORDER BY display_order ASC, monthly_price ASC
-        `).all()
-        db.close()
+        const { data: plans, error } = await supabase
+            .from('plans')
+            .select('*')
+            .order('display_order', { ascending: true })
+            .order('monthly_price', { ascending: true });
+
+        if (error) throw error;
 
         return NextResponse.json(plans)
     } catch (error: any) {
@@ -41,27 +39,33 @@ export async function POST(request: Request) {
             has_featured_products, has_priority_support, is_active
         } = body
 
-        const db = new Database(dbPath)
-        const id = crypto.randomUUID()
         const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)+/g, '')
 
-        db.prepare(`
-            INSERT INTO plans (
-                id, name, slug, description, product_limit, image_per_product_limit,
-                monthly_price, quarterly_price, semiannual_price, annual_price,
-                quarterly_discount, semiannual_discount, annual_discount,
-                has_featured_products, has_priority_support, is_active
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-        `).run(
-            id, name, slug, description, product_limit, image_per_product_limit,
-            monthly_price, quarterly_price, semiannual_price, annual_price,
-            quarterly_discount, semiannual_discount, annual_discount,
-            has_featured_products ? 1 : 0, has_priority_support ? 1 : 0, is_active ? 1 : 0
-        )
+        const { data: plan, error } = await supabase
+            .from('plans')
+            .insert({
+                name,
+                slug,
+                description,
+                product_limit,
+                image_per_product_limit,
+                monthly_price,
+                quarterly_price,
+                semiannual_price,
+                annual_price,
+                quarterly_discount,
+                semiannual_discount,
+                annual_discount,
+                has_featured_products: has_featured_products ? 1 : 0,
+                has_priority_support: has_priority_support ? 1 : 0,
+                is_active: is_active ? 1 : 0
+            })
+            .select()
+            .single();
 
-        db.close()
+        if (error) throw error;
 
-        return NextResponse.json({ success: true, id })
+        return NextResponse.json({ success: true, id: plan.id })
     } catch (error: any) {
         console.error('Error creating plan:', error)
         return NextResponse.json({ error: error.message }, { status: 500 })

@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server'
-import getDb from '@/lib/db'
+import { supabase } from '@/lib/db'
 
 // GET - Public API to get live shop data for a store
 export async function GET(
@@ -7,37 +7,40 @@ export async function GET(
     { params }: { params: { storeSlug: string } }
 ) {
     try {
-        const db = getDb()
         const { storeSlug } = params
 
         // Buscar loja pelo slug
-        const store = db.prepare(`
-            SELECT id, name, slug, logo_url 
-            FROM stores 
-            WHERE slug = ? AND status = 'active'
-        `).get(storeSlug) as any
+        const { data: store } = await supabase
+            .from('stores')
+            .select('id, name, slug, logo_url')
+            .eq('slug', storeSlug)
+            .eq('status', 'active')
+            .single();
 
         if (!store) {
             return NextResponse.json({ error: 'Store not found' }, { status: 404 })
         }
 
         // Buscar configurações da live shop
-        const settings = db.prepare(`
-            SELECT * FROM live_shop_settings 
-            WHERE store_id = ? AND is_active = 1
-        `).get(store.id) as any
+        const { data: settings } = await supabase
+            .from('live_shop_settings')
+            .select('*')
+            .eq('store_id', store.id)
+            .eq('is_active', 1)
+            .single();
 
         if (!settings) {
             return NextResponse.json({ error: 'Live shop not active' }, { status: 404 })
         }
 
         // Buscar produtos da live shop
-        const products = db.prepare(`
-            SELECT id, title, price, image_url, compare_at_price
-            FROM products 
-            WHERE store_id = ? AND is_live_shop = 1 AND status = 'published'
-            ORDER BY created_at DESC
-        `).all(store.id)
+        const { data: products } = await supabase
+            .from('products')
+            .select('id, title, price, image_url, compare_at_price')
+            .eq('store_id', store.id)
+            .eq('is_live_shop', 1)
+            .eq('status', 'published')
+            .order('created_at', { ascending: false });
 
         // Gerar número fake de espectadores
         const viewerCount = Math.floor(
@@ -56,7 +59,7 @@ export async function GET(
                 pix_discount: settings.pix_discount,
                 notification_sound_url: settings.notification_sound_url
             },
-            products,
+            products: products || [],
             viewerCount
         })
     } catch (error) {

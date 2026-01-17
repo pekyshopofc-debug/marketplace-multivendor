@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server'
-import getDb from '@/lib/db'
+import { supabase } from '@/lib/db'
 import { getSession } from '@/lib/auth'
 
 // POST - Toggle product live shop status
@@ -10,7 +10,6 @@ export async function POST(request: Request) {
             return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
         }
 
-        const db = getDb()
         const { productId, isLiveShop } = await request.json()
 
         if (!productId) {
@@ -18,19 +17,31 @@ export async function POST(request: Request) {
         }
 
         // Buscar loja do usuário
-        const store = db.prepare('SELECT id FROM stores WHERE owner_id = ?').get(session.id) as any
+        const { data: store } = await supabase
+            .from('stores')
+            .select('id')
+            .eq('owner_id', session.id)
+            .single();
+
         if (!store) {
             return NextResponse.json({ error: 'Store not found' }, { status: 404 })
         }
 
         // Atualizar produto (verificar se pertence à loja)
-        const result = db.prepare(`
-            UPDATE products 
-            SET is_live_shop = ?, updated_at = CURRENT_TIMESTAMP
-            WHERE id = ? AND store_id = ?
-        `).run(isLiveShop ? 1 : 0, productId, store.id)
+        const { data, error } = await supabase
+            .from('products')
+            .update({
+                is_live_shop: isLiveShop ? 1 : 0,
+                updated_at: new Date().toISOString()
+            })
+            .eq('id', productId)
+            .eq('store_id', store.id)
+            .select();
 
-        if (result.changes === 0) {
+        if (error) throw error;
+
+        // data is array of updated rows
+        if (!data || data.length === 0) {
             return NextResponse.json({ error: 'Product not found' }, { status: 404 })
         }
 

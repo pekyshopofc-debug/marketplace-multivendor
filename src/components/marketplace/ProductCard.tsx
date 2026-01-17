@@ -25,9 +25,13 @@ export function ProductCard({ product }: { product: Product }) {
         e.preventDefault()
         e.stopPropagation()
         addToCart({
-            ...product,
-            quantity: 1, // Default to 1
-            // Mock Dimensions for Shipping Calc (since we don't have them in basic product query yet)
+            id: product.id, // Placeholder, overwritten by context
+            product_id: product.id,
+            store_id: product.store_id,
+            title: product.title,
+            price: product.price,
+            image_url: product.image_url,
+            // Mock Dimensions for Shipping Calc
             weight: 1,
             width: 20,
             height: 20,

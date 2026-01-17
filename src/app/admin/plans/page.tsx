@@ -1,19 +1,18 @@
-import getDb from '@/lib/db'
+import { supabase } from '@/lib/db'
 import PlansManager from './components/PlansManager'
 
 export default async function PlansPage() {
-    const db = getDb()
-
     // Buscar todos os planos
-    const plans = db
-        .prepare(`
-      SELECT * FROM plans
-      ORDER BY display_order ASC
-    `)
-        .all() as any[]
+    const { data: plans } = await supabase
+        .from('plans')
+        .select('*')
+        .order('display_order', { ascending: true });
+
+    // Fallback if needed
+    const safePlans = plans || [];
 
     // Converter dados para garantir compatibilidade
-    const sanitizedPlans = plans.map(p => ({
+    const sanitizedPlans = safePlans.map(p => ({
         ...p,
         monthly_price: p.monthly_price,
         quarterly_price: p.quarterly_price,

@@ -1,27 +1,31 @@
 import { NextResponse } from 'next/server'
-import getDb from '@/lib/db'
+import { supabase } from '@/lib/db'
 import { getSession } from '@/lib/auth'
 
 // GET - Listar categorias de produtos (globais + da loja)
 export async function GET(request: Request) {
     try {
-        const db = getDb()
         const session = await getSession()
-
         const { searchParams } = new URL(request.url)
         const storeId = searchParams.get('store_id')
 
         // Buscar categorias globais (store_id IS NULL) e da loja específica se informada
-        let query = `
-            SELECT * FROM product_categories 
-            WHERE is_active = 1 
-            AND (store_id IS NULL ${storeId ? 'OR store_id = ?' : ''})
-            ORDER BY display_order ASC, name ASC
-        `
+        let query = supabase
+            .from('product_categories')
+            .select('*')
+            .eq('is_active', 1)
+            .order('display_order', { ascending: true })
+            .order('name', { ascending: true });
 
-        const categories = storeId
-            ? db.prepare(query).all(storeId)
-            : db.prepare(query).all()
+        if (storeId) {
+            query = query.or(`store_id.is.null,store_id.eq.${storeId}`)
+        } else {
+            query = query.is('store_id', null)
+        }
+
+        const { data: categories, error } = await query;
+
+        if (error) throw error;
 
         return NextResponse.json(categories)
     } catch (error) {
@@ -38,7 +42,6 @@ export async function POST(request: Request) {
             return NextResponse.json({ error: 'Não autorizado' }, { status: 401 })
         }
 
-        const db = getDb()
         const body = await request.json()
         const { name, description, icon, store_id, parent_id } = body
 
@@ -46,27 +49,44 @@ export async function POST(request: Request) {
             return NextResponse.json({ error: 'Nome é obrigatório' }, { status: 400 })
         }
 
-        const { v4: uuidv4 } = require('uuid')
-        const id = uuidv4()
         const slug = name.toLowerCase()
             .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
             .replace(/[^a-z0-9]+/g, '-')
             .replace(/(^-|-$)/g, '')
 
         // Buscar próximo display_order
-        const maxOrder = db.prepare(`
-            SELECT MAX(display_order) as max FROM product_categories 
-            WHERE store_id = ? OR store_id IS NULL
-        `).get(store_id || null) as { max: number | null }
+        // We can't do MAX easily. We can fetch limit 1 ordered by desc.
+        let queryBuilder = supabase
+            .from('product_categories')
+            .select('display_order')
+            .order('display_order', { ascending: false })
+            .limit(1);
 
-        const displayOrder = (maxOrder.max || 0) + 1
+        if (store_id) {
+            queryBuilder = queryBuilder.or(`store_id.is.null,store_id.eq.${store_id}`)
+        } else {
+            queryBuilder = queryBuilder.is('store_id', null)
+        }
 
-        db.prepare(`
-            INSERT INTO product_categories (id, store_id, name, slug, description, icon, parent_id, display_order)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-        `).run(id, store_id || null, name, slug, description || null, icon || null, parent_id || null, displayOrder)
+        const { data: maxOrderData } = await queryBuilder;
+        const maxOrder = maxOrderData?.[0]?.display_order || 0;
+        const displayOrder = maxOrder + 1
 
-        const category = db.prepare('SELECT * FROM product_categories WHERE id = ?').get(id)
+        const { data: category, error } = await supabase
+            .from('product_categories')
+            .insert({
+                store_id: store_id || null,
+                name,
+                slug,
+                description: description || null,
+                icon: icon || null,
+                parent_id: parent_id || null,
+                display_order: displayOrder
+            })
+            .select()
+            .single();
+
+        if (error) throw error;
 
         return NextResponse.json(category, { status: 201 })
     } catch (error) {

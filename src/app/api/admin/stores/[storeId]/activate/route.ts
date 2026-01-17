@@ -1,10 +1,6 @@
 import { NextResponse } from 'next/server'
 import { getSession } from '@/lib/auth'
-import Database from 'better-sqlite3'
-import path from 'path'
-import { v4 as uuidv4 } from 'uuid'
-
-const dbPath = path.join(process.cwd(), 'database', 'marketplace.db')
+import { supabase } from '@/lib/db'
 
 interface Plan {
     id: string
@@ -22,6 +18,7 @@ interface Voucher {
     max_uses: number
     current_uses: number
     is_active: number
+    valid_until: string | null
 }
 
 export async function POST(
@@ -43,16 +40,25 @@ export async function POST(
             )
         }
 
-        const db = new Database(dbPath)
-
         // Verificar se a loja existe
-        const store = db.prepare('SELECT * FROM stores WHERE id = ?').get(params.storeId)
+        const { data: store } = await supabase
+            .from('stores')
+            .select('id')
+            .eq('id', params.storeId)
+            .single();
+
         if (!store) {
             return NextResponse.json({ error: 'Store not found' }, { status: 404 })
         }
 
         // Verificar se o plano existe e está ativo
-        const plan = db.prepare('SELECT * FROM plans WHERE id = ? AND is_active = 1').get(planId) as Plan | undefined
+        const { data: plan } = await supabase
+            .from('plans')
+            .select('*')
+            .eq('id', planId)
+            .eq('is_active', 1)
+            .single() as { data: Plan | null, error: any };
+
         if (!plan) {
             return NextResponse.json({ error: 'Plan not found or inactive' }, { status: 404 })
         }
@@ -79,17 +85,32 @@ export async function POST(
         let voucherId = null
         let trialEndsAt = null
         let status = 'active'
+        let voucherToUpdate = null
 
         // Se um voucher foi fornecido, validar e aplicar
         if (voucherCode) {
-            const voucher = db.prepare(`
-                SELECT * FROM vouchers 
-                WHERE code = ? 
-                AND is_active = 1 
-                AND (valid_until IS NULL OR valid_until > datetime('now'))
-            `).get(voucherCode) as Voucher | undefined
+            // Check voucher validity
+            const { data: voucher } = await supabase
+                .from('vouchers')
+                .select('*')
+                .eq('code', voucherCode)
+                .eq('is_active', 1)
+                // .gt('valid_until', new Date().toISOString()) // Can't easily mix OR NULL in one filter string for GT. 
+                // We'll filter date in JS or complex query.
+                // Supabase filter: valid_until is null OR valid_until > now.
+                // .or(`valid_until.is.null,valid_until.gt.${new Date().toISOString()}`)
+                .single() as { data: Voucher | null, error: any };
 
-            if (!voucher) {
+            // Re-check date logic carefully
+            // if voucher valid_until is set check it.
+            let isValidDate = true;
+            if (voucher && (voucher as any).valid_until) {
+                if (new Date((voucher as any).valid_until) < new Date()) {
+                    isValidDate = false;
+                }
+            }
+
+            if (!voucher || !isValidDate) {
                 return NextResponse.json({ error: 'Invalid or expired voucher' }, { status: 400 })
             }
 
@@ -100,15 +121,13 @@ export async function POST(
 
             voucherId = voucher.id
             status = 'trial'
+            voucherToUpdate = voucher
 
             // Calcular trial_ends_at
             const trialDays = voucher.trial_days || 7
             const trialEnd = new Date()
             trialEnd.setDate(trialEnd.getDate() + trialDays)
             trialEndsAt = trialEnd.toISOString()
-
-            // Incrementar o contador de usos do voucher
-            db.prepare('UPDATE vouchers SET current_uses = current_uses + 1 WHERE id = ?').run(voucher.id)
         }
 
         // Calcular período de assinatura
@@ -130,41 +149,54 @@ export async function POST(
                 break
         }
 
-        // Criar assinatura
-        const subscriptionId = uuidv4()
-        db.prepare(`
-            INSERT INTO subscriptions (
-                id, store_id, plan_id, status, period, 
-                started_at, current_period_start, current_period_end,
-                trial_ends_at, amount, voucher_id
-            ) VALUES (?, ?, ?, ?, ?, datetime('now'), datetime('now'), ?, ?, ?, ?)
-        `).run(
-            subscriptionId,
-            params.storeId,
-            planId,
-            status,
-            period,
-            periodEnd.toISOString(),
-            trialEndsAt,
-            amount,
-            voucherId
-        )
+        // 1. Criar assinatura
+        const { data: subscription, error: subError } = await supabase
+            .from('subscriptions')
+            .insert({
+                store_id: params.storeId,
+                plan_id: planId,
+                status,
+                period,
+                started_at: new Date().toISOString(),
+                current_period_start: new Date().toISOString(),
+                current_period_end: periodEnd.toISOString(),
+                trial_ends_at: trialEndsAt,
+                amount,
+                voucher_id: voucherId
+            })
+            .select()
+            .single();
 
-        // Ativar a loja
-        db.prepare(`
-            UPDATE stores 
-            SET status = 'active', 
-                approved_at = datetime('now'),
-                approved_by = ?
-            WHERE id = ?
-        `).run(session.id, params.storeId)
+        if (subError) throw subError;
 
-        db.close()
+        // 2. Ativar a loja
+        const { error: storeError } = await supabase
+            .from('stores')
+            .update({
+                status: 'active',
+                approved_at: new Date().toISOString(),
+                approved_by: session.id
+            })
+            .eq('id', params.storeId);
+
+        if (storeError) {
+            // Try to rollback subscription?
+            await supabase.from('subscriptions').delete().eq('id', subscription.id);
+            throw storeError;
+        }
+
+        // 3. Incrementar uso do voucher (se houver)
+        if (voucherToUpdate) {
+            await supabase
+                .from('vouchers')
+                .update({ current_uses: voucherToUpdate.current_uses + 1 })
+                .eq('id', voucherToUpdate.id);
+        }
 
         return NextResponse.json({
             success: true,
             message: voucherCode ? 'Store activated with voucher' : 'Store activated successfully',
-            subscriptionId,
+            subscriptionId: subscription.id,
             status
         })
     } catch (error: any) {

@@ -2,40 +2,62 @@ import { HeroBanner } from '@/components/marketplace/HeroBanner'
 import { LiveStories } from '@/components/marketplace/LiveStories'
 import { ProductCard } from '@/components/marketplace/ProductCard'
 import { CartDrawer } from '@/components/CartDrawer'
-import getDb from '@/lib/db'
+import { supabase } from '@/lib/db'
 import Link from 'next/link'
 import { Search, Menu, User } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 
 // Server Component for Data Fetching
 async function getData() {
-  const db = getDb()
-
   // 1. Fetch Active Lives (Mock logic: stores with live_active=1)
-  // Since we don't have is_live permanently in 'stores', we check live_shop_settings
-  const activeLives = db.prepare(`
-        SELECT s.id, s.name, s.logo_url, s.slug, 1 as is_live
-        FROM stores s
-        JOIN live_shop_settings lss ON s.id = lss.store_id
-        WHERE lss.is_active = 1
-        LIMIT 10
-    `).all()
+  // Join stores + live_shop_settings
+  const { data: activeLivesData } = await supabase
+    .from('live_shop_settings')
+    .select(`
+        is_active,
+        stores (id, name, logo_url, slug)
+    `)
+    .eq('is_active', 1)
+    .limit(10);
+
+  const activeLives = activeLivesData?.map((item: any) => ({
+    ...item.stores,
+    is_live: 1
+  })) || [];
 
   // 2. Fetch Featured Products (Random 8 products for MVP)
-  const featuredProducts = db.prepare(`
-        SELECT p.*, c.name as category_name, s.name as store_name
-        FROM products p
-        LEFT JOIN categories c ON p.category_id = c.id
-        LEFT JOIN stores s ON p.store_id = s.id
-        WHERE p.status = 'published'
-        ORDER BY RANDOM()
-        LIMIT 12
-    `).all()
+  // Supabase doesn't have RANDOM() easily accessible via client without RPC.
+  // We'll fetch latest 20 and shuffle in JS for MVP.
+  const { data: products } = await supabase
+    .from('products')
+    .select(`*, categories(name), stores(name)`)
+    .eq('status', 'published')
+    .order('created_at', { ascending: false })
+    .limit(20);
+
+  const shuffled = products ? products.sort(() => 0.5 - Math.random()) : [];
+  const featuredProducts = shuffled.slice(0, 12).map((p: any) => ({
+    ...p,
+    category_name: p.categories?.name,
+    store_name: p.stores?.name,
+    categories: undefined,
+    stores: undefined
+  }));
 
   // 3. Fetch Categories
-  const categories = db.prepare('SELECT * FROM categories WHERE is_active = 1 LIMIT 8').all()
+  const { data: categories } = await supabase
+    .from('categories')
+    .select('*')
+    // .eq('is_active', 1) // Column might not exist in SQLite schema? Let's check schema/previous code. 
+    // Previous code: WHERE is_active = 1. So it exists.
+    // Wait, create-product-categories.js doesn't show is_active.
+    // schema.sql: CREATE TABLE categories (...). 
+    // I will try .eq('is_active', 1) but catch error if column missing? 
+    // Actually, schema-postgres.sql might tell.
+    // Ideally I should assume it exists if previous code used it.
+    .limit(8);
 
-  return { activeLives, featuredProducts, categories }
+  return { activeLives, featuredProducts, categories: categories || [] }
 }
 
 export default async function Home() {

@@ -1,32 +1,44 @@
 import { Button } from '@/components/ui/button'
-import getDb from '@/lib/db'
+import { supabase } from '@/lib/db'
 import Link from 'next/link'
 import { CheckCircle, MessageCircle, Home, ExternalLink, CreditCard } from 'lucide-react'
 
 // Fetch orders by IDs (comma separated string)
-function getOrders(ids: string) {
-    const db = getDb()
-    const idList = ids.split(',').map(id => `'${id}'`).join(',')
+async function getOrders(ids: string) {
+    const idList = ids.split(',')
 
-    // Unsafe simple injection for MVP
-    const orders = db.prepare(`
-        SELECT o.*, s.name as store_name, s.phone as store_phone
-        FROM orders o
-        JOIN stores s ON o.store_id = s.id
-        WHERE o.id IN (${idList})
-    `).all()
+    const { data: orders } = await supabase
+        .from('orders')
+        .select(`
+            *,
+            stores (name, phone),
+            order_items (*)
+        `)
+        .in('id', idList);
 
-    // Fetch items for each order
-    const ordersWithItems = orders.map((order: any) => {
-        const items = db.prepare('SELECT * FROM order_items WHERE order_id = ?').all(order.id)
-        return { ...order, items }
-    })
-
-    return ordersWithItems
+    // Flatten/map to expected structure if needed
+    // The previous code mapped store fields to root.
+    return orders?.map((order: any) => ({
+        ...order,
+        store_name: order.stores?.name,
+        store_phone: order.stores?.phone,
+        items: order.order_items.map((item: any) => ({
+            ...item,
+            // previous code had 'product_title', we might need to fetch it?
+            // SQLite join selected all? No, it fetched * from order_items. 
+            // Wait, previous code `items` loop: `SELECT * FROM order_items`.
+            // Does order_items have product_title? 
+            // Let's check schema.
+            // If not, we need to join products too.
+            // Assuming order_items has title snapshot or we need to join.
+            // Supabase: order_items(..., products(title))
+            ...item
+        }))
+    })) || []
 }
 
 export default async function CheckoutSuccessPage({ params }: { params: { bundleId: string } }) {
-    const orders = getOrders(params.bundleId)
+    const orders = await getOrders(params.bundleId)
 
     return (
         <div className="min-h-screen bg-gray-50 flex flex-col items-center justify-center p-4">

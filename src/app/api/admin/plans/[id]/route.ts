@@ -1,9 +1,6 @@
 import { NextResponse } from 'next/server'
 import { getSession } from '@/lib/auth'
-import Database from 'better-sqlite3'
-import path from 'path'
-
-const dbPath = path.join(process.cwd(), 'database', 'marketplace.db')
+import { supabase } from '@/lib/db'
 
 export async function PUT(
     request: Request,
@@ -23,26 +20,31 @@ export async function PUT(
             has_featured_products, has_priority_support, is_active
         } = body
 
-        const db = new Database(dbPath)
         const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)+/g, '')
 
-        db.prepare(`
-            UPDATE plans SET
-                name = ?, slug = ?, description = ?, product_limit = ?, image_per_product_limit = ?,
-                monthly_price = ?, quarterly_price = ?, semiannual_price = ?, annual_price = ?,
-                quarterly_discount = ?, semiannual_discount = ?, annual_discount = ?,
-                has_featured_products = ?, has_priority_support = ?, is_active = ?,
-                updated_at = datetime('now')
-            WHERE id = ?
-        `).run(
-            name, slug, description, product_limit, image_per_product_limit,
-            monthly_price, quarterly_price, semiannual_price, annual_price,
-            quarterly_discount, semiannual_discount, annual_discount,
-            has_featured_products ? 1 : 0, has_priority_support ? 1 : 0, is_active ? 1 : 0,
-            params.id
-        )
+        const { error } = await supabase
+            .from('plans')
+            .update({
+                name,
+                slug,
+                description,
+                product_limit,
+                image_per_product_limit,
+                monthly_price,
+                quarterly_price,
+                semiannual_price,
+                annual_price,
+                quarterly_discount,
+                semiannual_discount,
+                annual_discount,
+                has_featured_products: has_featured_products ? 1 : 0,
+                has_priority_support: has_priority_support ? 1 : 0,
+                is_active: is_active ? 1 : 0,
+                updated_at: new Date().toISOString()
+            })
+            .eq('id', params.id);
 
-        db.close()
+        if (error) throw error;
 
         return NextResponse.json({ success: true })
     } catch (error: any) {
@@ -61,21 +63,28 @@ export async function DELETE(
             return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
         }
 
-        const db = new Database(dbPath)
-
         // Verificar se há assinaturas ativas usando este plano
-        const activeSubs = db.prepare('SELECT COUNT(*) as count FROM subscriptions WHERE plan_id = ? AND status IN ("active", "trial")').get(params.id) as { count: number }
+        const { count, error: countError } = await supabase
+            .from('subscriptions')
+            .select('*', { count: 'exact', head: true })
+            .eq('plan_id', params.id)
+            .in('status', ['active', 'trial']);
 
-        if (activeSubs.count > 0) {
-            db.close()
+        if (countError) throw countError;
+
+        if (count && count > 0) {
             return NextResponse.json(
                 { error: 'Não é possível excluir um plano que possui assinaturas ativas. Arquive-o em vez disso.' },
                 { status: 400 }
             )
         }
 
-        db.prepare('DELETE FROM plans WHERE id = ?').run(params.id)
-        db.close()
+        const { error } = await supabase
+            .from('plans')
+            .delete()
+            .eq('id', params.id);
+
+        if (error) throw error;
 
         return NextResponse.json({ success: true })
     } catch (error: any) {

@@ -1,30 +1,37 @@
-import getDb from '@/lib/db'
+import { supabase } from '@/lib/db'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Store, Users, Package, DollarSign, TrendingUp, ShoppingCart, Receipt, Activity, BarChart3 } from 'lucide-react'
 import { formatCurrency } from '@/lib/utils'
 
 export default async function AdminDashboardPage() {
-  const db = getDb()
+  // Buscar estatísticas (Parallel requests for speed)
+  const [
+    { count: totalStores },
+    { count: activeStores },
+    { count: totalProducts },
+    { count: activeSubscriptions },
+    { count: totalUsers },
+    { data: activeSubsData }
+  ] = await Promise.all([
+    supabase.from('stores').select('*', { count: 'exact', head: true }),
+    supabase.from('stores').select('*', { count: 'exact', head: true }).eq('status', 'active'),
+    supabase.from('products').select('*', { count: 'exact', head: true }).eq('status', 'published'),
+    supabase.from('subscriptions').select('*', { count: 'exact', head: true }).eq('status', 'active'),
+    supabase.from('users').select('*', { count: 'exact', head: true }),
+    supabase.from('subscriptions').select('amount').eq('status', 'active')
+  ])
 
-  // Buscar estatísticas
+  // Calcular MRR (Sum in JS)
+  const mrr = activeSubsData?.reduce((acc: number, sub: any) => acc + (sub.amount || 0), 0) || 0
+
+  // Fallback for counts if null
   const stats = {
-    totalStores: db.prepare('SELECT COUNT(*) as count FROM stores').get() as { count: number },
-    activeStores: db.prepare("SELECT COUNT(*) as count FROM stores WHERE status = 'active'").get() as { count: number },
-    totalProducts: db.prepare("SELECT COUNT(*) as count FROM products WHERE status = 'published'").get() as { count: number },
-    activeSubscriptions: db.prepare("SELECT COUNT(*) as count FROM subscriptions WHERE status = 'active'").get() as { count: number },
-    totalUsers: db.prepare("SELECT COUNT(*) as count FROM users").get() as { count: number },
+    totalStores: { count: totalStores || 0 },
+    activeStores: { count: activeStores || 0 },
+    totalProducts: { count: totalProducts || 0 },
+    activeSubscriptions: { count: activeSubscriptions || 0 },
+    totalUsers: { count: totalUsers || 0 },
   }
-
-  // Calcular MRR
-  const mrrResult = db
-    .prepare(`
-      SELECT COALESCE(SUM(amount), 0) as total
-      FROM subscriptions
-      WHERE status = 'active'
-    `)
-    .get() as { total: number }
-
-  const mrr = mrrResult.total
 
   // Dados fictícios para os gráficos (em produção viriam do banco)
   const ordersData = [

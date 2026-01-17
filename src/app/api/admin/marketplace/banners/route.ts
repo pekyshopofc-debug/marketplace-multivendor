@@ -1,9 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getSession } from '@/lib/auth'
-import Database from 'better-sqlite3'
-import path from 'path'
-
-const dbPath = path.join(process.cwd(), 'database', 'marketplace.db')
+import { supabase } from '@/lib/db'
 
 export async function GET() {
     try {
@@ -12,8 +9,12 @@ export async function GET() {
             return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
         }
 
-        const db = new Database(dbPath)
-        const banners = db.prepare('SELECT * FROM marketplace_banners ORDER BY display_order ASC').all()
+        const { data: banners, error } = await supabase
+            .from('marketplace_banners')
+            .select('*')
+            .order('display_order', { ascending: true });
+
+        if (error) throw error;
 
         return NextResponse.json(banners)
     } catch (error: any) {
@@ -30,25 +31,46 @@ export async function POST(request: NextRequest) {
 
         const body = await request.json()
         const { id, title, image_url, link_url, is_active, active, media_type, width, height, position, display_order, duration } = body
-        const { v4: uuidv4 } = require('uuid')
 
         // Handle both active and is_active to be safe from frontend
         const isActive = is_active !== undefined ? is_active : active
 
-        const db = new Database(dbPath)
-
         if (id) {
-            db.prepare(`
-                UPDATE marketplace_banners 
-                SET title = ?, image_url = ?, link_url = ?, is_active = ?, media_type = ?, width = ?, height = ?, position = ?, display_order = ?, duration = ?, updated_at = CURRENT_TIMESTAMP 
-                WHERE id = ?
-            `).run(title, image_url, link_url, is_active ? 1 : 0, media_type, width, height, position, display_order, duration, id)
+            const { error } = await supabase
+                .from('marketplace_banners')
+                .update({
+                    title,
+                    image_url,
+                    link_url,
+                    is_active: isActive ? 1 : 0,
+                    media_type,
+                    width,
+                    height,
+                    position,
+                    display_order,
+                    duration,
+                    updated_at: new Date().toISOString()
+                })
+                .eq('id', id);
+
+            if (error) throw error;
         } else {
-            const newId = uuidv4()
-            db.prepare(`
-                INSERT INTO marketplace_banners (id, title, image_url, link_url, is_active, media_type, width, height, position, display_order, duration) 
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-            `).run(newId, title, image_url, link_url, is_active ? 1 : 0, media_type, width, height, position, display_order, duration)
+            const { error } = await supabase
+                .from('marketplace_banners')
+                .insert({
+                    title,
+                    image_url,
+                    link_url,
+                    is_active: isActive ? 1 : 0,
+                    media_type,
+                    width,
+                    height,
+                    position,
+                    display_order,
+                    duration
+                });
+
+            if (error) throw error;
         }
 
         return NextResponse.json({ success: true })

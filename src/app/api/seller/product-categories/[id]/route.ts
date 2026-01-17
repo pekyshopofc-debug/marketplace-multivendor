@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server'
-import getDb from '@/lib/db'
+import { supabase } from '@/lib/db'
 import { getSession } from '@/lib/auth'
 
 // GET - Buscar categoria específica
@@ -8,8 +8,11 @@ export async function GET(
     { params }: { params: { id: string } }
 ) {
     try {
-        const db = getDb()
-        const category = db.prepare('SELECT * FROM product_categories WHERE id = ?').get(params.id)
+        const { data: category } = await supabase
+            .from('product_categories')
+            .select('*')
+            .eq('id', params.id)
+            .single();
 
         if (!category) {
             return NextResponse.json({ error: 'Categoria não encontrada' }, { status: 404 })
@@ -33,7 +36,6 @@ export async function PUT(
             return NextResponse.json({ error: 'Não autorizado' }, { status: 401 })
         }
 
-        const db = getDb()
         const body = await request.json()
         const { name, description, icon } = body
 
@@ -46,13 +48,20 @@ export async function PUT(
             .replace(/[^a-z0-9]+/g, '-')
             .replace(/(^-|-$)/g, '')
 
-        db.prepare(`
-            UPDATE product_categories 
-            SET name = ?, slug = ?, description = ?, icon = ?, updated_at = datetime('now')
-            WHERE id = ?
-        `).run(name, slug, description || null, icon || null, params.id)
+        const { data: category, error } = await supabase
+            .from('product_categories')
+            .update({
+                name,
+                slug,
+                description: description || null,
+                icon: icon || null,
+                updated_at: new Date().toISOString()
+            })
+            .eq('id', params.id)
+            .select()
+            .single();
 
-        const category = db.prepare('SELECT * FROM product_categories WHERE id = ?').get(params.id)
+        if (error) throw error;
 
         return NextResponse.json(category)
     } catch (error) {
@@ -72,20 +81,26 @@ export async function DELETE(
             return NextResponse.json({ error: 'Não autorizado' }, { status: 401 })
         }
 
-        const db = getDb()
-
         // Verificar se há produtos usando esta categoria
-        const productsCount = db.prepare(`
-            SELECT COUNT(*) as count FROM products WHERE category_id = ?
-        `).get(params.id) as { count: number }
+        const { count, error: countError } = await supabase
+            .from('products')
+            .select('*', { count: 'exact', head: true })
+            .eq('category_id', params.id);
 
-        if (productsCount.count > 0) {
+        if (countError) throw countError;
+
+        if (count && count > 0) {
             return NextResponse.json({
-                error: `Não é possível excluir. ${productsCount.count} produto(s) estão usando esta categoria.`
+                error: `Não é possível excluir. ${count} produto(s) estão usando esta categoria.`
             }, { status: 400 })
         }
 
-        db.prepare('DELETE FROM product_categories WHERE id = ?').run(params.id)
+        const { error } = await supabase
+            .from('product_categories')
+            .delete()
+            .eq('id', params.id);
+
+        if (error) throw error;
 
         return NextResponse.json({ success: true })
     } catch (error) {

@@ -1,7 +1,6 @@
 import { NextResponse } from 'next/server';
-import getDb from '@/lib/db';
+import { supabase } from '@/lib/db';
 import { getSession } from '@/lib/auth';
-import { v4 as uuidv4 } from 'uuid';
 
 export async function POST(request: Request) {
     const session = await getSession();
@@ -10,50 +9,95 @@ export async function POST(request: Request) {
         return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
-    const db = getDb();
     const body = await request.json();
 
     const { customer_id, items, total_amount, discount_amount, payment_method } = body;
 
     try {
         // Buscar a loja do usuário logado
-        const store = db.prepare('SELECT id FROM stores WHERE owner_id = ?').get(session.id) as { id: string } | undefined;
+        const { data: store } = await supabase
+            .from('stores')
+            .select('id')
+            .eq('owner_id', session.id)
+            .single();
 
         if (!store) {
             return NextResponse.json({ error: 'Store not found' }, { status: 404 });
         }
 
-        const orderId = uuidv4();
+        // 1. Inserir o pedido
+        const { data: order, error: orderError } = await supabase
+            .from('orders')
+            .insert({
+                store_id: store.id,
+                customer_id,
+                total_amount,
+                discount_amount,
+                payment_method,
+                status: 'completed',
+                type: 'pos'
+            })
+            .select()
+            .single();
 
-        // Iniciar Transação
-        const transaction = db.transaction(() => {
-            // 1. Inserir o pedido
-            db.prepare(`
-        INSERT INTO orders (id, store_id, customer_id, total_amount, discount_amount, payment_method, status, type)
-        VALUES (?, ?, ?, ?, ?, ?, 'completed', 'pos')
-      `).run(orderId, store.id, customer_id, total_amount, discount_amount, payment_method);
+        if (orderError) throw orderError;
+        const orderId = order.id;
 
-            // 2. Inserir os itens e atualizar estoque
-            for (const item of items) {
-                const itemId = uuidv4();
-                db.prepare(`
-          INSERT INTO order_items (id, order_id, product_id, quantity, unit_price, total_price)
-          VALUES (?, ?, ?, ?, ?, ?)
-        `).run(itemId, orderId, item.product_id, item.quantity, item.unit_price, item.total_price);
+        // 2. Inserir os itens e atualizar estoque
+        // Bulk insert items
+        const orderItems = items.map((item: any) => ({
+            order_id: orderId,
+            product_id: item.product_id,
+            quantity: item.quantity,
+            unit_price: item.unit_price,
+            total_price: item.total_price
+        }));
 
-                // Baixa de estoque se configurado
-                db.prepare(`
-          UPDATE products 
-          SET stock_quantity = stock_quantity - ?, sales = sales + ?
-          WHERE id = ? AND track_inventory = 1
-        `).run(item.quantity, item.quantity, item.product_id);
+        const { error: itemsError } = await supabase
+            .from('order_items')
+            .insert(orderItems);
+
+        if (itemsError) throw itemsError;
+
+        // Update stock/sales for each matching product
+        // Ideally we use RPC, but loop is feasible for small item count
+        for (const item of items) {
+            // We need to fetch current stock to decrement safely if we care about concurrency, 
+            // but Supabase doesn't have `update set stock = stock - 1` easily without RPC.
+            // We will assume "last write wins" or just fetch-update for MVP.
+            // Or better: create a simple RPC eventually. 
+            // For now: fetch, calc, update.
+
+            const { data: product } = await supabase
+                .from('products')
+                .select('stock_quantity, sales, track_inventory')
+                .eq('id', item.product_id)
+                .single();
+
+            if (product && product.track_inventory) {
+                const newStock = (product.stock_quantity || 0) - item.quantity;
+                const newSales = (product.sales || 0) + item.quantity;
+
+                await supabase
+                    .from('products')
+                    .update({ stock_quantity: newStock, sales: newSales })
+                    .eq('id', item.product_id);
+            } else if (product) {
+                // Update sales only
+                const newSales = (product.sales || 0) + item.quantity;
+                await supabase.from('products').update({ sales: newSales }).eq('id', item.product_id);
             }
+        }
 
-            // 3. Atualizar total de vendas da loja
-            db.prepare('UPDATE stores SET total_sales = total_sales + 1 WHERE id = ?').run(store.id);
-        });
-
-        transaction();
+        // 3. Atualizar total de vendas da loja (RPC 'increment_store_sales' would be best)
+        // Fetch-update for MVP
+        const { data: currentStore } = await supabase.from('stores').select('total_sales').eq('id', store.id).single();
+        if (currentStore) {
+            await supabase
+                .from('stores')
+                .update({ total_sales: (currentStore.total_sales || 0) + 1 })
+                .eq('id', store.id);
+        }
 
         return NextResponse.json({ success: true, orderId });
     } catch (error) {

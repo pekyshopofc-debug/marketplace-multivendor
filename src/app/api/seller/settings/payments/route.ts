@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server'
-import getDb from '@/lib/db'
+import { supabase } from '@/lib/db'
 
 export async function GET(request: Request) {
     // In a real app, we would get the session/user ID here
@@ -10,8 +10,11 @@ export async function GET(request: Request) {
 
     if (!storeId) return NextResponse.json({ error: 'Store ID required' }, { status: 400 })
 
-    const db = getDb()
-    const store = db.prepare('SELECT asaas_api_key FROM stores WHERE id = ?').get(storeId) as any
+    const { data: store } = await supabase
+        .from('stores')
+        .select('asaas_api_key')
+        .eq('id', storeId)
+        .single();
 
     if (!store) return NextResponse.json({ error: 'Store not found' }, { status: 404 })
 
@@ -34,10 +37,13 @@ export async function POST(request: Request) {
             return NextResponse.json({ error: 'Missing fields' }, { status: 400 })
         }
 
-        const db = getDb()
-
         // Update store
-        db.prepare('UPDATE stores SET asaas_api_key = ? WHERE id = ?').run(apiKey, storeId)
+        const { error } = await supabase
+            .from('stores')
+            .update({ asaas_api_key: apiKey })
+            .eq('id', storeId);
+
+        if (error) throw error;
 
         return NextResponse.json({ success: true })
     } catch (error) {

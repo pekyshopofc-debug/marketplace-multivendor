@@ -1,7 +1,6 @@
 import { NextResponse } from 'next/server'
-import getDb from '@/lib/db'
+import { supabase } from '@/lib/db'
 import { getSession } from '@/lib/auth'
-import { v4 as uuidv4 } from 'uuid'
 
 // GET - Buscar configurações da Live Shop
 export async function GET() {
@@ -11,46 +10,61 @@ export async function GET() {
             return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
         }
 
-        const db = getDb()
-
         // Buscar loja do usuário
-        const store = db.prepare('SELECT id, slug FROM stores WHERE owner_id = ?').get(session.id) as any
+        const { data: store } = await supabase
+            .from('stores')
+            .select('id, slug')
+            .eq('owner_id', session.id)
+            .single();
+
         if (!store) {
             return NextResponse.json({ error: 'Store not found' }, { status: 404 })
         }
 
         // Buscar configurações
-        let settings = db.prepare('SELECT * FROM live_shop_settings WHERE store_id = ?').get(store.id) as any
+        let { data: settings } = await supabase
+            .from('live_shop_settings')
+            .select('*')
+            .eq('store_id', store.id)
+            .single();
 
         // Se não existir, criar configuração padrão
         if (!settings) {
-            const id = uuidv4()
-            db.prepare(`
-                INSERT INTO live_shop_settings (id, store_id, is_active, fake_viewers_min, fake_viewers_max)
-                VALUES (?, ?, 0, 50, 500)
-            `).run(id, store.id)
-            settings = db.prepare('SELECT * FROM live_shop_settings WHERE id = ?').get(id)
+            const { data: newSettings, error } = await supabase
+                .from('live_shop_settings')
+                .insert({
+                    store_id: store.id,
+                    is_active: 0,
+                    fake_viewers_min: 50,
+                    fake_viewers_max: 500
+                })
+                .select()
+                .single();
+
+            if (error) throw error;
+            settings = newSettings;
         }
 
         // Buscar produtos da live shop
-        const products = db.prepare(`
-            SELECT id, title, price, image_url, is_live_shop
-            FROM products 
-            WHERE store_id = ? AND is_live_shop = 1 AND status = 'published'
-            ORDER BY created_at DESC
-        `).all(store.id)
+        const { data: products } = await supabase
+            .from('products')
+            .select('id, title, price, image_url, is_live_shop')
+            .eq('store_id', store.id)
+            .eq('is_live_shop', 1)
+            .eq('status', 'published')
+            .order('created_at', { ascending: false });
 
         // Buscar mensagens automáticas
-        const messages = db.prepare(`
-            SELECT * FROM live_shop_messages 
-            WHERE store_id = ? 
-            ORDER BY display_order ASC
-        `).all(store.id)
+        const { data: messages } = await supabase
+            .from('live_shop_messages')
+            .select('*')
+            .eq('store_id', store.id)
+            .order('display_order', { ascending: true });
 
         return NextResponse.json({
             settings,
-            products,
-            messages,
+            products: products || [],
+            messages: messages || [],
             storeSlug: store.slug
         })
     } catch (error) {
@@ -67,11 +81,15 @@ export async function POST(request: Request) {
             return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
         }
 
-        const db = getDb()
         const body = await request.json()
 
         // Buscar loja do usuário
-        const store = db.prepare('SELECT id FROM stores WHERE owner_id = ?').get(session.id) as any
+        const { data: store } = await supabase
+            .from('stores')
+            .select('id')
+            .eq('owner_id', session.id)
+            .single();
+
         if (!store) {
             return NextResponse.json({ error: 'Store not found' }, { status: 404 })
         }
@@ -86,43 +104,41 @@ export async function POST(request: Request) {
         } = body
 
         // Verificar se já existe configuração
-        const existing = db.prepare('SELECT id FROM live_shop_settings WHERE store_id = ?').get(store.id) as any
+        const { data: existing } = await supabase
+            .from('live_shop_settings')
+            .select('id')
+            .eq('store_id', store.id)
+            .single();
 
         if (existing) {
-            db.prepare(`
-                UPDATE live_shop_settings SET
-                    is_active = ?,
-                    youtube_url = ?,
-                    pix_discount = ?,
-                    notification_sound_url = ?,
-                    fake_viewers_min = ?,
-                    fake_viewers_max = ?,
-                    updated_at = CURRENT_TIMESTAMP
-                WHERE store_id = ?
-            `).run(
-                is_active ? 1 : 0,
-                youtube_url || null,
-                pix_discount || 0,
-                notification_sound_url || null,
-                fake_viewers_min || 50,
-                fake_viewers_max || 500,
-                store.id
-            )
+            const { error } = await supabase
+                .from('live_shop_settings')
+                .update({
+                    is_active: is_active ? 1 : 0,
+                    youtube_url: youtube_url || null,
+                    pix_discount: pix_discount || 0,
+                    notification_sound_url: notification_sound_url || null,
+                    fake_viewers_min: fake_viewers_min || 50,
+                    fake_viewers_max: fake_viewers_max || 500,
+                    updated_at: new Date().toISOString()
+                })
+                .eq('store_id', store.id);
+
+            if (error) throw error;
         } else {
-            const id = uuidv4()
-            db.prepare(`
-                INSERT INTO live_shop_settings (id, store_id, is_active, youtube_url, pix_discount, notification_sound_url, fake_viewers_min, fake_viewers_max)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-            `).run(
-                id,
-                store.id,
-                is_active ? 1 : 0,
-                youtube_url || null,
-                pix_discount || 0,
-                notification_sound_url || null,
-                fake_viewers_min || 50,
-                fake_viewers_max || 500
-            )
+            const { error } = await supabase
+                .from('live_shop_settings')
+                .insert({
+                    store_id: store.id,
+                    is_active: is_active ? 1 : 0,
+                    youtube_url: youtube_url || null,
+                    pix_discount: pix_discount || 0,
+                    notification_sound_url: notification_sound_url || null,
+                    fake_viewers_min: fake_viewers_min || 50,
+                    fake_viewers_max: fake_viewers_max || 500
+                });
+
+            if (error) throw error;
         }
 
         return NextResponse.json({ success: true })

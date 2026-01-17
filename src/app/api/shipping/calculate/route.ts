@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server'
-import getDb from '@/lib/db'
+import { supabase } from '@/lib/db'
 
 // Helper to calculate distance in KM between two coordinates (Haversine formula)
 function getDistanceFromLatLonInKm(lat1: number, lon1: number, lat2: number, lon2: number) {
@@ -52,8 +52,6 @@ export async function POST(request: Request) {
             return NextResponse.json({ error: 'Invalid request' }, { status: 400 })
         }
 
-        const db = getDb()
-
         // Group items by store
         const itemsByStore: Record<string, any[]> = {}
         items.forEach((item: any) => {
@@ -68,7 +66,12 @@ export async function POST(request: Request) {
 
         // Calculate for each store
         for (const storeId of Object.keys(itemsByStore)) {
-            const storeSettings = db.prepare('SELECT * FROM shipping_settings WHERE store_id = ?').get(storeId) as any
+            // Fetch Shipping Settings
+            const { data: storeSettings } = await supabase
+                .from('shipping_settings')
+                .select('*')
+                .eq('store_id', storeId)
+                .single();
 
             // Default response structure
             shippingResults[storeId] = {
@@ -80,14 +83,16 @@ export async function POST(request: Request) {
 
             // 1. LOCAL DELIVERY CALCULATION
             if (storeSettings.local_delivery_active) {
-                // Ideally we should get store CEP from 'stores' table.
-                // For MVP we can assume the store has a 'cep' field or we fetch it from settings if we added it there.
-                // Assuming we can get it from somewhere. Let's try to get from store record.
-                const store = db.prepare('SELECT * FROM stores WHERE id = ?').get(storeId) as any
+                // Fetch Store CEP
+                const { data: store } = await supabase
+                    .from('stores')
+                    .select('address_zipcode')
+                    .eq('id', storeId)
+                    .single();
+
                 const originCep = store?.address_zipcode || "74000000" // Fallback to Goiania Central if not set
 
                 // Get Store Coordinates
-                // Optimization: In production content, cache this in DB column 'lat'/'lng'
                 const originCoords = await getCoordinatesFromCEP(originCep)
 
                 if (destCoords && originCoords) {
@@ -114,8 +119,6 @@ export async function POST(request: Request) {
                     }
 
                     // Only show Local Delivery if within a reasonable max distance (e.g. 50km)
-                    // or if the calculated price is reasonable.
-                    // Let's assume 30km max radius for motorbike.
                     if (distanceKm <= 30) {
                         shippingResults[storeId].options.push({
                             type: 'local',
@@ -131,10 +134,7 @@ export async function POST(request: Request) {
 
             // 2. NATIONAL DELIVERY (Melhor Envio)
             if (storeSettings.national_delivery_active && storeSettings.melhor_envio_token) {
-                // Here we would call Melhor Envio API
-                // POST /api/v2/me/shipment/calculate
-
-                // MOCKING the response for MVP to avoid external API failure without valid token
+                // Mocking response
                 shippingResults[storeId].options.push({
                     type: 'national',
                     name: 'SEDEX (Correios)',
