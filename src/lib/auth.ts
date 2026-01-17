@@ -25,7 +25,7 @@ export async function signIn(email: string, password: string): Promise<User | nu
 
   // Em produção/migration real: a senha já estaria criptografada
   // Se o usuário veio do SQLite direto, a senha está com bcrypt
-  const passwordMatch = bcrypt.compareSync(password, user.password);
+  const passwordMatch = bcrypt.compareSync(password, user.password_hash);
   if (!passwordMatch) return null;
 
   return {
@@ -84,7 +84,7 @@ export async function signUp(
     .insert({
       id: userId,
       email,
-      password: hashedPassword,
+      password_hash: hashedPassword,
       role: assignedRole,
       full_name: fullName,
       cpf_cnpj: sellerData?.document || null,
