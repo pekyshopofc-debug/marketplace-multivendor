@@ -5,13 +5,23 @@ import { CartDrawer } from '@/components/CartDrawer'
 import { supabase } from '@/lib/db'
 import Link from 'next/link'
 import Image from 'next/image'
-import { Search, Menu, User } from 'lucide-react'
+import { Search, User, MapPin, ShoppingBag, Smartphone, Sofa, Dumbbell, BookOpen, Sparkles, Baby, Utensils } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+
+// Category icons mapping
+const categoryIcons: Record<string, React.ReactNode> = {
+  'cat-1': <Smartphone className="w-6 h-6" />,
+  'cat-2': <ShoppingBag className="w-6 h-6" />,
+  'cat-3': <Sofa className="w-6 h-6" />,
+  'cat-4': <Dumbbell className="w-6 h-6" />,
+  'cat-5': <BookOpen className="w-6 h-6" />,
+  'cat-6': <Sparkles className="w-6 h-6" />,
+  'cat-7': <Baby className="w-6 h-6" />,
+  'cat-8': <Utensils className="w-6 h-6" />,
+}
 
 // Server Component for Data Fetching
 async function getData() {
-  // 1. Fetch Active Lives (Mock logic: stores with live_active=1)
-  // Join stores + live_shop_settings
   const { data: activeLivesData } = await supabase
     .from('live_shop_settings')
     .select(`
@@ -26,9 +36,6 @@ async function getData() {
     is_live: 1
   })) || [];
 
-  // 2. Fetch Featured Products (Random 8 products for MVP)
-  // Supabase doesn't have RANDOM() easily accessible via client without RPC.
-  // We'll fetch latest 20 and shuffle in JS for MVP.
   const { data: products, error: productsError } = await supabase
     .from('products')
     .select(`*, stores(name)`)
@@ -47,17 +54,9 @@ async function getData() {
     stores: undefined
   }));
 
-  // 3. Fetch Categories
   const { data: categories } = await supabase
     .from('categories')
     .select('*')
-    // .eq('is_active', 1) // Column might not exist in SQLite schema? Let's check schema/previous code. 
-    // Previous code: WHERE is_active = 1. So it exists.
-    // Wait, create-product-categories.js doesn't show is_active.
-    // schema.sql: CREATE TABLE categories (...). 
-    // I will try .eq('is_active', 1) but catch error if column missing? 
-    // Actually, schema-postgres.sql might tell.
-    // Ideally I should assume it exists if previous code used it.
     .limit(8);
 
   return { activeLives, featuredProducts, categories: categories || [] }
@@ -67,51 +66,82 @@ export default async function Home() {
   const { activeLives, featuredProducts, categories } = await getData()
 
   return (
-    <div className="min-h-screen bg-gray-50 pb-20">
-      {/* Header / Navbar */}
-      <header className="sticky top-0 z-40 bg-white/80 backdrop-blur-md border-b shadow-sm">
-        <div className="container mx-auto px-4 h-16 flex items-center justify-between gap-4">
-          {/* Logo */}
-          <Link href="/" className="flex items-center gap-2">
-            <Image
-              src="/logo-pekyshop.png"
-              alt="PekyShop"
-              width={40}
-              height={40}
-              className="w-10 h-10"
-            />
-            <div className="hidden sm:block">
-              <span className="font-bold text-lg text-emerald-700">PekyShop</span>
-              <span className="block text-[10px] text-gray-500 -mt-1">O Marketplace do Centro-Oeste</span>
-            </div>
-          </Link>
-
-          {/* Desktop Search */}
-          <div className="hidden md:flex flex-1 max-w-xl relative">
-            <input
-              type="text"
-              placeholder="O que você procura hoje?"
-              className="w-full pl-10 pr-4 py-2 rounded-full bg-gray-100 border-transparent focus:bg-white focus:border-blue-200 transition-all outline-none text-sm"
-            />
-            <Search className="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
-          </div>
-
-          {/* Actions */}
-          <div className="flex items-center gap-2">
-            <Link href="/login">
-              <Button variant="ghost" size="icon" className="text-gray-600">
-                <User className="w-5 h-5" />
-              </Button>
+    <div className="min-h-screen bg-gray-100">
+      {/* Header Estilo Magalu - Fundo Verde */}
+      <header className="sticky top-0 z-50 bg-gradient-to-r from-emerald-700 via-emerald-600 to-emerald-700 shadow-lg">
+        {/* Top Bar */}
+        <div className="container mx-auto px-4">
+          <div className="h-16 flex items-center justify-between gap-4">
+            {/* Logo */}
+            <Link href="/" className="flex items-center gap-2 shrink-0">
+              <Image
+                src="/logo-pekyshop.png"
+                alt="PekyShop"
+                width={44}
+                height={44}
+                className="w-11 h-11"
+              />
+              <div className="hidden sm:block">
+                <span className="font-bold text-lg text-white">PekyShop</span>
+                <span className="block text-[10px] text-emerald-200 -mt-0.5">O Marketplace do Centro-Oeste</span>
+              </div>
             </Link>
-            <CartDrawer />
-            <Button variant="ghost" size="icon" className="md:hidden text-gray-600">
-              <Menu className="w-5 h-5" />
-            </Button>
+
+            {/* Location - Desktop */}
+            <div className="hidden lg:flex items-center gap-1.5 text-white/90 text-sm cursor-pointer hover:text-white">
+              <MapPin className="w-4 h-4" />
+              <span className="font-medium">Informe seu CEP</span>
+            </div>
+
+            {/* Search Bar - Central and Prominent */}
+            <form action="/search" method="GET" className="flex-1 max-w-2xl">
+              <div className="relative">
+                <input
+                  type="text"
+                  name="q"
+                  placeholder="Buscar no PekyShop"
+                  className="w-full pl-4 pr-12 py-2.5 rounded-lg bg-white text-gray-900 placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-amber-400 text-sm shadow-inner"
+                />
+                <button type="submit" className="absolute right-1 top-1 bottom-1 px-3 bg-emerald-600 hover:bg-emerald-500 rounded-md transition-colors">
+                  <Search className="w-5 h-5 text-white" />
+                </button>
+              </div>
+            </form>
+
+            {/* Actions */}
+            <div className="flex items-center gap-1">
+              <Link href="/login" className="flex items-center gap-1.5 text-white/90 hover:text-white px-3 py-2 rounded-lg hover:bg-white/10 transition-colors">
+                <User className="w-5 h-5" />
+                <span className="hidden md:block text-sm font-medium">Entre ou<br />Cadastre-se</span>
+              </Link>
+              <CartDrawer />
+            </div>
+          </div>
+        </div>
+
+        {/* Categories Menu Bar */}
+        <div className="bg-emerald-800/50 border-t border-emerald-600/30">
+          <div className="container mx-auto px-4">
+            <nav className="flex items-center gap-1 overflow-x-auto py-2 scrollbar-hide">
+              <Link href="/categories" className="flex items-center gap-1.5 text-amber-400 font-semibold text-sm px-3 py-1.5 rounded-lg hover:bg-white/10 whitespace-nowrap transition-colors">
+                <ShoppingBag className="w-4 h-4" />
+                Tem no PekyShop
+              </Link>
+              {categories.slice(0, 7).map((cat: any) => (
+                <Link
+                  key={cat.id}
+                  href={`/search?category=${cat.id}`}
+                  className="text-white/90 text-sm px-3 py-1.5 rounded-lg hover:bg-white/10 hover:text-white whitespace-nowrap transition-colors"
+                >
+                  {cat.name}
+                </Link>
+              ))}
+            </nav>
           </div>
         </div>
       </header>
 
-      <main className="container mx-auto px-4 py-6 space-y-10">
+      <main className="container mx-auto px-4 py-6 space-y-8">
         {/* 1. Live Stories Section (Only if lives exist) */}
         {activeLives.length > 0 && (
           <section>
@@ -128,20 +158,19 @@ export default async function Home() {
           <HeroBanner />
         </section>
 
-        {/* 3. Categories Grid */}
-        <section>
+        {/* 3. Categories - Estilo Magalu "Tem no Magalu" */}
+        <section className="bg-white rounded-2xl p-6 shadow-sm">
           <div className="flex items-center justify-between mb-4">
-            <h2 className="text-xl font-bold text-gray-900">Categorias</h2>
-            <Link href="/categories" className="text-sm text-blue-600 font-medium hover:underline">Ver todas</Link>
+            <h2 className="text-xl font-bold text-gray-900">Tem no PekyShop</h2>
+            <Link href="/categories" className="text-sm text-emerald-600 font-medium hover:underline">Ver todas</Link>
           </div>
-          <div className="grid grid-cols-4 md:grid-cols-8 gap-4">
+          <div className="grid grid-cols-4 md:grid-cols-8 gap-3">
             {categories.map((cat: any) => (
               <Link key={cat.id} href={`/search?category=${cat.id}`} className="group flex flex-col items-center gap-2">
-                <div className="w-16 h-16 md:w-20 md:h-20 rounded-2xl bg-white border border-gray-100 shadow-sm flex items-center justify-center group-hover:bg-blue-50 group-hover:border-blue-200 transition-all text-2xl">
-                  {/* Icon placeholder - could be image */}
-                  📦
+                <div className="w-14 h-14 md:w-16 md:h-16 rounded-full bg-gradient-to-br from-emerald-50 to-amber-50 border-2 border-transparent group-hover:border-emerald-400 shadow-sm flex items-center justify-center group-hover:shadow-md transition-all text-emerald-600 group-hover:text-emerald-700 group-hover:scale-105">
+                  {categoryIcons[cat.id] || <ShoppingBag className="w-6 h-6" />}
                 </div>
-                <span className="text-xs font-medium text-gray-600 text-center group-hover:text-blue-700 line-clamp-1">
+                <span className="text-xs font-medium text-gray-600 text-center group-hover:text-emerald-700 line-clamp-1">
                   {cat.name}
                 </span>
               </Link>
@@ -151,14 +180,15 @@ export default async function Home() {
 
         {/* 4. Featured Products */}
         <section>
-          <div className="flex items-center justify-between mb-6">
+          <div className="flex items-center justify-between mb-4">
             <div>
-              <h2 className="text-2xl font-bold text-gray-900">Destaques da Semana</h2>
-              <p className="text-sm text-gray-500">Os queridinhos dos nossos clientes</p>
+              <h2 className="text-xl font-bold text-gray-900">Ofertas do PekyShop</h2>
+              <p className="text-sm text-gray-500">Os queridinhos do Centro-Oeste</p>
             </div>
+            <Link href="/search" className="text-sm text-emerald-600 font-medium hover:underline">Ver todos</Link>
           </div>
 
-          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-6">
+          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 md:gap-4">
             {featuredProducts.map((product: any) => (
               <ProductCard key={product.id} product={product} />
             ))}
@@ -192,13 +222,12 @@ export default async function Home() {
               </div>
             </div>
           </div>
-          {/* Decorative abstract shapes */}
           <div className="absolute top-0 right-0 w-64 h-64 bg-amber-500/20 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2" />
           <div className="absolute bottom-0 left-0 w-64 h-64 bg-emerald-500/20 rounded-full blur-3xl translate-y-1/2 -translate-x-1/2" />
         </section>
       </main>
 
-      <footer className="bg-emerald-900 py-12 mt-12">
+      <footer className="bg-emerald-900 py-12 mt-8">
         <div className="container mx-auto px-4 text-center">
           <Image
             src="/logo-pekyshop.png"

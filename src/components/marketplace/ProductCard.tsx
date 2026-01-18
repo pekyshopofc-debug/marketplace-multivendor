@@ -3,7 +3,7 @@
 import React from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
-import { ShoppingCart, Heart } from 'lucide-react'
+import { ShoppingCart, Star, Zap } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { useCart } from '@/context/CartContext'
 
@@ -16,22 +16,32 @@ export interface Product {
     image_url: string
     quantity?: number
     category_name?: string
+    rating?: number
+    reviews_count?: number
 }
 
 export function ProductCard({ product }: { product: Product }) {
     const { addToCart } = useCart()
 
+    // Simulated values for demo (in production, these would come from the product)
+    const rating = product.rating || (3.5 + Math.random() * 1.5)
+    const reviewsCount = product.reviews_count || Math.floor(Math.random() * 500) + 10
+    const discount = Math.floor(Math.random() * 15) + 5 // 5-20% discount
+    const originalPrice = product.price * (1 + discount / 100)
+    const pixPrice = product.price * 0.95 // 5% extra discount for PIX
+    const installments = Math.min(12, Math.ceil(product.price / 50))
+    const installmentValue = product.price / installments
+
     const handleAdd = (e: React.MouseEvent) => {
         e.preventDefault()
         e.stopPropagation()
         addToCart({
-            id: product.id, // Placeholder, overwritten by context
+            id: product.id,
             product_id: product.id,
             store_id: product.store_id,
             title: product.title,
             price: product.price,
             image_url: product.image_url,
-            // Mock Dimensions for Shipping Calc
             weight: 1,
             width: 20,
             height: 20,
@@ -39,19 +49,44 @@ export function ProductCard({ product }: { product: Product }) {
         })
     }
 
+    const renderStars = (rating: number) => {
+        return [...Array(5)].map((_, i) => (
+            <Star
+                key={i}
+                className={`w-3 h-3 ${i < Math.floor(rating)
+                        ? 'fill-amber-400 text-amber-400'
+                        : i < rating
+                            ? 'fill-amber-400/50 text-amber-400'
+                            : 'fill-gray-200 text-gray-200'
+                    }`}
+            />
+        ))
+    }
+
     return (
         <Link
             href={`/product/${product.slug}`}
-            className="group bg-white rounded-xl border border-gray-100 hover:border-blue-100 shadow-sm hover:shadow-lg transition-all duration-300 flex flex-col overflow-hidden h-full"
+            className="group bg-white rounded-xl border border-gray-100 hover:border-emerald-200 shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col overflow-hidden h-full"
         >
             {/* Image Area */}
-            <div className="aspect-[4/5] relative bg-gray-50 overflow-hidden">
+            <div className="aspect-square relative bg-gray-50 overflow-hidden">
+                {/* Discount Badge */}
+                <div className="absolute top-2 left-2 z-10 bg-red-500 text-white text-[10px] font-bold px-2 py-1 rounded-md">
+                    -{discount}%
+                </div>
+
+                {/* Fast Delivery Badge */}
+                <div className="absolute top-2 right-2 z-10 bg-emerald-500 text-white text-[9px] font-semibold px-2 py-1 rounded-md flex items-center gap-1">
+                    <Zap className="w-3 h-3" />
+                    Rápido
+                </div>
+
                 {product.image_url ? (
                     <Image
                         src={product.image_url}
                         alt={product.title}
                         fill
-                        className="object-cover transition-transform duration-500 group-hover:scale-110"
+                        className="object-cover transition-transform duration-500 group-hover:scale-105"
                         sizes="(max-width: 768px) 50vw, (max-width: 1200px) 33vw, 25vw"
                     />
                 ) : (
@@ -59,47 +94,59 @@ export function ProductCard({ product }: { product: Product }) {
                         SEM FOTO
                     </div>
                 )}
-
-                {/* Overlay actions */}
-                <div className="absolute top-3 right-3 flex flex-col gap-2 opacity-0 group-hover:opacity-100 transition-opacity translate-x-4 group-hover:translate-x-0 duration-300">
-                    <Button size="icon" variant="secondary" className="rounded-full shadow-md h-8 w-8 bg-white/90 backdrop-blur hover:text-red-500 hover:bg-white" onClick={(e) => e.preventDefault()}>
-                        <Heart className="w-4 h-4" />
-                    </Button>
-                </div>
-
-                {/* Quick Add Button (Mobile/Desktop) */}
-                <div className="absolute bottom-3 right-3 left-3 opacity-0 group-hover:opacity-100 transition-all translate-y-4 group-hover:translate-y-0 duration-300">
-                    <Button
-                        onClick={handleAdd}
-                        className="w-full bg-white/95 backdrop-blur text-gray-900 hover:bg-blue-600 hover:text-white font-semibold shadow-lg text-xs h-9"
-                        variant="ghost"
-                    >
-                        <ShoppingCart className="w-3.5 h-3.5 mr-2" />
-                        Adicionar
-                    </Button>
-                </div>
             </div>
 
             {/* Info Area */}
-            <div className="p-4 flex flex-col flex-1 gap-1">
-                {product.category_name && (
-                    <span className="text-[10px] uppercase tracking-wider text-gray-400 font-semibold">
-                        {product.category_name}
-                    </span>
-                )}
-                <h3 className="font-medium text-gray-700 text-sm line-clamp-2 leading-relaxed group-hover:text-blue-700 transition-colors">
+            <div className="p-3 flex flex-col flex-1 gap-1.5">
+                {/* Title */}
+                <h3 className="font-medium text-gray-700 text-sm line-clamp-2 leading-tight group-hover:text-emerald-700 transition-colors min-h-[2.5rem]">
                     {product.title}
                 </h3>
-                <div className="mt-auto pt-2 flex items-end justify-between">
-                    <div>
-                        <span className="block text-[10px] text-gray-400 line-through">
-                            {new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(product.price * 1.2)}
-                        </span>
-                        <span className="text-lg font-bold text-gray-900">
-                            {new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(product.price)}
+
+                {/* Rating */}
+                <div className="flex items-center gap-1">
+                    <div className="flex">{renderStars(rating)}</div>
+                    <span className="text-xs text-gray-500">
+                        {rating.toFixed(1)} ({reviewsCount})
+                    </span>
+                </div>
+
+                {/* Prices */}
+                <div className="mt-auto pt-2 space-y-0.5">
+                    {/* Original Price */}
+                    <div className="flex items-center gap-2">
+                        <span className="text-xs text-gray-400 line-through">
+                            {new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(originalPrice)}
                         </span>
                     </div>
+
+                    {/* PIX Price - Highlighted */}
+                    <div className="flex items-baseline gap-1">
+                        <span className="text-lg font-bold text-emerald-600">
+                            {new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(pixPrice)}
+                        </span>
+                        <span className="text-[10px] font-semibold text-emerald-600 bg-emerald-50 px-1.5 py-0.5 rounded">
+                            no PIX
+                        </span>
+                    </div>
+
+                    {/* Installment Price */}
+                    <p className="text-[11px] text-gray-500">
+                        ou {installments}x de{' '}
+                        <span className="font-medium">
+                            {new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(installmentValue)}
+                        </span>
+                    </p>
                 </div>
+
+                {/* Add to Cart Button */}
+                <Button
+                    onClick={handleAdd}
+                    className="w-full mt-2 bg-amber-400 hover:bg-amber-500 text-emerald-900 font-semibold text-xs h-9 shadow-sm"
+                >
+                    <ShoppingCart className="w-3.5 h-3.5 mr-1.5" />
+                    Comprar
+                </Button>
             </div>
         </Link>
     )
