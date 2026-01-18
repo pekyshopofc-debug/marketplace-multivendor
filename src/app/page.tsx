@@ -2,10 +2,11 @@ import { HeroBanner } from '@/components/marketplace/HeroBanner'
 import { LiveStories } from '@/components/marketplace/LiveStories'
 import { ProductCard } from '@/components/marketplace/ProductCard'
 import { CartDrawer } from '@/components/CartDrawer'
+import { UserMenu } from '@/components/UserMenu'
 import { supabase } from '@/lib/db'
 import Link from 'next/link'
 import Image from 'next/image'
-import { Search, User, MapPin, ShoppingBag, Smartphone, Sofa, Dumbbell, BookOpen, Sparkles, Baby, Utensils } from 'lucide-react'
+import { Search, MapPin, ShoppingBag, Smartphone, Sofa, Dumbbell, BookOpen, Sparkles, Baby, Utensils } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 
 // Category icons mapping
@@ -88,11 +89,8 @@ export default async function Home() {
                   />
                 </Link>
 
-                {/* Login no Centro */}
-                <Link href="/login" className="flex items-center gap-1.5 px-4 py-2 text-white hover:bg-white/20 rounded-full transition-colors bg-white/10">
-                  <User className="w-5 h-5" />
-                  <span className="text-sm font-medium">Entrar</span>
-                </Link>
+                {/* Login/Usuario no Centro */}
+                <UserMenu />
 
                 {/* Carrinho na Direita */}
                 <CartDrawer />
@@ -151,10 +149,7 @@ export default async function Home() {
 
               {/* Actions */}
               <div className="flex items-center gap-2">
-                <Link href="/login" className="flex items-center gap-2 text-white hover:text-white/80 px-4 py-2.5 rounded-lg hover:bg-white/10 transition-colors">
-                  <User className="w-5 h-5" />
-                  <span className="text-sm font-medium">Entre ou<br />Cadastre-se</span>
-                </Link>
+                <UserMenu />
                 <CartDrawer />
               </div>
             </div>
