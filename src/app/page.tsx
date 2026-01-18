@@ -66,7 +66,7 @@ export default async function Home() {
   const { activeLives, featuredProducts, categories } = await getData()
 
   return (
-    <div className="min-h-screen bg-gray-100">
+    <div className="min-h-screen bg-[#F5F0E6]">
       {/* Header PekyShop - Cores da Marca (Menta) */}
       <header className="sticky top-0 z-50 shadow-lg">
         {/* Top Bar - Verde Menta da Marca */}
@@ -111,15 +111,15 @@ export default async function Home() {
             </div>
 
             {/* Desktop Layout */}
-            <div className="hidden md:flex items-center justify-between h-20 gap-6">
+            <div className="hidden md:flex items-center justify-between h-24 gap-6">
               {/* Logo Grande Desktop */}
               <Link href="/" className="flex items-center gap-3 shrink-0">
                 <Image
                   src="/logo-pekyshop.png"
                   alt="PekyShop"
-                  width={72}
-                  height={72}
-                  className="w-[72px] h-[72px] drop-shadow-lg"
+                  width={100}
+                  height={100}
+                  className="w-[100px] h-[100px] drop-shadow-lg"
                   priority
                 />
               </Link>
@@ -154,28 +154,6 @@ export default async function Home() {
                 <CartDrawer />
               </div>
             </div>
-          </div>
-        </div>
-
-        {/* Categories Menu Bar - Verde Escuro */}
-        <div className="bg-[#3D7A5C]">
-          <div className="container mx-auto px-3 md:px-4">
-            <nav className="flex items-center gap-1 overflow-x-auto py-2.5 scrollbar-hide">
-              <Link href="/categories" className="flex items-center gap-1.5 text-amber-300 font-semibold text-sm px-3 py-1.5 rounded-lg hover:bg-white/10 whitespace-nowrap transition-colors">
-                <ShoppingBag className="w-4 h-4" />
-                <span className="hidden sm:inline">Tem no PekyShop</span>
-                <span className="sm:hidden">Categorias</span>
-              </Link>
-              {categories.slice(0, 7).map((cat: any) => (
-                <Link
-                  key={cat.id}
-                  href={`/search?category=${cat.id}`}
-                  className="text-white/90 text-sm px-3 py-1.5 rounded-lg hover:bg-white/10 hover:text-white whitespace-nowrap transition-colors"
-                >
-                  {cat.name}
-                </Link>
-              ))}
-            </nav>
           </div>
         </div>
       </header>

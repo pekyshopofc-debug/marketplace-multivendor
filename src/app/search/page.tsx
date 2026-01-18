@@ -81,7 +81,7 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
     const selectedCategory = categories.find((c: any) => c.id === categoryId)
 
     return (
-        <div className="min-h-screen bg-gray-100">
+        <div className="min-h-screen bg-[#F5F0E6]">
             {/* Header - Cores da Marca */}
             <header className="sticky top-0 z-40 bg-[#6DBBA0] shadow-lg">
                 <div className="container mx-auto px-3 md:px-4 h-16 md:h-18 flex items-center gap-3 md:gap-4">
