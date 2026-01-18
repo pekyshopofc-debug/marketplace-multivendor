@@ -73,57 +73,57 @@ export default async function Home() {
         {/* Top Bar - Verde Menta da Marca */}
         <div className="bg-[#6DBBA0]">
           <div className="container mx-auto px-4">
-            {/* Mobile Layout - Logo Centralizada + Busca Abaixo */}
-            <div className="flex md:hidden flex-col py-4 gap-3">
-              {/* Linha 1: Logo Centralizada Grande */}
-              <div className="flex items-center justify-center">
-                <Link href="/">
+            {/* Mobile Layout - Logo Esq, Login Centro, Carrinho Dir, Busca Abaixo */}
+            <div className="flex md:hidden flex-col py-1 gap-2">
+              {/* Linha 1: Logo (Esq) + Login (Centro) + Carrinho (Dir) */}
+              <div className="flex items-center justify-between">
+                <Link href="/" className="shrink-0">
                   <Image
                     src="/logo-pekyshop.png"
                     alt="PekyShop"
-                    width={80}
-                    height={80}
-                    className="w-20 h-20 drop-shadow-lg"
+                    width={150}
+                    height={150}
+                    className="w-[150px] h-[150px] drop-shadow-md"
                     priority
                   />
                 </Link>
-              </div>
 
-              {/* Linha 2: Busca + Ícones */}
-              <div className="flex items-center gap-2">
-                {/* Search */}
-                <form action="/search" method="GET" className="flex-1">
-                  <div className="relative">
-                    <input
-                      type="text"
-                      name="q"
-                      placeholder="Buscar produtos..."
-                      className="w-full pl-4 pr-10 py-3 rounded-full bg-white text-gray-900 placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-amber-400 text-sm shadow-md"
-                    />
-                    <button type="submit" className="absolute right-1.5 top-1.5 bottom-1.5 px-3 bg-[#3D7A5C] hover:bg-[#2D6A4C] rounded-full transition-colors">
-                      <Search className="w-4 h-4 text-white" />
-                    </button>
-                  </div>
-                </form>
-
-                {/* Actions */}
-                <Link href="/login" className="p-2.5 text-white hover:bg-white/20 rounded-full transition-colors bg-white/10">
+                {/* Login no Centro */}
+                <Link href="/login" className="flex items-center gap-1.5 px-4 py-2 text-white hover:bg-white/20 rounded-full transition-colors bg-white/10">
                   <User className="w-5 h-5" />
+                  <span className="text-sm font-medium">Entrar</span>
                 </Link>
+
+                {/* Carrinho na Direita */}
                 <CartDrawer />
               </div>
+
+              {/* Linha 2: Busca Full Width */}
+              <form action="/search" method="GET" className="w-full">
+                <div className="relative">
+                  <input
+                    type="text"
+                    name="q"
+                    placeholder="Buscar produtos..."
+                    className="w-full pl-4 pr-10 py-3 rounded-full bg-white text-gray-900 placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-amber-400 text-sm shadow-md"
+                  />
+                  <button type="submit" className="absolute right-1.5 top-1.5 bottom-1.5 px-3 bg-[#3D7A5C] hover:bg-[#2D6A4C] rounded-full transition-colors">
+                    <Search className="w-4 h-4 text-white" />
+                  </button>
+                </div>
+              </form>
             </div>
 
             {/* Desktop Layout */}
-            <div className="hidden md:flex items-center justify-between h-24 gap-6">
+            <div className="hidden md:flex items-center justify-between py-2 gap-6">
               {/* Logo Grande Desktop */}
               <Link href="/" className="flex items-center gap-3 shrink-0">
                 <Image
                   src="/logo-pekyshop.png"
                   alt="PekyShop"
-                  width={100}
-                  height={100}
-                  className="w-[100px] h-[100px] drop-shadow-lg"
+                  width={150}
+                  height={150}
+                  className="w-[150px] h-[150px] drop-shadow-lg"
                   priority
                 />
               </Link>
