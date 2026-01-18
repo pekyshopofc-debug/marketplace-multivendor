@@ -82,11 +82,11 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
 
     return (
         <div className="min-h-screen bg-gray-100">
-            {/* Header */}
-            <header className="sticky top-0 z-40 bg-gradient-to-r from-emerald-700 via-emerald-600 to-emerald-700 shadow-lg">
-                <div className="container mx-auto px-4 h-14 flex items-center gap-4">
+            {/* Header - Cores da Marca */}
+            <header className="sticky top-0 z-40 bg-[#6DBBA0] shadow-lg">
+                <div className="container mx-auto px-3 md:px-4 h-16 md:h-18 flex items-center gap-3 md:gap-4">
                     <Link href="/">
-                        <Button variant="ghost" size="icon" className="shrink-0 text-white hover:bg-white/10">
+                        <Button variant="ghost" size="icon" className="shrink-0 text-white hover:bg-white/20">
                             <ChevronLeft className="w-5 h-5" />
                         </Button>
                     </Link>
@@ -95,9 +95,10 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
                         <Image
                             src="/logo-pekyshop.png"
                             alt="PekyShop"
-                            width={36}
-                            height={36}
-                            className="w-9 h-9"
+                            width={48}
+                            height={48}
+                            className="w-12 h-12 md:w-14 md:h-14"
+                            priority
                         />
                     </Link>
 
@@ -107,9 +108,9 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
                             name="q"
                             defaultValue={query}
                             placeholder="Buscar no PekyShop"
-                            className="w-full pl-4 pr-12 py-2 rounded-lg bg-white text-gray-900 placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-amber-400 text-sm"
+                            className="w-full pl-4 pr-12 py-2.5 rounded-full bg-white text-gray-900 placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-amber-400 text-sm shadow-md"
                         />
-                        <button type="submit" className="absolute right-1 top-1 bottom-1 px-3 bg-emerald-600 hover:bg-emerald-500 rounded-md transition-colors">
+                        <button type="submit" className="absolute right-1 top-1 bottom-1 px-3 bg-[#3D7A5C] hover:bg-[#2D6A4C] rounded-full transition-colors">
                             <Search className="w-4 h-4 text-white" />
                         </button>
                         {categoryId && <input type="hidden" name="category" value={categoryId} />}

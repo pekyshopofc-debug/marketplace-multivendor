@@ -67,65 +67,104 @@ export default async function Home() {
 
   return (
     <div className="min-h-screen bg-gray-100">
-      {/* Header Estilo Magalu - Fundo Verde */}
-      <header className="sticky top-0 z-50 bg-gradient-to-r from-emerald-700 via-emerald-600 to-emerald-700 shadow-lg">
-        {/* Top Bar */}
-        <div className="container mx-auto px-4">
-          <div className="h-16 flex items-center justify-between gap-4">
-            {/* Logo */}
-            <Link href="/" className="flex items-center gap-2 shrink-0">
-              <Image
-                src="/logo-pekyshop.png"
-                alt="PekyShop"
-                width={44}
-                height={44}
-                className="w-11 h-11"
-              />
-              <div className="hidden sm:block">
-                <span className="font-bold text-lg text-white">PekyShop</span>
-                <span className="block text-[10px] text-emerald-200 -mt-0.5">O Marketplace do Centro-Oeste</span>
-              </div>
-            </Link>
+      {/* Header PekyShop - Cores da Marca (Menta) */}
+      <header className="sticky top-0 z-50 shadow-lg">
+        {/* Top Bar - Verde Menta da Marca */}
+        <div className="bg-[#6DBBA0]">
+          <div className="container mx-auto px-3 md:px-4">
+            {/* Mobile Layout */}
+            <div className="flex md:hidden items-center justify-between h-16 gap-3">
+              {/* Logo Grande Mobile */}
+              <Link href="/" className="shrink-0">
+                <Image
+                  src="/logo-pekyshop.png"
+                  alt="PekyShop"
+                  width={56}
+                  height={56}
+                  className="w-14 h-14"
+                  priority
+                />
+              </Link>
 
-            {/* Location - Desktop */}
-            <div className="hidden lg:flex items-center gap-1.5 text-white/90 text-sm cursor-pointer hover:text-white">
-              <MapPin className="w-4 h-4" />
-              <span className="font-medium">Informe seu CEP</span>
+              {/* Search Mobile */}
+              <form action="/search" method="GET" className="flex-1">
+                <div className="relative">
+                  <input
+                    type="text"
+                    name="q"
+                    placeholder="Buscar produtos..."
+                    className="w-full pl-4 pr-10 py-2.5 rounded-full bg-white/95 text-gray-900 placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-amber-400 text-sm shadow-md"
+                  />
+                  <button type="submit" className="absolute right-1 top-1 bottom-1 px-2.5 bg-[#3D7A5C] hover:bg-[#2D6A4C] rounded-full transition-colors">
+                    <Search className="w-4 h-4 text-white" />
+                  </button>
+                </div>
+              </form>
+
+              {/* Actions Mobile */}
+              <div className="flex items-center gap-0.5">
+                <Link href="/login" className="p-2 text-white hover:bg-white/20 rounded-full transition-colors">
+                  <User className="w-5 h-5" />
+                </Link>
+                <CartDrawer />
+              </div>
             </div>
 
-            {/* Search Bar - Central and Prominent */}
-            <form action="/search" method="GET" className="flex-1 max-w-2xl">
-              <div className="relative">
-                <input
-                  type="text"
-                  name="q"
-                  placeholder="Buscar no PekyShop"
-                  className="w-full pl-4 pr-12 py-2.5 rounded-lg bg-white text-gray-900 placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-amber-400 text-sm shadow-inner"
+            {/* Desktop Layout */}
+            <div className="hidden md:flex items-center justify-between h-20 gap-6">
+              {/* Logo Grande Desktop */}
+              <Link href="/" className="flex items-center gap-3 shrink-0">
+                <Image
+                  src="/logo-pekyshop.png"
+                  alt="PekyShop"
+                  width={72}
+                  height={72}
+                  className="w-[72px] h-[72px] drop-shadow-lg"
+                  priority
                 />
-                <button type="submit" className="absolute right-1 top-1 bottom-1 px-3 bg-emerald-600 hover:bg-emerald-500 rounded-md transition-colors">
-                  <Search className="w-5 h-5 text-white" />
-                </button>
-              </div>
-            </form>
-
-            {/* Actions */}
-            <div className="flex items-center gap-1">
-              <Link href="/login" className="flex items-center gap-1.5 text-white/90 hover:text-white px-3 py-2 rounded-lg hover:bg-white/10 transition-colors">
-                <User className="w-5 h-5" />
-                <span className="hidden md:block text-sm font-medium">Entre ou<br />Cadastre-se</span>
               </Link>
-              <CartDrawer />
+
+              {/* Location - Desktop */}
+              <div className="hidden lg:flex items-center gap-1.5 text-white text-sm cursor-pointer hover:text-white/80 bg-white/10 px-3 py-2 rounded-lg">
+                <MapPin className="w-4 h-4" />
+                <span className="font-medium">Informe seu CEP</span>
+              </div>
+
+              {/* Search Bar - Central and Prominent */}
+              <form action="/search" method="GET" className="flex-1 max-w-2xl">
+                <div className="relative">
+                  <input
+                    type="text"
+                    name="q"
+                    placeholder="Buscar no PekyShop"
+                    className="w-full pl-5 pr-14 py-3 rounded-full bg-white text-gray-900 placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-amber-400 text-sm shadow-md"
+                  />
+                  <button type="submit" className="absolute right-1.5 top-1.5 bottom-1.5 px-4 bg-[#3D7A5C] hover:bg-[#2D6A4C] rounded-full transition-colors">
+                    <Search className="w-5 h-5 text-white" />
+                  </button>
+                </div>
+              </form>
+
+              {/* Actions */}
+              <div className="flex items-center gap-2">
+                <Link href="/login" className="flex items-center gap-2 text-white hover:text-white/80 px-4 py-2.5 rounded-lg hover:bg-white/10 transition-colors">
+                  <User className="w-5 h-5" />
+                  <span className="text-sm font-medium">Entre ou<br />Cadastre-se</span>
+                </Link>
+                <CartDrawer />
+              </div>
             </div>
           </div>
         </div>
 
-        {/* Categories Menu Bar */}
-        <div className="bg-emerald-800/50 border-t border-emerald-600/30">
-          <div className="container mx-auto px-4">
-            <nav className="flex items-center gap-1 overflow-x-auto py-2 scrollbar-hide">
-              <Link href="/categories" className="flex items-center gap-1.5 text-amber-400 font-semibold text-sm px-3 py-1.5 rounded-lg hover:bg-white/10 whitespace-nowrap transition-colors">
+        {/* Categories Menu Bar - Verde Escuro */}
+        <div className="bg-[#3D7A5C]">
+          <div className="container mx-auto px-3 md:px-4">
+            <nav className="flex items-center gap-1 overflow-x-auto py-2.5 scrollbar-hide">
+              <Link href="/categories" className="flex items-center gap-1.5 text-amber-300 font-semibold text-sm px-3 py-1.5 rounded-lg hover:bg-white/10 whitespace-nowrap transition-colors">
                 <ShoppingBag className="w-4 h-4" />
-                Tem no PekyShop
+                <span className="hidden sm:inline">Tem no PekyShop</span>
+                <span className="sm:hidden">Categorias</span>
               </Link>
               {categories.slice(0, 7).map((cat: any) => (
                 <Link
