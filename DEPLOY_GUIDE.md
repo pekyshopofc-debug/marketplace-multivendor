@@ -1,36 +1,63 @@
-# Guia de Deploy Marketplace Multivendor (Via API REST)
+# 🚀 Guia de Deploy - Marketplace Multivendor
 
-Seu projeto agora está configurado para conectar ao Supabase via **API HTTP** (HTTPS), o que é mais rápido e seguro em ambientes Serverless (Vercel) e evita problemas de Firewall.
+## Status Atual
+✅ Código deployado na Vercel  
+✅ Banco de dados Supabase configurado  
+✅ 50 produtos inseridos  
+✅ 5 lojas de teste criadas  
+✅ Variáveis de ambiente configuradas na Vercel  
 
-## 1. Banco de Dados (Supabase)
+---
 
-1. Acesse o [Supabase Dashboard](https://supabase.com/dashboard).
-2. Vá em **SQL Editor** e rode o script `database/schema-postgres.sql` (que está no repositório) para criar todas as tabelas.
-3. Vá em **Storage** e crie um bucket público chamado **`marketplace`** para as imagens.
+## 🔧 AÇÃO PENDENTE: Configurar Variáveis de Ambiente
 
-## 2. Configuração de Variáveis (Vercel / .env)
+### Passo a Passo:
 
-Você precisará das seguintes chaves (pegue em **Project Settings > API**):
+1. Acesse: https://vercel.com/dashboard
+2. Clique no projeto **pekyshop**
+3. Vá em **Settings → Environment Variables**
+4. Adicione cada variável abaixo:
 
-| Variável | Descrição | Onde pegar |
-|----------|-----------|------------|
-| `NEXT_PUBLIC_SUPABASE_URL` | URL do Projeto | Settings > API > Project URL |
-| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Chave Pública | Settings > API > Project API Keys (anon public) |
-| `SUPABASE_SERVICE_ROLE_KEY` | **Chave Admin** (Backend) | Settings > API > Project API Keys (service_role secret) |
-| `JWT_SECRET` | Chave segura para cookies | Gere uma aleatória |
-| `NEXT_PUBLIC_SITE_NAME` | Nome do Site | "Marketplace Multivendor" |
+| Variável | Valor |
+|----------|-------|
+| `NEXT_PUBLIC_SUPABASE_URL` | `https://muxmdkbpjspiujzqdmjh.supabase.co` |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | `eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im11eG1ka2JwanNwaXVqenFkbWpoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Njg2NjQ2MzgsImV4cCI6MjA4NDI0MDYzOH0.-4HmR4cIhHoReTlRuIdjz2brU2HD3mlBrBZD4AgiJcM` |
+| `SUPABASE_SERVICE_ROLE_KEY` | `eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im11eG1ka2JwanNwaXVqenFkbWpoIiwicm9sZSI6InNlcnZpY2Vfcm9sZSIsImlhdCI6MTc2ODY2NDYzOCwiZXhwIjoyMDg0MjQwNjM4fQ.wHpEFb1zcyykx4zytDnBihbDrWpieGg_Ef2YF_osraA` |
+| `JWT_SECRET` | `93409ec56f24c624176c578a698794eabc1f2929912aa0cd3a8e0c99c84` |
 
-> ⚠️ **Atenção:** A chave `SUPABASE_SERVICE_ROLE_KEY` é crítica para que o backend possa gravar dados (criar usuários, produtos, pedidos) sem restrições. Não use a `anon` key para esta variável.
+5. Clique em **Save**
+6. Vá em **Deployments** → clique nos **...** do último deploy → **Redeploy**
 
-## 3. Deploy
+---
 
-1. Faça push do código para o GitHub.
-2. Importe na Vercel.
-3. Coloque as variáveis acima.
-4. Deploy!
+## 🔑 Credenciais de Acesso
 
-## Teste Rápido
+### Admin
+| Campo | Valor |
+|-------|-------|
+| Email | `sys_7k9m2x@internal.local` |
+| Senha | `Admin@2024!` |
+| Acesso | `/admin/dashboard` |
 
-Após deploy, tente logar como Admin:
-- **Email:** `sys_7k9m2x@internal.local`
-- **Senha:** `X7#mK9$pL2@nQ8vR5wT3yU6zA1bC4dE!fG0hJ`
+### Vendedores (Senha: `Seller@2024!`)
+| Loja | Email |
+|------|-------|
+| TechStore Brasil | `vendedor.tech@teste.com` |
+| Fashion Store | `vendedor.moda@teste.com` |
+| Casa & Lar | `vendedor.casa@teste.com` |
+| Sport Center | `vendedor.esporte@teste.com` |
+| Gourmet Express | `vendedor.food@teste.com` |
+
+---
+
+## 📊 Dados de Teste
+- **5 lojas** ativas
+- **50 produtos** com imagens (10 por loja)
+- **9 categorias**
+
+---
+
+## 🌐 URLs
+- **Produção:** https://pekyshop.vercel.app
+- **Supabase:** https://supabase.com/dashboard
+

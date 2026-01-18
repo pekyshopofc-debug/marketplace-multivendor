@@ -47,3 +47,5 @@ next-env.d.ts
 database/marketplace.db
 database/marketplace.db-shm
 database/marketplace.db-wal
+
+.vercel

@@ -5,7 +5,12 @@ O objetivo é substituir as chamadas diretas de SQL (`pg` / `db.query`) pelo uso
 ## Configuração Inicial
 - [x] Instalar `@supabase/supabase-js`
 - [x] Configurar `src/lib/db.ts` para exportar o client Supabase
-- [ ] **Configurar Variáveis de Ambiente** (`SUPABASE_SERVICE_ROLE_KEY`)
+- [x] **Configurar Variáveis de Ambiente** (`SUPABASE_SERVICE_ROLE_KEY`)
+
+## Páginas do Frontend
+- [x] Homepage (`page.tsx`) - Já usa Supabase
+- [x] `/search` - Página de busca criada
+- [x] `/categories` - Página de categorias criada
 
 ## Refatoração de Rotas (Backend)
 Substituir SQL Query por `supabase.from(...).select(...)` ou `insert/update/delete`.

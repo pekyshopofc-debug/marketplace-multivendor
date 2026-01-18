@@ -28,19 +28,21 @@ async function getData() {
   // 2. Fetch Featured Products (Random 8 products for MVP)
   // Supabase doesn't have RANDOM() easily accessible via client without RPC.
   // We'll fetch latest 20 and shuffle in JS for MVP.
-  const { data: products } = await supabase
+  const { data: products, error: productsError } = await supabase
     .from('products')
-    .select(`*, categories(name), stores(name)`)
+    .select(`*, stores(name)`)
     .eq('status', 'published')
     .order('created_at', { ascending: false })
     .limit(20);
 
+  if (productsError) {
+    console.error('Error fetching products:', productsError);
+  }
+
   const shuffled = products ? products.sort(() => 0.5 - Math.random()) : [];
   const featuredProducts = shuffled.slice(0, 12).map((p: any) => ({
     ...p,
-    category_name: p.categories?.name,
     store_name: p.stores?.name,
-    categories: undefined,
     stores: undefined
   }));
 
