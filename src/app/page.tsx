@@ -68,42 +68,46 @@ export default async function Home() {
   return (
     <div className="min-h-screen bg-[#F5F0E6]">
       {/* Header PekyShop - Cores da Marca (Menta) */}
-      <header className="sticky top-0 z-50 shadow-lg">
+      {/* Não fixo no mobile, fixo apenas no desktop */}
+      <header className="md:sticky md:top-0 z-50 shadow-lg">
         {/* Top Bar - Verde Menta da Marca */}
         <div className="bg-[#6DBBA0]">
-          <div className="container mx-auto px-3 md:px-4">
-            {/* Mobile Layout */}
-            <div className="flex md:hidden items-center justify-between h-16 gap-3">
-              {/* Logo Grande Mobile */}
-              <Link href="/" className="shrink-0">
-                <Image
-                  src="/logo-pekyshop.png"
-                  alt="PekyShop"
-                  width={56}
-                  height={56}
-                  className="w-14 h-14"
-                  priority
-                />
-              </Link>
-
-              {/* Search Mobile */}
-              <form action="/search" method="GET" className="flex-1">
-                <div className="relative">
-                  <input
-                    type="text"
-                    name="q"
-                    placeholder="Buscar produtos..."
-                    className="w-full pl-4 pr-10 py-2.5 rounded-full bg-white/95 text-gray-900 placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-amber-400 text-sm shadow-md"
+          <div className="container mx-auto px-4">
+            {/* Mobile Layout - Logo Centralizada + Busca Abaixo */}
+            <div className="flex md:hidden flex-col py-4 gap-3">
+              {/* Linha 1: Logo Centralizada Grande */}
+              <div className="flex items-center justify-center">
+                <Link href="/">
+                  <Image
+                    src="/logo-pekyshop.png"
+                    alt="PekyShop"
+                    width={80}
+                    height={80}
+                    className="w-20 h-20 drop-shadow-lg"
+                    priority
                   />
-                  <button type="submit" className="absolute right-1 top-1 bottom-1 px-2.5 bg-[#3D7A5C] hover:bg-[#2D6A4C] rounded-full transition-colors">
-                    <Search className="w-4 h-4 text-white" />
-                  </button>
-                </div>
-              </form>
+                </Link>
+              </div>
 
-              {/* Actions Mobile */}
-              <div className="flex items-center gap-0.5">
-                <Link href="/login" className="p-2 text-white hover:bg-white/20 rounded-full transition-colors">
+              {/* Linha 2: Busca + Ícones */}
+              <div className="flex items-center gap-2">
+                {/* Search */}
+                <form action="/search" method="GET" className="flex-1">
+                  <div className="relative">
+                    <input
+                      type="text"
+                      name="q"
+                      placeholder="Buscar produtos..."
+                      className="w-full pl-4 pr-10 py-3 rounded-full bg-white text-gray-900 placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-amber-400 text-sm shadow-md"
+                    />
+                    <button type="submit" className="absolute right-1.5 top-1.5 bottom-1.5 px-3 bg-[#3D7A5C] hover:bg-[#2D6A4C] rounded-full transition-colors">
+                      <Search className="w-4 h-4 text-white" />
+                    </button>
+                  </div>
+                </form>
+
+                {/* Actions */}
+                <Link href="/login" className="p-2.5 text-white hover:bg-white/20 rounded-full transition-colors bg-white/10">
                   <User className="w-5 h-5" />
                 </Link>
                 <CartDrawer />
