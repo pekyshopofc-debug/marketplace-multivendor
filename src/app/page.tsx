@@ -254,7 +254,7 @@ export default async function Home() {
           />
           <p className="text-amber-400 font-medium text-lg italic mb-2">"Conectando Histórias, Mudando Destinos"</p>
           <p className="text-emerald-300 text-sm">O Marketplace do Centro-Oeste</p>
-          <p className="text-emerald-400 text-xs mt-4">&copy; 2024 PekyShop. Todos os direitos reservados.</p>
+          <p className="text-emerald-400 text-xs mt-4">&copy; 2026 PekyShop. Todos os direitos reservados.</p>
         </div>
       </footer>
     </div>
