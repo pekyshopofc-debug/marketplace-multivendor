@@ -87,7 +87,7 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
                             name="q"
                             defaultValue={query}
                             placeholder="Buscar produtos..."
-                            className="w-full pl-10 pr-4 py-2 rounded-full bg-gray-100 border-transparent focus:bg-white focus:border-blue-200 transition-all outline-none text-sm"
+                            className="w-full pl-10 pr-4 py-2 rounded-full bg-gray-100 border-transparent focus:bg-white focus:border-emerald-200 transition-all outline-none text-sm"
                         />
                         <Search className="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
                         {categoryId && <input type="hidden" name="category" value={categoryId} />}
@@ -104,8 +104,8 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
                 <div className="flex gap-2 overflow-x-auto pb-4 scrollbar-hide mb-6">
                     <Link href="/search">
                         <span className={`px-4 py-2 rounded-full text-sm font-medium whitespace-nowrap transition-all ${!categoryId
-                                ? 'bg-blue-600 text-white'
-                                : 'bg-white text-gray-700 border border-gray-200 hover:border-blue-300'
+                            ? 'bg-emerald-600 text-white'
+                            : 'bg-white text-gray-700 border border-gray-200 hover:border-emerald-300'
                             }`}>
                             Todos
                         </span>
@@ -113,8 +113,8 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
                     {categories.map((cat: any) => (
                         <Link key={cat.id} href={`/search?category=${cat.id}${query ? `&q=${query}` : ''}`}>
                             <span className={`px-4 py-2 rounded-full text-sm font-medium whitespace-nowrap transition-all ${categoryId === cat.id
-                                    ? 'bg-blue-600 text-white'
-                                    : 'bg-white text-gray-700 border border-gray-200 hover:border-blue-300'
+                                ? 'bg-emerald-600 text-white'
+                                : 'bg-white text-gray-700 border border-gray-200 hover:border-emerald-300'
                                 }`}>
                                 {cat.name}
                             </span>

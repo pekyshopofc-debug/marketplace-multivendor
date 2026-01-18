@@ -68,11 +68,11 @@ export default async function CategoriesPage() {
                             href={`/search?category=${category.id}`}
                             className="group"
                         >
-                            <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6 flex flex-col items-center text-center transition-all hover:shadow-md hover:border-blue-200 hover:-translate-y-1">
-                                <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-blue-50 to-purple-50 flex items-center justify-center text-3xl mb-4 group-hover:scale-110 transition-transform">
+                            <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6 flex flex-col items-center text-center transition-all hover:shadow-md hover:border-emerald-200 hover:-translate-y-1">
+                                <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-emerald-50 to-amber-50 flex items-center justify-center text-3xl mb-4 group-hover:scale-110 transition-transform">
                                     {categoryIcons[category.id] || '📦'}
                                 </div>
-                                <h3 className="font-semibold text-gray-900 mb-1 group-hover:text-blue-600 transition-colors">
+                                <h3 className="font-semibold text-gray-900 mb-1 group-hover:text-emerald-600 transition-colors">
                                     {category.name}
                                 </h3>
                                 <p className="text-sm text-gray-500">

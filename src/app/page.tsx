@@ -4,6 +4,7 @@ import { ProductCard } from '@/components/marketplace/ProductCard'
 import { CartDrawer } from '@/components/CartDrawer'
 import { supabase } from '@/lib/db'
 import Link from 'next/link'
+import Image from 'next/image'
 import { Search, Menu, User } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 
@@ -71,9 +72,18 @@ export default async function Home() {
       <header className="sticky top-0 z-40 bg-white/80 backdrop-blur-md border-b shadow-sm">
         <div className="container mx-auto px-4 h-16 flex items-center justify-between gap-4">
           {/* Logo */}
-          <Link href="/" className="flex items-center gap-2 font-bold text-xl tracking-tight text-blue-600">
-            <div className="w-8 h-8 bg-blue-600 rounded-lg flex items-center justify-center text-white">M</div>
-            Marketplace
+          <Link href="/" className="flex items-center gap-2">
+            <Image
+              src="/logo-pekyshop.png"
+              alt="PekyShop"
+              width={40}
+              height={40}
+              className="w-10 h-10"
+            />
+            <div className="hidden sm:block">
+              <span className="font-bold text-lg text-emerald-700">PekyShop</span>
+              <span className="block text-[10px] text-gray-500 -mt-1">O Marketplace do Centro-Oeste</span>
+            </div>
           </Link>
 
           {/* Desktop Search */}
@@ -162,35 +172,44 @@ export default async function Home() {
         </section>
 
         {/* 5. Benefits Banner */}
-        <section className="bg-gradient-to-br from-gray-900 to-gray-800 rounded-2xl p-8 md:p-12 relative overflow-hidden text-white flex flex-col md:flex-row items-center justify-between gap-6">
+        <section className="bg-gradient-to-br from-emerald-800 to-emerald-900 rounded-2xl p-8 md:p-12 relative overflow-hidden text-white flex flex-col md:flex-row items-center justify-between gap-6">
           <div className="relative z-10 max-w-lg space-y-4 text-center md:text-left">
-            <h3 className="text-2xl md:text-3xl font-bold">Venda no Marketplace</h3>
-            <p className="text-gray-300">Crie sua loja online em minutos e alcance milhares de clientes. Painel completo e fácil de usar.</p>
-            <Button className="bg-white text-gray-900 hover:bg-gray-100 border-0 font-bold">
+            <h3 className="text-2xl md:text-3xl font-bold">Venda no PekyShop</h3>
+            <p className="text-emerald-100">Crie sua loja online em minutos e alcance milhares de clientes no Centro-Oeste. Painel completo e fácil de usar.</p>
+            <Button className="bg-amber-400 text-emerald-900 hover:bg-amber-300 border-0 font-bold">
               Criar minha Loja
             </Button>
           </div>
           <div className="relative z-10 bg-white/10 p-4 rounded-xl backdrop-blur-sm border border-white/10">
             <div className="flex gap-8 text-center">
               <div>
-                <div className="text-3xl font-bold text-blue-400">0%</div>
-                <div className="text-xs text-gray-400 uppercase tracking-wider">Setup</div>
+                <div className="text-3xl font-bold text-amber-400">0%</div>
+                <div className="text-xs text-emerald-200 uppercase tracking-wider">Setup</div>
               </div>
               <div>
-                <div className="text-3xl font-bold text-emerald-400">24h</div>
-                <div className="text-xs text-gray-400 uppercase tracking-wider">Suporte</div>
+                <div className="text-3xl font-bold text-amber-400">24h</div>
+                <div className="text-xs text-emerald-200 uppercase tracking-wider">Suporte</div>
               </div>
             </div>
           </div>
           {/* Decorative abstract shapes */}
-          <div className="absolute top-0 right-0 w-64 h-64 bg-blue-600/20 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2" />
-          <div className="absolute bottom-0 left-0 w-64 h-64 bg-purple-600/20 rounded-full blur-3xl translate-y-1/2 -translate-x-1/2" />
+          <div className="absolute top-0 right-0 w-64 h-64 bg-amber-500/20 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2" />
+          <div className="absolute bottom-0 left-0 w-64 h-64 bg-emerald-500/20 rounded-full blur-3xl translate-y-1/2 -translate-x-1/2" />
         </section>
       </main>
 
-      <footer className="bg-white border-t py-12 mt-12">
-        <div className="container mx-auto px-4 text-center text-gray-500 text-sm">
-          <p>&copy; 2024 Marketplace Multivendor. Todos os direitos reservados.</p>
+      <footer className="bg-emerald-900 py-12 mt-12">
+        <div className="container mx-auto px-4 text-center">
+          <Image
+            src="/logo-pekyshop.png"
+            alt="PekyShop"
+            width={60}
+            height={60}
+            className="mx-auto mb-4"
+          />
+          <p className="text-amber-400 font-medium text-lg italic mb-2">"Conectando Histórias, Mudando Destinos"</p>
+          <p className="text-emerald-300 text-sm">O Marketplace do Centro-Oeste</p>
+          <p className="text-emerald-400 text-xs mt-4">&copy; 2024 PekyShop. Todos os direitos reservados.</p>
         </div>
       </footer>
     </div>

@@ -8,8 +8,8 @@ import { CartProvider } from "@/context/CartContext";
 const inter = Inter({ subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: "Marketplace Multivendor",
-  description: "Plataforma de marketplace multivendor",
+  title: "PekyShop - O Marketplace do Centro-Oeste",
+  description: "Conectando Histórias, Mudando Destinos. O melhor marketplace do Centro-Oeste brasileiro.",
 };
 
 export default function RootLayout({

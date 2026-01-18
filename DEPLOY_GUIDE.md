@@ -6,10 +6,9 @@
 ✅ 50 produtos inseridos  
 ✅ 5 lojas de teste criadas  
 ✅ Variáveis de ambiente configuradas na Vercel  
-
----
-
-## 🔧 AÇÃO PENDENTE: Configurar Variáveis de Ambiente
+✅ Homepage exibindo produtos  
+✅ Página de busca `/search` funcionando  
+✅ Página de categorias `/categories` funcionando
 
 ### Passo a Passo:
 
