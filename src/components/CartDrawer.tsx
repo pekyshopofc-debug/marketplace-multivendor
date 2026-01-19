@@ -11,9 +11,9 @@ import Image from 'next/image'
 import { toast } from 'sonner'
 
 export function CartDrawer() {
-    const { items, getItemsByStore, removeFromCart, updateQuantity, cartCount, cartTotal } = useCart()
+    const { items, getItemsByStore, removeFromCart, updateQuantity, cartCount, cartTotal, savedCep, setSavedCep } = useCart()
     const [isOpen, setIsOpen] = useState(false)
-    const [cep, setCep] = useState('')
+    const [cep, setCep] = useState(savedCep)
     const [calculating, setCalculating] = useState(false)
     const [shippingOptions, setShippingOptions] = useState<Record<string, any>>({})
     const [selectedShipping, setSelectedShipping] = useState<Record<string, any>>({})
@@ -40,6 +40,7 @@ export function CartDrawer() {
             if (res.ok) {
                 const data = await res.json()
                 setShippingOptions(data)
+                setSavedCep(cep) // Save CEP for checkout
 
                 // Auto-select first option for each store
                 const initialSelected: Record<string, any> = {}
@@ -212,7 +213,14 @@ export function CartDrawer() {
                         </div>
                     </div>
 
-                    <Button className="w-full mt-6 bg-green-600 hover:bg-green-700 h-12 text-lg">
+                    <Button
+                        className="w-full mt-6 bg-green-600 hover:bg-green-700 h-12 text-lg"
+                        disabled={items.length === 0}
+                        onClick={() => {
+                            setIsOpen(false)
+                            window.location.href = '/checkout'
+                        }}
+                    >
                         Finalizar Compra
                     </Button>
                 </div>

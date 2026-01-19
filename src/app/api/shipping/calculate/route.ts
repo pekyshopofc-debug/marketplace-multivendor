@@ -20,28 +20,41 @@ function deg2rad(deg: number) {
     return deg * (Math.PI / 180)
 }
 
-// Function to get coordinates from BrasilAPI
+// Google Geocoding API Key
+const GOOGLE_GEOCODING_API_KEY = process.env.GOOGLE_GEOCODING_API_KEY || 'AIzaSyDTv7GjGmn7ZUkUbdPQZD_uo6nRmc2xZl4';
+
+// Get coordinates from CEP using Google Geocoding API
 async function getCoordinatesFromCEP(cep: string): Promise<{ lat: number, lng: number } | null> {
     try {
         const cleanCep = cep.replace(/\D/g, '')
-        const res = await fetch(`https://brasilapi.com.br/api/cep/v2/${cleanCep}`)
+        const encodedAddress = encodeURIComponent(`${cleanCep}, Brasil`)
+        const url = `https://maps.googleapis.com/maps/api/geocode/json?address=${encodedAddress}&key=${GOOGLE_GEOCODING_API_KEY}`
 
-        if (!res.ok) return null
+        console.log(`[Geocoding] Fetching coordinates for CEP ${cleanCep}`)
+
+        const res = await fetch(url)
+        if (!res.ok) {
+            console.error('[Geocoding] Google API HTTP error:', res.status)
+            return null
+        }
 
         const data = await res.json()
 
-        if (data.location && data.location.coordinates) {
-            return {
-                lat: parseFloat(data.location.coordinates.latitude),
-                lng: parseFloat(data.location.coordinates.longitude)
-            }
+        if (data.status === 'OK' && data.results && data.results.length > 0) {
+            const location = data.results[0].geometry.location
+            console.log(`[Geocoding] Found: ${data.results[0].formatted_address} -> ${location.lat}, ${location.lng}`)
+            return { lat: location.lat, lng: location.lng }
         }
+
+        console.error(`[Geocoding] Google returned status: ${data.status}`, data.error_message || '')
         return null
     } catch (error) {
-        console.error('Error fetching CEP coordinates:', error)
+        console.error('[Geocoding] Error:', error)
         return null
     }
 }
+
+
 
 export async function POST(request: Request) {
     try {
@@ -118,11 +131,11 @@ export async function POST(request: Request) {
                         price = 0
                     }
 
-                    // Only show Local Delivery if within a reasonable max distance (e.g. 50km)
-                    if (distanceKm <= 30) {
+                    // Only show Local Delivery if within max distance (100km for metro area)
+                    if (distanceKm <= 100) {
                         shippingResults[storeId].options.push({
                             type: 'local',
-                            name: 'Entrega Local (Motoboy/Uber)',
+                            name: 'Entrega Local (Motoboy)',
                             service_name: 'Motoboy',
                             price: parseFloat(price.toFixed(2)),
                             days: 1, // Same day

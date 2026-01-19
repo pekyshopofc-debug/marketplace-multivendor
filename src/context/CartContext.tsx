@@ -26,6 +26,9 @@ interface CartContextType {
     cartCount: number
     cartTotal: number
     getItemsByStore: () => Record<string, CartItem[]>
+    isLoaded: boolean
+    savedCep: string
+    setSavedCep: (cep: string) => void
 }
 
 const CartContext = createContext<CartContextType | undefined>(undefined)
@@ -33,6 +36,7 @@ const CartContext = createContext<CartContextType | undefined>(undefined)
 export function CartProvider({ children }: { children: ReactNode }) {
     const [items, setItems] = useState<CartItem[]>([])
     const [isLoaded, setIsLoaded] = useState(false)
+    const [savedCep, setSavedCepState] = useState('')
 
     // Load from localStorage on mount
     useEffect(() => {
@@ -44,6 +48,8 @@ export function CartProvider({ children }: { children: ReactNode }) {
                 console.error('Failed to parse cart', e)
             }
         }
+        const cep = localStorage.getItem('marketplace_cep')
+        if (cep) setSavedCepState(cep)
         setIsLoaded(true)
     }, [])
 
@@ -96,6 +102,11 @@ export function CartProvider({ children }: { children: ReactNode }) {
     const cartCount = items.reduce((acc, item) => acc + item.quantity, 0)
     const cartTotal = items.reduce((acc, item) => acc + (item.price * item.quantity), 0)
 
+    const setSavedCep = (cep: string) => {
+        setSavedCepState(cep)
+        localStorage.setItem('marketplace_cep', cep)
+    }
+
     return (
         <CartContext.Provider value={{
             items,
@@ -105,7 +116,10 @@ export function CartProvider({ children }: { children: ReactNode }) {
             clearCart,
             cartCount,
             cartTotal,
-            getItemsByStore
+            getItemsByStore,
+            isLoaded,
+            savedCep,
+            setSavedCep
         }}>
             {children}
         </CartContext.Provider>

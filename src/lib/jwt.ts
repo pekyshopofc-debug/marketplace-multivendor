@@ -1,8 +1,13 @@
 import { SignJWT, jwtVerify } from 'jose';
 
-const secret = new TextEncoder().encode(
-    process.env.JWT_SECRET || 'super-secret-key-change-in-production'
-);
+const secretKey = process.env.JWT_SECRET || 'super-secret-key-change-in-production';
+
+if (!process.env.JWT_SECRET && process.env.NODE_ENV !== 'production') {
+    console.warn('⚠️ JWT_SECRET não definida. Usando chave de fallback para desenvolvimento.');
+}
+
+const secret = new TextEncoder().encode(secretKey);
+
 
 export interface User {
     id: string;

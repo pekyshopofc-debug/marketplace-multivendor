@@ -29,7 +29,10 @@ export function UserMenu() {
         // Fetch user session from API
         async function fetchSession() {
             try {
-                const res = await fetch('/api/auth/me')
+                const res = await fetch('/api/auth/me', {
+                    credentials: 'include',
+                    cache: 'no-store'
+                })
                 if (res.ok) {
                     const data = await res.json()
                     setUser(data.user)
@@ -115,12 +118,20 @@ export function UserMenu() {
                 )}
 
                 {user.role === 'customer' && (
-                    <DropdownMenuItem asChild>
-                        <Link href="/meus-pedidos" className="flex items-center gap-2 cursor-pointer">
-                            <ShoppingBag className="w-4 h-4" />
-                            Meus Pedidos
-                        </Link>
-                    </DropdownMenuItem>
+                    <>
+                        <DropdownMenuItem asChild>
+                            <Link href="/perfil" className="flex items-center gap-2 cursor-pointer">
+                                <User className="w-4 h-4" />
+                                Meu Perfil
+                            </Link>
+                        </DropdownMenuItem>
+                        <DropdownMenuItem asChild>
+                            <Link href="/meus-pedidos" className="flex items-center gap-2 cursor-pointer">
+                                <ShoppingBag className="w-4 h-4" />
+                                Meus Pedidos
+                            </Link>
+                        </DropdownMenuItem>
+                    </>
                 )}
 
                 <DropdownMenuSeparator />

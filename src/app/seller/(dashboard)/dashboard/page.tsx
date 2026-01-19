@@ -1,5 +1,6 @@
 'use client'
 
+import { useState, useEffect } from 'react'
 import { Card } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import {
@@ -42,11 +43,26 @@ const topProducts = [
 ]
 
 export default function SellerDashboard() {
+    const [userName, setUserName] = useState<string>('Lojista')
+
+    useEffect(() => {
+        fetch('/api/auth/me')
+            .then(res => res.json())
+            .then(data => {
+                if (data.user?.full_name) {
+                    // Pegar apenas o primeiro nome
+                    const firstName = data.user.full_name.split(' ')[0]
+                    setUserName(firstName)
+                }
+            })
+            .catch(console.error)
+    }, [])
+
     return (
         <div className="space-y-8">
             {/* Header Texto */}
             <div>
-                <h1 className="text-3xl font-extrabold text-gray-900 tracking-tight">Olá, Carlos!</h1>
+                <h1 className="text-3xl font-extrabold text-gray-900 tracking-tight">Olá, {userName}!</h1>
                 <p className="text-gray-500 mt-1">Aqui está o que está acontecendo com sua loja hoje.</p>
             </div>
 

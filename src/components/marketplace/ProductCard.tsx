@@ -49,15 +49,34 @@ export function ProductCard({ product }: { product: Product }) {
         })
     }
 
+    const handleBuyNow = (e: React.MouseEvent) => {
+        e.preventDefault()
+        e.stopPropagation()
+        addToCart({
+            id: product.id,
+            product_id: product.id,
+            store_id: product.store_id,
+            title: product.title,
+            price: product.price,
+            image_url: product.image_url,
+            weight: 1,
+            width: 20,
+            height: 20,
+            length: 20
+        })
+        // Redirect to checkout
+        window.location.href = '/checkout'
+    }
+
     const renderStars = (rating: number) => {
         return [...Array(5)].map((_, i) => (
             <Star
                 key={i}
                 className={`w-3 h-3 ${i < Math.floor(rating)
-                        ? 'fill-amber-400 text-amber-400'
-                        : i < rating
-                            ? 'fill-amber-400/50 text-amber-400'
-                            : 'fill-gray-200 text-gray-200'
+                    ? 'fill-amber-400 text-amber-400'
+                    : i < rating
+                        ? 'fill-amber-400/50 text-amber-400'
+                        : 'fill-gray-200 text-gray-200'
                     }`}
             />
         ))
@@ -139,14 +158,27 @@ export function ProductCard({ product }: { product: Product }) {
                     </p>
                 </div>
 
-                {/* Add to Cart Button */}
-                <Button
-                    onClick={handleAdd}
-                    className="w-full mt-2 bg-amber-400 hover:bg-amber-500 text-emerald-900 font-semibold text-xs h-9 shadow-sm"
-                >
-                    <ShoppingCart className="w-3.5 h-3.5 mr-1.5" />
-                    Comprar
-                </Button>
+                {/* Buttons Row */}
+                <div className="flex gap-2 mt-2">
+                    {/* Add to Cart - Icon Only */}
+                    <Button
+                        onClick={handleAdd}
+                        variant="outline"
+                        size="icon"
+                        className="h-9 w-9 border-emerald-200 hover:bg-emerald-50"
+                        title="Adicionar ao Carrinho"
+                    >
+                        <ShoppingCart className="w-4 h-4 text-emerald-600" />
+                    </Button>
+
+                    {/* Buy Now - Goes to Checkout */}
+                    <Button
+                        onClick={handleBuyNow}
+                        className="flex-1 bg-amber-400 hover:bg-amber-500 text-emerald-900 font-semibold text-xs h-9 shadow-sm"
+                    >
+                        Comprar
+                    </Button>
+                </div>
             </div>
         </Link>
     )

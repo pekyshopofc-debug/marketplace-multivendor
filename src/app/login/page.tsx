@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
+import Link from 'next/link'
 import { Button } from '@/components/ui/button'
 import { toast } from 'sonner'
 import { Store, Loader2, Eye, EyeOff, ArrowRight, Sparkles, ShoppingBag, Users } from 'lucide-react'
@@ -79,18 +80,17 @@ export default function LoginPage() {
 
       toast.success('Login realizado com sucesso!')
 
+      // Usar window.location para forçar reload completo
+      // Isso garante que o header seja atualizado com o estado de login
       if (data.user.role === 'admin') {
-        router.push('/admin/dashboard')
+        window.location.href = '/admin/dashboard'
       } else if (data.user.role === 'seller') {
-        router.push('/seller/dashboard')
+        window.location.href = '/seller/dashboard'
       } else {
-        router.push('/')
+        window.location.href = '/'
       }
-
-      router.refresh()
     } catch (error: any) {
       toast.error(error.message || 'Erro ao fazer login')
-    } finally {
       setLoading(false)
     }
   }
@@ -130,15 +130,14 @@ export default function LoginPage() {
 
       toast.success('Conta criada com sucesso!')
 
+      // Usar window.location para forçar reload completo
       if (data.user.role === 'seller') {
-        router.push('/seller/dashboard')
+        window.location.href = '/seller/dashboard'
       } else {
-        router.push('/')
+        window.location.href = '/'
       }
-      router.refresh()
     } catch (error: any) {
       toast.error(error.message || 'Erro ao criar conta')
-    } finally {
       setLoading(false)
     }
   }
@@ -269,9 +268,9 @@ export default function LoginPage() {
                   </div>
 
                   <div className="flex justify-end">
-                    <button type="button" className="text-sm text-secondary hover:text-secondary/80 transition-colors">
+                    <Link href="/recuperar-senha" className="text-sm text-secondary hover:text-secondary/80 transition-colors">
                       Esqueci minha senha
-                    </button>
+                    </Link>
                   </div>
 
                   <Button
