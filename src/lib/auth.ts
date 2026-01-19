@@ -88,7 +88,7 @@ export async function signUp(
       role: assignedRole,
       full_name: fullName,
       cpf_cnpj: sellerData?.document || null,
-      phone: sellerData?.whatsapp || null,
+      phone: sellerData?.whatsapp ? sellerData.whatsapp.replace(/\D/g, '') : null,
       created_at: new Date().toISOString(),
       updated_at: new Date().toISOString()
     });
@@ -136,10 +136,12 @@ export async function setSession(user: User) {
 
   cookieStore.set('session', token, {
     httpOnly: true,
-    secure: process.env.NODE_ENV === 'production',
+    secure: process.env.NODE_ENV === 'production' || process.env.VERCEL === '1',
     sameSite: 'lax',
     maxAge: 60 * 60 * 24 * 7, // 7 days
     path: '/',
+    // Adicionamos priority para navegadores modernos garantirem que este cookie seja mantido
+    priority: 'high' as any,
   });
 }
 

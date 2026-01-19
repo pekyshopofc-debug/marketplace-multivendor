@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server'
 import { supabase } from '@/lib/db'
+import { getSession } from '@/lib/auth'
 import { v4 as uuidv4 } from 'uuid'
 
 // Helper to clean phone numbers
@@ -18,6 +19,10 @@ export async function POST(request: Request) {
         if (!items || !customer || !payment_method) {
             return NextResponse.json({ error: 'Missing required fields' }, { status: 400 })
         }
+
+        // Try to get logged in user's email
+        const session = await getSession()
+        const customerEmail = session?.email || customer.email || ''
 
         const createdOrderIds: string[] = []
         const paymentLinks: Record<string, string> = {} // storeId -> link
@@ -128,8 +133,8 @@ export async function POST(request: Request) {
                 id: orderId,
                 store_id: storeId,
                 customer_name: customer.name,
-                customer_email: customer.email || '',
-                customer_phone: customer.phone,
+                customer_email: customerEmail,
+                customer_phone: cleanPhone(customer.phone),
                 customer_document: customer.document || '',
                 address_street: customer.street,
                 address_number: customer.number,
