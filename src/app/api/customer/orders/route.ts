@@ -20,7 +20,7 @@ export async function GET(request: NextRequest) {
             .eq('id', session.id)
             .single();
 
-        const userPhone = userData?.phone || '';
+        const userPhone = (userData?.phone || '').replace(/\D/g, '');
         console.log('Fetching orders for:', { email: session.email, phone: userPhone });
 
 
