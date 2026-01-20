@@ -137,14 +137,39 @@ export default function StoreSettingsPage() {
         }
     }
 
-    const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>, field: 'logo_url' | 'marketplace_logo_url' | 'banner_url') => {
+    const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>, field: 'logo_url' | 'marketplace_logo_url' | 'banner_url') => {
         const file = e.target.files?.[0]
-        if (file) {
-            // In a real implementation this would upload to server/S3
-            // For now we just create a local object URL to simulate immediate feedback
-            const url = URL.createObjectURL(file)
-            setStore(prev => prev ? { ...prev, [field]: url } : null)
-            toast.success('Imagem carregada (Simulação)')
+        if (!file) return
+
+        const formData = new FormData()
+        formData.append('file', file)
+
+        // Map field names to simpler types for filenames
+        let type = 'image'
+        if (field === 'logo_url') type = 'logo'
+        if (field === 'marketplace_logo_url') type = 'marketplace-logo'
+        if (field === 'banner_url') type = 'banner'
+
+        formData.append('type', type)
+
+        const loadingToast = toast.loading('Enviando imagem...')
+
+        try {
+            const res = await fetch('/api/seller/upload', {
+                method: 'POST',
+                body: formData
+            })
+
+            if (!res.ok) throw new Error('Falha no upload')
+
+            const data = await res.json()
+            setStore(prev => prev ? { ...prev, [field]: data.url } : null)
+            toast.dismiss(loadingToast)
+            toast.success('Imagem enviada com sucesso!')
+        } catch (error) {
+            toast.dismiss(loadingToast)
+            toast.error('Erro ao enviar imagem')
+            console.error(error)
         }
     }
 
