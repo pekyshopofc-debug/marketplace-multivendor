@@ -3,7 +3,11 @@ import { createClient } from '@supabase/supabase-js';
 // Configuração do Supabase
 // Em produção, essas variáveis devem estar definidas na Vercel
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || 'https://muxmdkbpjspiujzqdmjh.supabase.co';
+const hasServiceKey = !!process.env.SUPABASE_SERVICE_ROLE_KEY;
 const supabaseKey = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+
+console.log('[Supabase] Using Service Role Key:', hasServiceKey);
+console.log('[Supabase] Key prefix:', supabaseKey?.substring(0, 20) + '...');
 
 if (!supabaseKey) {
   console.error('❌ ERRO CRÍTICO: Chave do Supabase não encontrada. Configure SUPABASE_SERVICE_ROLE_KEY.');
