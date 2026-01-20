@@ -19,15 +19,18 @@ const supabase = createClient(supabaseUrl, supabaseKey);
 async function checkData() {
     console.log('--- Checking Product Categories ---');
     const { data: categories, error: catError } = await supabase
-        .from('product_categories')
+        .from('categories')
         .select('*');
 
     if (catError) console.error('Error fetching categories:', catError);
     else {
-        console.log(`Found ${categories?.length} categories:`);
-        categories?.forEach(c => console.log(`- [${c.id}] ${c.name} (store_id: ${c.store_id}, active: ${c.is_active})`));
+        if (categories && categories.length > 0) {
+            console.log('Category keys:', Object.keys(categories[0]));
+            console.log('Sample category:', categories[0]);
+        }
     }
 
+    /*
     console.log('\n--- Checking Orders ---');
     const { data: orders, error: orderError } = await supabase
         .from('orders')
@@ -42,13 +45,14 @@ async function checkData() {
     console.log('\n--- Checking Stores ---');
     const { data: stores, error: storeError } = await supabase
         .from('stores')
-        .select('id, name, user_id');
+        .select('id, name, owner_id');
 
     if (storeError) console.error('Error fetching stores:', storeError);
     else {
         console.log(`Found ${stores?.length} stores:`);
-        stores?.forEach(s => console.log(`- [${s.id}] ${s.name} (user_id: ${s.user_id})`));
+        stores?.forEach(s => console.log(`- [${s.id}] ${s.name} (owner_id: ${s.owner_id})`));
     }
+    */
 }
 
 checkData();

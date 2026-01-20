@@ -31,7 +31,7 @@ export async function GET(request: Request) {
 
         // Buscar categorias globais (store_id IS NULL) e da loja específica se informada
         let query = supabase
-            .from('product_categories')
+            .from('categories')
             .select('*')
             .eq('is_active', 1)
             .order('display_order', { ascending: true })
@@ -92,7 +92,7 @@ export async function POST(request: Request) {
         // Buscar próximo display_order
         // We can't do MAX easily. We can fetch limit 1 ordered by desc.
         let queryBuilder = supabase
-            .from('product_categories')
+            .from('categories')
             .select('display_order')
             .order('display_order', { ascending: false })
             .limit(1);
@@ -108,7 +108,7 @@ export async function POST(request: Request) {
         const displayOrder = maxOrder + 1
 
         const { data: category, error } = await supabase
-            .from('product_categories')
+            .from('categories')
             .insert({
                 store_id: finalStoreId || null,
                 name,
