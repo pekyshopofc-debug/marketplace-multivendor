@@ -14,6 +14,7 @@ import { Separator } from '@/components/ui/separator'
 import { toast } from 'sonner'
 import { Store, Clock, CreditCard, Palette, Share2, Save, Upload, Eye } from 'lucide-react'
 import Image from 'next/image'
+import Link from 'next/link'
 
 // Types
 interface StoreData {
@@ -158,10 +159,13 @@ export default function StoreSettingsPage() {
                     <p className="text-sm text-gray-500 mt-1">Configure as informações da sua loja</p>
                 </div>
                 <div className="flex gap-2">
-                    <Button variant="outline" className="gap-2">
-                        <Eye className="w-4 h-4" />
-                        Ver Loja
-                    </Button>
+                    <Link href={`/loja/${store.slug}`} target="_blank">
+                        <Button variant="outline" className="gap-2">
+                            <Eye className="w-4 h-4" />
+                            Ver Loja
+                        </Button>
+                    </Link>
+
                     <Button onClick={handleSave} disabled={saving} className="gap-2 bg-blue-600 hover:bg-blue-700">
                         <Save className="w-4 h-4" />
                         {saving ? 'Salvando...' : 'Salvar'}
