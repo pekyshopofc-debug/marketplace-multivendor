@@ -33,7 +33,7 @@ async function getStoreProducts(storeId: string) {
             category:categories(name, slug)
         `)
         .eq('store_id', storeId)
-        .eq('is_active', true)
+        .eq('status', 'published')
         .order('created_at', { ascending: false })
     return products || []
 }
@@ -136,10 +136,10 @@ export default async function StorePage({ params }: { params: { slug: string } }
                                 <Card className="border-none shadow-sm hover:shadow-md transition-shadow duration-300 bg-white overflow-hidden h-full flex flex-col rounded-xl">
                                     {/* Image Container - Square & Padded */}
                                     <div className="aspect-square m-3 rounded-lg overflow-hidden bg-gray-50 relative">
-                                        {product.images && product.images[0] ? (
+                                        {(product.images && product.images[0]) || product.image_url ? (
                                             <Image
-                                                src={product.images[0]}
-                                                alt={product.name}
+                                                src={product.images?.[0] || product.image_url}
+                                                alt={product.title}
                                                 fill
                                                 className="object-cover group-hover:scale-105 transition-transform duration-500"
                                             />
@@ -161,7 +161,7 @@ export default async function StorePage({ params }: { params: { slug: string } }
                                             {product.category?.name || 'Geral'}
                                         </div>
                                         <h3 className="text-sm font-medium text-gray-900 line-clamp-2 mb-3 h-10">
-                                            {product.name}
+                                            {product.title}
                                         </h3>
 
                                         <div className="mt-auto">
