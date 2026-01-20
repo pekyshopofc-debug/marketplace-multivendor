@@ -1,0 +1,78 @@
+npx : 
+No linha:1 caractere:1
++ npx next lint > lint_full.txt 2>&1
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+./src/app/admin/landing/page.tsx
+127:25  Warning: Image elements must have an alt prop, either with meaningful text, or an empty string 
+for decorative images.  jsx-a11y/alt-text
+227:45  Warning: Image elements must have an alt prop, either with meaningful text, or an empty string 
+for decorative images.  jsx-a11y/alt-text
+295:77  Error: `"` can be escaped with `&quot;`, `&ldquo;`, `&#34;`, `&rdquo;`.  
+react/no-unescaped-entities
+295:99  Error: `"` can be escaped with `&quot;`, `&ldquo;`, `&#34;`, `&rdquo;`.  
+react/no-unescaped-entities
+
+./src/app/admin/marketplace/components/BannerDialog.tsx
+158:33  Warning: Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image 
+/>` from `next/image` to automatically optimize images. This may incur additional usage or cost from your 
+provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+./src/app/admin/marketplace/components/BannerManager.tsx
+88:37  Warning: Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` 
+from `next/image` to automatically optimize images. This may incur additional usage or cost from your 
+provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+./src/app/admin/marketplace/components/GeneralSettings.tsx
+158:33  Warning: Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image 
+/>` from `next/image` to automatically optimize images. This may incur additional usage or cost from your 
+provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+215:33  Warning: Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image 
+/>` from `next/image` to automatically optimize images. This may incur additional usage or cost from your 
+provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+./src/app/admin/plans/components/PlanDialog.tsx
+119:8  Warning: React Hook useEffect has a missing dependency: 'plan'. Either include it or remove the 
+dependency array.  react-hooks/exhaustive-deps
+
+./src/app/checkout/page.tsx
+48:8  Warning: React Hook useEffect has a missing dependency: 'loadAddressFromCep'. Either include it or 
+remove the dependency array.  react-hooks/exhaustive-deps
+399:57  Warning: Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image 
+/>` from `next/image` to automatically optimize images. This may incur additional usage or cost from your 
+provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+./src/app/meus-pedidos/page.tsx
+115:8  Warning: React Hook useEffect has a missing dependency: 'fetchOrders'. Either include it or remove 
+the dependency array.  react-hooks/exhaustive-deps
+
+./src/app/page.tsx
+259:73  Error: `"` can be escaped with `&quot;`, `&ldquo;`, `&#34;`, `&rdquo;`.  
+react/no-unescaped-entities
+259:112  Error: `"` can be escaped with `&quot;`, `&ldquo;`, `&#34;`, `&rdquo;`.  
+react/no-unescaped-entities
+
+./src/app/seller/(dashboard)/products/ProductDialog.tsx
+547:152  Error: `"` can be escaped with `&quot;`, `&ldquo;`, `&#34;`, `&rdquo;`.  
+react/no-unescaped-entities
+547:162  Error: `"` can be escaped with `&quot;`, `&ldquo;`, `&#34;`, `&rdquo;`.  
+react/no-unescaped-entities
+
+./src/app/seller/(dashboard)/shipping-settings/page.tsx
+257:97  Error: `"` can be escaped with `&quot;`, `&ldquo;`, `&#34;`, `&rdquo;`.  
+react/no-unescaped-entities
+257:109  Error: `"` can be escaped with `&quot;`, `&ldquo;`, `&#34;`, `&rdquo;`.  
+react/no-unescaped-entities
+
+./src/app/seller/pos/page.tsx
+189:45  Warning: Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image 
+/>` from `next/image` to automatically optimize images. This may incur additional usage or cost from your 
+provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+276:49  Warning: Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image 
+/>` from `next/image` to automatically optimize images. This may incur additional usage or cost from your 
+provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+info  - Need to disable some ESLint rules? Learn more here: 
+https://nextjs.org/docs/basic-features/eslint#disabling-rules

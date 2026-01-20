@@ -1,16 +1,11 @@
 
-import { createClient } from '@supabase/supabase-js'
+import { supabase } from '@/lib/db'
 import { notFound } from 'next/navigation'
 import Image from 'next/image'
 import { Clock, MessageCircle } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { StoreMobileNav } from '@/components/store/StoreMobileNav'
 import { StoreProductList } from '@/components/store/StoreProductList'
-
-// Initialize Supabase Client for Server Component
-const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!
-const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
-const supabase = createClient(supabaseUrl, supabaseKey)
 
 // Fetch store data
 async function getStore(slug: string) {

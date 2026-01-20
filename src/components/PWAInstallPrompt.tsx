@@ -108,11 +108,11 @@ export function PWAInstallPrompt() {
                                 </li>
                                 <li className="flex items-center gap-2">
                                     <span className="w-5 h-5 rounded-full bg-[#6DBBA0] text-white text-xs flex items-center justify-center font-bold">2</span>
-                                    Role e toque em <strong>"Adicionar à Tela de Início"</strong>
+                                    Role e toque em <strong>&quot;Adicionar à Tela de Início&quot;</strong>
                                 </li>
                                 <li className="flex items-center gap-2">
                                     <span className="w-5 h-5 rounded-full bg-[#6DBBA0] text-white text-xs flex items-center justify-center font-bold">3</span>
-                                    Toque em <strong>"Adicionar"</strong>
+                                    Toque em <strong>&quot;Adicionar&quot;</strong>
                                 </li>
                             </ol>
                             <Button

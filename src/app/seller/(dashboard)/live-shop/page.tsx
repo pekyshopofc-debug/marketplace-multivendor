@@ -311,7 +311,7 @@ export default function LiveShopPage() {
                     {products.length === 0 ? (
                         <div className="text-center py-8 text-gray-500 border rounded-lg">
                             <p>Nenhum produto habilitado para a Live Shop.</p>
-                            <p className="text-sm">Clique em "Live Shop" na lista de produtos para adicionar.</p>
+                            <p className="text-sm">Clique em &quot;Live Shop&quot; na lista de produtos para adicionar.</p>
                         </div>
                     ) : (
                         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
