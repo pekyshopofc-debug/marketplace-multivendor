@@ -285,7 +285,7 @@ export default function OrdersPage() {
                                                     className="inline-flex items-center justify-center gap-2 px-4 py-2 bg-green-500 hover:bg-green-600 text-white rounded-md text-sm font-medium transition-colors"
                                                 >
                                                     <Phone className="w-4 h-4" />
-                                                    Chamada WhatsApp
+                                                    Mensagem WhatsApp
                                                 </a>
                                             </div>
                                         </div>
