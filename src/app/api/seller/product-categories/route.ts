@@ -2,52 +2,64 @@ import { NextResponse } from 'next/server'
 import { supabase } from '@/lib/db'
 import { getSession } from '@/lib/auth'
 
-// GET - Listar categorias de produtos (globais + da loja)
+// GET - Listar categorias globais e status de ativação na loja
 export async function GET(request: Request) {
     try {
         const session = await getSession()
         const { searchParams } = new URL(request.url)
-        let storeId = searchParams.get('store_id')
 
         console.log('[Product Categories] Session:', session?.email, session?.role)
 
-        // Se for vendedor, buscar sua loja automaticamente
-        if (session?.role === 'seller') {
-            const { data: store } = await supabase
-                .from('stores')
-                .select('id')
-                .eq('owner_id', session.id)
-                .single();
-
-            if (store) {
-                storeId = store.id
-                console.log('[Product Categories] Seller Store found:', storeId)
-            } else {
-                console.log('[Product Categories] Seller Store NOT found')
-            }
-        }
-
-        console.log('[Product Categories] Querying for storeId:', storeId || 'GLOBAL')
-
-        // Buscar categorias globais (store_id IS NULL) e da loja específica se informada
-        let query = supabase
+        // 1. Buscar todas as categorias globais (store_id IS NULL)
+        const { data: globalCategories, error: catError } = await supabase
             .from('categories')
             .select('*')
+            .is('store_id', null)
             .eq('is_active', 1)
             .order('display_order', { ascending: true })
             .order('name', { ascending: true });
 
-        if (storeId) {
-            query = query.or(`store_id.is.null,store_id.eq.${storeId}`)
-        } else {
-            query = query.is('store_id', null)
+        if (catError) throw catError;
+
+        // Se não tiver loja (ex: admin ou erro), retorna só as globais sem status
+        if (!session || session.role !== 'seller') {
+            return NextResponse.json(globalCategories.map(c => ({ ...c, is_enabled: false })))
         }
 
-        const { data: categories, error } = await query;
+        // 2. Buscar a loja do vendedor
+        const { data: store } = await supabase
+            .from('stores')
+            .select('id')
+            .eq('owner_id', session.id)
+            .single();
 
-        if (error) throw error;
+        if (!store) {
+            // Sem loja, nada habilitado
+            return NextResponse.json(globalCategories.map(c => ({ ...c, is_enabled: false })))
+        }
 
-        return NextResponse.json(categories)
+        // 3. Buscar quais categorias essa loja habilitou
+        const { data: storeCats, error: storeCatError } = await supabase
+            .from('store_categories')
+            .select('category_id')
+            .eq('store_id', store.id);
+
+        if (storeCatError) {
+            console.error('Error fetching store categories:', storeCatError);
+            // Fallback
+            return NextResponse.json(globalCategories.map(c => ({ ...c, is_enabled: false })))
+        }
+
+        const enabledIds = new Set(storeCats?.map(img => img.category_id));
+
+        // 4. Merge
+        const result = globalCategories.map(cat => ({
+            ...cat,
+            is_enabled: enabledIds.has(cat.id)
+        }));
+
+        return NextResponse.json(result)
+
     } catch (error) {
         console.error('Error fetching product categories:', error)
         return NextResponse.json({ error: 'Erro ao buscar categorias' }, { status: 500 })
