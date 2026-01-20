@@ -15,11 +15,15 @@ export async function GET(request: NextRequest) {
         }
 
         // Buscar a loja do vendedor
-        const { data: store } = await supabase
+        const { data: store, error: storeError } = await supabase
             .from('stores')
             .select('id')
             .eq('user_id', session.id)
             .single();
+
+        console.log('[Seller Orders] User ID:', session.id);
+        console.log('[Seller Orders] Store found:', store?.id || 'NONE');
+        console.log('[Seller Orders] Store error:', storeError?.message || 'none');
 
         if (!store) {
             return NextResponse.json(

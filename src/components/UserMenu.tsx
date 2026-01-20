@@ -12,6 +12,7 @@ import {
 } from '@/components/ui/dropdown-menu'
 import { useRouter } from 'next/navigation'
 import { toast } from 'sonner'
+import { useCart } from '@/context/CartContext'
 
 interface UserSession {
     id: string
@@ -24,6 +25,7 @@ export function UserMenu() {
     const [user, setUser] = useState<UserSession | null>(null)
     const [loading, setLoading] = useState(true)
     const router = useRouter()
+    const { clearCart } = useCart()
 
     useEffect(() => {
         // Fetch user session from API
@@ -49,6 +51,7 @@ export function UserMenu() {
     const handleLogout = async () => {
         try {
             await fetch('/api/auth/logout', { method: 'POST' })
+            clearCart() // Clear cart on logout
             setUser(null)
             toast.success('Logout realizado com sucesso!')
             router.refresh()
