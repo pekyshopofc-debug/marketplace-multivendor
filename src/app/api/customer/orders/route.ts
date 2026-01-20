@@ -59,8 +59,7 @@ export async function GET(request: NextRequest) {
                 address_city,
                 address_state,
                 address_zipcode,
-                store_id,
-                stores(name, phone)
+                store_id
             `)
             .or(orQuery)
             .order('created_at', { ascending: false });
@@ -77,7 +76,7 @@ export async function GET(request: NextRequest) {
             );
         }
 
-        // Buscar itens para cada pedido
+        // Buscar itens e info da loja para cada pedido
         const ordersWithItems = await Promise.all(
             (orders || []).map(async (order: any) => {
                 const { data: items } = await supabase
@@ -85,10 +84,25 @@ export async function GET(request: NextRequest) {
                     .select('id, product_title, quantity, unit_price, total_price')
                     .eq('order_id', order.id);
 
+                // Buscar info da loja separadamente
+                let storeName = 'Loja';
+                let storePhone = '';
+                if (order.store_id) {
+                    const { data: store } = await supabase
+                        .from('stores')
+                        .select('name, phone')
+                        .eq('id', order.store_id)
+                        .single();
+                    if (store) {
+                        storeName = store.name || 'Loja';
+                        storePhone = store.phone || '';
+                    }
+                }
+
                 return {
                     ...order,
-                    store_name: order.stores?.name || 'Loja',
-                    store_phone: order.stores?.phone || '',
+                    store_name: storeName,
+                    store_phone: storePhone,
                     items: items || [],
                     items_count: items?.length || 0
                 };
