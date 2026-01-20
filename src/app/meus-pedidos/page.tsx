@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { Package, Calendar, ChevronRight, Search, ChevronDown, Clock, Truck, CheckCircle, MapPin, MessageCircle, ShoppingBag, Box, X } from 'lucide-react'
 import { toast } from 'sonner'
+import { MainHeader } from '@/components/MainHeader'
 
 interface OrderItem {
     id: string
@@ -165,26 +166,32 @@ export default function MeusPedidosPage() {
 
     if (loading) {
         return (
-            <div className="min-h-screen bg-gradient-to-b from-slate-50 to-slate-100 flex items-center justify-center">
-                <div className="flex flex-col items-center gap-4">
-                    <div className="w-16 h-16 rounded-full border-4 border-emerald-100 border-t-emerald-600 animate-spin" />
-                    <p className="text-slate-500 font-medium">Carregando pedidos...</p>
+            <div className="min-h-screen bg-[#F5F0E6]">
+                <MainHeader />
+                <div className="flex items-center justify-center py-20">
+                    <div className="flex flex-col items-center gap-4">
+                        <div className="w-16 h-16 rounded-full border-4 border-emerald-100 border-t-emerald-600 animate-spin" />
+                        <p className="text-slate-500 font-medium">Carregando pedidos...</p>
+                    </div>
                 </div>
             </div>
         )
     }
 
     return (
-        <div className="min-h-screen bg-gradient-to-b from-slate-50 to-slate-100">
-            {/* Header Premium */}
+        <div className="min-h-screen bg-[#F5F0E6]">
+            {/* Header Principal PekyShop */}
+            <MainHeader />
+
+            {/* Título da Página */}
             <div className="bg-gradient-to-r from-emerald-600 via-emerald-700 to-teal-700 text-white">
-                <div className="max-w-4xl mx-auto px-4 py-8">
-                    <div className="flex items-center gap-3 mb-2">
-                        <div className="w-12 h-12 rounded-2xl bg-white/20 backdrop-blur-sm flex items-center justify-center">
-                            <ShoppingBag className="w-6 h-6" />
+                <div className="max-w-4xl mx-auto px-4 py-6">
+                    <div className="flex items-center gap-3">
+                        <div className="w-10 h-10 rounded-xl bg-white/20 backdrop-blur-sm flex items-center justify-center">
+                            <ShoppingBag className="w-5 h-5" />
                         </div>
                         <div>
-                            <h1 className="text-2xl font-bold">Meus Pedidos</h1>
+                            <h1 className="text-xl font-bold">Meus Pedidos</h1>
                             <p className="text-emerald-100 text-sm">Acompanhe o status dos seus pedidos</p>
                         </div>
                     </div>

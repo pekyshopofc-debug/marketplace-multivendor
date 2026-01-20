@@ -4,8 +4,9 @@ import { useState, useEffect } from 'react'
 import { useCart } from '@/context/CartContext'
 import { useRouter } from 'next/navigation'
 import { toast } from 'sonner'
-import { MessageCircle, MapPin, Truck, ShoppingBag, User, Phone, FileText, ChevronLeft, CheckCircle, Package } from 'lucide-react'
+import { MessageCircle, MapPin, Truck, ShoppingBag, User, Phone, FileText, CheckCircle, Package } from 'lucide-react'
 import Link from 'next/link'
+import { MainHeader } from '@/components/MainHeader'
 
 export default function CheckoutPage() {
     const { items, getItemsByStore, cartTotal, isLoaded, savedCep, clearCart } = useCart()
@@ -186,30 +187,32 @@ Pedido #${data.orderIds[0]?.substring(0, 8) || 'novo'}`
     // Loading state
     if (!isLoaded) {
         return (
-            <div className="min-h-screen bg-gradient-to-b from-slate-50 to-slate-100 flex items-center justify-center">
-                <div className="flex flex-col items-center gap-4">
-                    <div className="w-16 h-16 rounded-full border-4 border-emerald-100 border-t-emerald-600 animate-spin" />
-                    <p className="text-slate-500 font-medium">Carregando checkout...</p>
+            <div className="min-h-screen bg-[#F5F0E6]">
+                <MainHeader />
+                <div className="flex items-center justify-center py-20">
+                    <div className="flex flex-col items-center gap-4">
+                        <div className="w-16 h-16 rounded-full border-4 border-emerald-100 border-t-emerald-600 animate-spin" />
+                        <p className="text-slate-500 font-medium">Carregando checkout...</p>
+                    </div>
                 </div>
             </div>
         )
     }
 
     return (
-        <div className="min-h-screen bg-gradient-to-b from-slate-50 to-slate-100">
-            {/* Header */}
+        <div className="min-h-screen bg-[#F5F0E6]">
+            {/* Header Principal PekyShop */}
+            <MainHeader />
+
+            {/* Título da Página */}
             <div className="bg-gradient-to-r from-emerald-600 via-emerald-700 to-teal-700 text-white">
                 <div className="max-w-6xl mx-auto px-4 py-6">
-                    <Link href="/" className="inline-flex items-center gap-2 text-emerald-100 hover:text-white transition-colors mb-4">
-                        <ChevronLeft className="w-5 h-5" />
-                        Voltar para a loja
-                    </Link>
                     <div className="flex items-center gap-3">
-                        <div className="w-12 h-12 rounded-2xl bg-white/20 backdrop-blur-sm flex items-center justify-center">
-                            <ShoppingBag className="w-6 h-6" />
+                        <div className="w-10 h-10 rounded-xl bg-white/20 backdrop-blur-sm flex items-center justify-center">
+                            <ShoppingBag className="w-5 h-5" />
                         </div>
                         <div>
-                            <h1 className="text-2xl font-bold">Finalizar Pedido</h1>
+                            <h1 className="text-xl font-bold">Finalizar Pedido</h1>
                             <p className="text-emerald-100 text-sm">{items.length} itens no carrinho</p>
                         </div>
                     </div>
@@ -457,8 +460,8 @@ Pedido #${data.orderIds[0]?.substring(0, 8) || 'novo'}`
                                     onClick={handleCheckout}
                                     disabled={loading || !isFormValid}
                                     className={`w-full py-4 rounded-xl font-bold text-white flex items-center justify-center gap-2 transition-all duration-300 ${isFormValid
-                                            ? 'bg-gradient-to-r from-emerald-600 to-teal-600 hover:shadow-lg hover:shadow-emerald-500/25'
-                                            : 'bg-slate-300 cursor-not-allowed'
+                                        ? 'bg-gradient-to-r from-emerald-600 to-teal-600 hover:shadow-lg hover:shadow-emerald-500/25'
+                                        : 'bg-slate-300 cursor-not-allowed'
                                         }`}
                                 >
                                     {loading ? (
