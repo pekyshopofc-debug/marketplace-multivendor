@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Card } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
+import { StoreMobileNav } from '@/components/store/StoreMobileNav'
 
 // Initialize Supabase Client for Server Component
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!
@@ -22,6 +23,17 @@ async function getStore(slug: string) {
         .eq('slug', slug)
         .single()
     return store
+}
+
+// Fetch live status
+async function getLiveStatus(storeId: string) {
+    const { data: settings } = await supabase
+        .from('live_shop_settings')
+        .select('is_active')
+        .eq('store_id', storeId)
+        .single()
+
+    return !!settings?.is_active
 }
 
 // Fetch store products
@@ -46,6 +58,7 @@ export default async function StorePage({ params }: { params: { slug: string } }
     }
 
     const products = await getStoreProducts(store.id)
+    const isLive = await getLiveStatus(store.id)
 
     // Format currency
     const formatPrice = (price: number) => {
@@ -56,7 +69,7 @@ export default async function StorePage({ params }: { params: { slug: string } }
     }
 
     return (
-        <div className="min-h-screen bg-[#F8F9FA]">
+        <div className="min-h-screen bg-[#F8F9FA] pb-24 md:pb-0">
             {/* Header Section - Minimalist */}
             <div className="bg-white shadow-sm pb-8 pt-6">
                 <div className="container mx-auto px-4 flex flex-col items-center text-center">
@@ -201,6 +214,8 @@ export default async function StorePage({ params }: { params: { slug: string } }
                     <p>&copy; {new Date().getFullYear()} {store.name}. Todos os direitos reservados.</p>
                 </div>
             </div>
+            {/* Mobile Navigation */}
+            <StoreMobileNav storeSlug={store.slug} isLive={isLive} />
         </div>
     )
 }
