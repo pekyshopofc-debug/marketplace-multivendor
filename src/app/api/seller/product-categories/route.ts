@@ -110,6 +110,7 @@ export async function POST(request: Request) {
         const { data: category, error } = await supabase
             .from('categories')
             .insert({
+                id: crypto.randomUUID(),
                 store_id: finalStoreId || null,
                 name,
                 slug,
