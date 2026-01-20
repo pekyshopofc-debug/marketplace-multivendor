@@ -26,7 +26,7 @@ export async function GET(
             .from('live_shop_settings')
             .select('*')
             .eq('store_id', store.id)
-            .eq('is_active', 1)
+            .eq('is_active', true)
             .single();
 
         if (!settings) {

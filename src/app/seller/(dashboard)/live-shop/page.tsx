@@ -92,13 +92,17 @@ export default function LiveShopPage() {
                 body: JSON.stringify(settings)
             })
 
+            const data = await res.json()
+
             if (res.ok) {
                 toast.success('Configurações salvas com sucesso!')
             } else {
-                toast.error('Erro ao salvar configurações')
+                console.error('Save error:', data)
+                toast.error(data.error || 'Erro ao salvar configurações')
             }
         } catch (e) {
-            toast.error('Erro ao salvar configurações')
+            console.error(e)
+            toast.error('Erro ao salvar configurações. Verifique sua conexão.')
         } finally {
             setSaving(false)
         }

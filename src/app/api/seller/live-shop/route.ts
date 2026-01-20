@@ -34,7 +34,7 @@ export async function GET() {
                 .from('live_shop_settings')
                 .insert({
                     store_id: store.id,
-                    is_active: 0,
+                    is_active: false,
                     fake_viewers_min: 50,
                     fake_viewers_max: 500
                 })
@@ -67,9 +67,9 @@ export async function GET() {
             messages: messages || [],
             storeSlug: store.slug
         })
-    } catch (error) {
+    } catch (error: any) {
         console.error('Error fetching live shop settings:', error)
-        return NextResponse.json({ error: 'Internal Server Error' }, { status: 500 })
+        return NextResponse.json({ error: error.message || 'Internal Server Error' }, { status: 500 })
     }
 }
 
@@ -110,18 +110,20 @@ export async function POST(request: Request) {
             .eq('store_id', store.id)
             .single();
 
+        const settingsData = {
+            is_active: !!is_active, // Ensure boolean
+            youtube_url: youtube_url || null,
+            pix_discount: Math.round(pix_discount || 0), // Ensure integer
+            notification_sound_url: notification_sound_url || null,
+            fake_viewers_min: Math.round(fake_viewers_min || 50),
+            fake_viewers_max: Math.round(fake_viewers_max || 500),
+            updated_at: new Date().toISOString()
+        }
+
         if (existing) {
             const { error } = await supabase
                 .from('live_shop_settings')
-                .update({
-                    is_active: is_active ? 1 : 0,
-                    youtube_url: youtube_url || null,
-                    pix_discount: pix_discount || 0,
-                    notification_sound_url: notification_sound_url || null,
-                    fake_viewers_min: fake_viewers_min || 50,
-                    fake_viewers_max: fake_viewers_max || 500,
-                    updated_at: new Date().toISOString()
-                })
+                .update(settingsData)
                 .eq('store_id', store.id);
 
             if (error) throw error;
@@ -130,20 +132,16 @@ export async function POST(request: Request) {
                 .from('live_shop_settings')
                 .insert({
                     store_id: store.id,
-                    is_active: is_active ? 1 : 0,
-                    youtube_url: youtube_url || null,
-                    pix_discount: pix_discount || 0,
-                    notification_sound_url: notification_sound_url || null,
-                    fake_viewers_min: fake_viewers_min || 50,
-                    fake_viewers_max: fake_viewers_max || 500
+                    ...settingsData,
+                    created_at: new Date().toISOString(), // Add created_at for insert
                 });
 
             if (error) throw error;
         }
 
         return NextResponse.json({ success: true })
-    } catch (error) {
+    } catch (error: any) {
         console.error('Error saving live shop settings:', error)
-        return NextResponse.json({ error: 'Internal Server Error' }, { status: 500 })
+        return NextResponse.json({ error: error.message || 'Internal Server Error' }, { status: 500 })
     }
 }
