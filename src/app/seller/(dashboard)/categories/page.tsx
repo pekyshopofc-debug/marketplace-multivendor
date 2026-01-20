@@ -144,38 +144,55 @@ export default function CategoriesPage() {
     }
 
     const CategoryCard = ({ category, isGlobal = false }: { category: ProductCategory, isGlobal?: boolean }) => (
-        <div
-            className={`p-4 rounded-xl border-2 transition-all group relative ${isGlobal
-                    ? 'bg-white border-gray-100 hover:border-primary/30 hover:shadow-md'
-                    : 'bg-primary/5 border-primary/20 hover:border-primary hover:shadow-md'
-                }`}
-        >
-            {/* Action buttons */}
-            <div className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity flex gap-1">
-                <button
-                    onClick={(e) => { e.stopPropagation(); openEditDialog(category); }}
-                    className="p-1.5 rounded-lg bg-white shadow-sm border hover:bg-blue-50 hover:text-blue-600 transition-colors"
-                    title="Editar"
-                >
-                    <Pencil className="w-3.5 h-3.5" />
-                </button>
-                <button
-                    onClick={(e) => { e.stopPropagation(); openDeleteDialog(category); }}
-                    className="p-1.5 rounded-lg bg-white shadow-sm border hover:bg-red-50 hover:text-red-600 transition-colors"
-                    title="Excluir"
-                >
-                    <Trash2 className="w-3.5 h-3.5" />
-                </button>
-            </div>
+        <Card className={`p-4 hover:shadow-md transition-shadow ${isGlobal ? 'bg-white' : 'bg-primary/5 border-primary/20'}`}>
+            <div className="flex items-center gap-4">
+                {/* Icon */}
+                <div className="w-16 h-16 bg-gray-100 rounded-lg flex items-center justify-center text-3xl shadow-sm border border-gray-100 flex-shrink-0">
+                    {category.icon || '📦'}
+                </div>
 
-            <div className="text-3xl mb-2 group-hover:scale-110 transition-transform">
-                {category.icon || '📦'}
+                {/* Info */}
+                <div className="flex-1 min-w-0">
+                    <h3 className="font-semibold text-gray-900 text-lg mb-1">{category.name}</h3>
+                    {category.description ? (
+                        <div className="text-sm text-gray-500 line-clamp-1">{category.description}</div>
+                    ) : (
+                        <div className="text-sm text-gray-400 italic">Sem descrição</div>
+                    )}
+                </div>
+
+                {/* Actions */}
+                <div className="flex items-center gap-2 pl-4 border-l">
+                    {!isGlobal && (
+                        <>
+                            <Button
+                                size="sm"
+                                variant="outline"
+                                className="text-xs px-3"
+                                onClick={(e) => { e.stopPropagation(); openEditDialog(category); }}
+                            >
+                                <Pencil className="w-3 h-3 mr-1" />
+                                Configurar
+                            </Button>
+                            <Button
+                                size="sm"
+                                variant="destructive"
+                                className="text-xs px-3"
+                                onClick={(e) => { e.stopPropagation(); openDeleteDialog(category); }}
+                            >
+                                <Trash2 className="w-3 h-3 mr-1" />
+                                Excluir
+                            </Button>
+                        </>
+                    )}
+                    {isGlobal && (
+                        <div className="text-xs text-gray-400 italic pr-2">
+                            Categoria global (não editável)
+                        </div>
+                    )}
+                </div>
             </div>
-            <div className="font-medium text-gray-800 text-sm">{category.name}</div>
-            {category.description && (
-                <div className="text-xs text-gray-500 mt-1 line-clamp-2">{category.description}</div>
-            )}
-        </div>
+        </Card>
     )
 
     return (
@@ -216,7 +233,7 @@ export default function CategoriesPage() {
                             {globalCategories.length === 0 ? (
                                 <div className="py-8 text-center text-gray-400">Nenhuma categoria encontrada</div>
                             ) : (
-                                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3">
+                                <div className="space-y-3">
                                     {globalCategories.map(c => (
                                         <CategoryCard key={c.id} category={c} isGlobal />
                                     ))}
@@ -230,7 +247,7 @@ export default function CategoriesPage() {
                                 <h3 className="text-sm font-semibold text-gray-500 uppercase tracking-wider mb-4">
                                     Minhas Categorias ({storeCategories.length})
                                 </h3>
-                                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3">
+                                <div className="space-y-3">
                                     {storeCategories.map(c => (
                                         <CategoryCard key={c.id} category={c} />
                                     ))}
