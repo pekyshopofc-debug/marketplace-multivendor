@@ -16,7 +16,7 @@ export async function GET(request: Request) {
             const { data: store } = await supabase
                 .from('stores')
                 .select('id')
-                .eq('user_id', session.id)
+                .eq('owner_id', session.id)
                 .single();
 
             if (store) {
@@ -71,7 +71,7 @@ export async function POST(request: Request) {
             const { data: store } = await supabase
                 .from('stores')
                 .select('id')
-                .eq('user_id', session.id)
+                .eq('owner_id', session.id)
                 .single();
 
             if (!store) {

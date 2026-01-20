@@ -18,7 +18,7 @@ export async function GET(request: NextRequest) {
         const { data: store, error: storeError } = await supabase
             .from('stores')
             .select('id')
-            .eq('user_id', session.id)
+            .eq('owner_id', session.id)
             .single();
 
         console.log('[Seller Orders] User ID:', session.id);
@@ -128,7 +128,7 @@ export async function PATCH(request: NextRequest) {
         const { data: store } = await supabase
             .from('stores')
             .select('id')
-            .eq('user_id', session.id)
+            .eq('owner_id', session.id)
             .single();
 
         if (!store) {
