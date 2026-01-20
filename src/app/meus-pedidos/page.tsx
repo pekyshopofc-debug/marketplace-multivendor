@@ -3,7 +3,7 @@
 import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
-import { Package, Calendar, ChevronRight, Search, Filter, Check, Clock, Truck, CheckCircle, MapPin, Phone } from 'lucide-react'
+import { Package, Calendar, ChevronRight, Search, ChevronDown, Clock, Truck, CheckCircle, MapPin, MessageCircle, ShoppingBag, Box, X } from 'lucide-react'
 import { toast } from 'sonner'
 
 interface OrderItem {
@@ -34,13 +34,49 @@ interface Order {
     address_state: string
 }
 
-const statusLabels: Record<string, { label: string; color: string; icon: any }> = {
-    pending: { label: 'Aguardando', color: 'bg-yellow-100 text-yellow-800', icon: Clock },
-    processing: { label: 'Preparando', color: 'bg-blue-100 text-blue-800', icon: Package },
-    shipped: { label: 'Enviado', color: 'bg-purple-100 text-purple-800', icon: Truck },
-    delivered: { label: 'Entregue', color: 'bg-green-100 text-green-800', icon: CheckCircle },
-    completed: { label: 'Concluído', color: 'bg-emerald-100 text-emerald-800', icon: Check },
-    cancelled: { label: 'Cancelado', color: 'bg-red-100 text-red-800', icon: Clock }
+const statusConfig: Record<string, { label: string; bgColor: string; textColor: string; borderColor: string; icon: any }> = {
+    pending: {
+        label: 'Aguardando',
+        bgColor: 'bg-amber-50',
+        textColor: 'text-amber-700',
+        borderColor: 'border-amber-200',
+        icon: Clock
+    },
+    processing: {
+        label: 'Preparando',
+        bgColor: 'bg-blue-50',
+        textColor: 'text-blue-700',
+        borderColor: 'border-blue-200',
+        icon: Box
+    },
+    shipped: {
+        label: 'Enviado',
+        bgColor: 'bg-purple-50',
+        textColor: 'text-purple-700',
+        borderColor: 'border-purple-200',
+        icon: Truck
+    },
+    delivered: {
+        label: 'Entregue',
+        bgColor: 'bg-emerald-50',
+        textColor: 'text-emerald-700',
+        borderColor: 'border-emerald-200',
+        icon: CheckCircle
+    },
+    completed: {
+        label: 'Concluído',
+        bgColor: 'bg-green-50',
+        textColor: 'text-green-700',
+        borderColor: 'border-green-200',
+        icon: CheckCircle
+    },
+    cancelled: {
+        label: 'Cancelado',
+        bgColor: 'bg-red-50',
+        textColor: 'text-red-600',
+        borderColor: 'border-red-200',
+        icon: X
+    }
 }
 
 export default function MeusPedidosPage() {
@@ -50,6 +86,7 @@ export default function MeusPedidosPage() {
     const [statusFilter, setStatusFilter] = useState<string>('all')
     const [searchTerm, setSearchTerm] = useState('')
     const [confirmingId, setConfirmingId] = useState<string | null>(null)
+    const [expandedOrder, setExpandedOrder] = useState<string | null>(null)
 
     const fetchOrders = async () => {
         try {
@@ -91,7 +128,7 @@ export default function MeusPedidosPage() {
 
             if (res.ok) {
                 toast.success('Entrega confirmada com sucesso!')
-                fetchOrders() // Recarregar pedidos
+                fetchOrders()
             } else {
                 const data = await res.json()
                 toast.error(data.error || 'Erro ao confirmar entrega')
@@ -128,46 +165,55 @@ export default function MeusPedidosPage() {
 
     if (loading) {
         return (
-            <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-                <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-teal-600"></div>
+            <div className="min-h-screen bg-gradient-to-b from-slate-50 to-slate-100 flex items-center justify-center">
+                <div className="flex flex-col items-center gap-4">
+                    <div className="w-16 h-16 rounded-full border-4 border-emerald-100 border-t-emerald-600 animate-spin" />
+                    <p className="text-slate-500 font-medium">Carregando pedidos...</p>
+                </div>
             </div>
         )
     }
 
     return (
-        <div className="min-h-screen bg-gray-50">
-            {/* Header */}
-            <div className="bg-gradient-to-r from-teal-600 to-teal-700 text-white py-8">
-                <div className="max-w-6xl mx-auto px-4">
-                    <h1 className="text-2xl font-bold flex items-center gap-2">
-                        <Package className="w-7 h-7" />
-                        Meus Pedidos
-                    </h1>
-                    <p className="text-teal-100 mt-1">Acompanhe o status dos seus pedidos</p>
+        <div className="min-h-screen bg-gradient-to-b from-slate-50 to-slate-100">
+            {/* Header Premium */}
+            <div className="bg-gradient-to-r from-emerald-600 via-emerald-700 to-teal-700 text-white">
+                <div className="max-w-4xl mx-auto px-4 py-8">
+                    <div className="flex items-center gap-3 mb-2">
+                        <div className="w-12 h-12 rounded-2xl bg-white/20 backdrop-blur-sm flex items-center justify-center">
+                            <ShoppingBag className="w-6 h-6" />
+                        </div>
+                        <div>
+                            <h1 className="text-2xl font-bold">Meus Pedidos</h1>
+                            <p className="text-emerald-100 text-sm">Acompanhe o status dos seus pedidos</p>
+                        </div>
+                    </div>
                 </div>
             </div>
 
             {/* Content */}
-            <div className="max-w-6xl mx-auto px-4 py-8">
-                {/* Filtros */}
-                <div className="bg-white rounded-xl shadow-sm p-4 mb-6">
-                    <div className="flex flex-col md:flex-row gap-4">
+            <div className="max-w-4xl mx-auto px-4 py-6">
+                {/* Barra de Filtros - Design Moderno */}
+                <div className="bg-white rounded-2xl shadow-sm border border-slate-200/60 p-4 mb-6">
+                    <div className="flex flex-col sm:flex-row gap-3">
+                        {/* Search Input */}
                         <div className="flex-1 relative">
-                            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400" />
+                            <Search className="absolute left-4 top-1/2 transform -translate-y-1/2 w-5 h-5 text-slate-400" />
                             <input
                                 type="text"
                                 placeholder="Buscar por número do pedido..."
                                 value={searchTerm}
                                 onChange={(e) => setSearchTerm(e.target.value)}
-                                className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-transparent"
+                                className="w-full pl-12 pr-4 py-3 bg-slate-50 border-0 rounded-xl text-slate-900 placeholder-slate-400 focus:ring-2 focus:ring-emerald-500/20 focus:bg-white transition-all"
                             />
                         </div>
-                        <div className="flex items-center gap-2">
-                            <Filter className="w-5 h-5 text-gray-400" />
+
+                        {/* Status Filter */}
+                        <div className="relative min-w-[180px]">
                             <select
                                 value={statusFilter}
                                 onChange={(e) => setStatusFilter(e.target.value)}
-                                className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-transparent"
+                                className="w-full appearance-none px-4 py-3 bg-slate-50 border-0 rounded-xl text-slate-700 focus:ring-2 focus:ring-emerald-500/20 focus:bg-white transition-all cursor-pointer pr-10"
                             >
                                 <option value="all">Todos os status</option>
                                 <option value="pending">Aguardando</option>
@@ -176,18 +222,21 @@ export default function MeusPedidosPage() {
                                 <option value="delivered">Entregue</option>
                                 <option value="completed">Concluído</option>
                             </select>
+                            <ChevronDown className="absolute right-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-slate-400 pointer-events-none" />
                         </div>
                     </div>
                 </div>
 
                 {/* Lista de Pedidos */}
                 {filteredOrders.length === 0 ? (
-                    <div className="bg-white rounded-xl shadow-sm p-12 text-center">
-                        <Package className="w-16 h-16 text-gray-300 mx-auto mb-4" />
-                        <h2 className="text-xl font-semibold text-gray-900 mb-2">
+                    <div className="bg-white rounded-2xl shadow-sm border border-slate-200/60 p-12 text-center">
+                        <div className="w-20 h-20 rounded-full bg-slate-100 flex items-center justify-center mx-auto mb-6">
+                            <Package className="w-10 h-10 text-slate-300" />
+                        </div>
+                        <h2 className="text-xl font-semibold text-slate-900 mb-2">
                             {orders.length === 0 ? 'Nenhum pedido ainda' : 'Nenhum pedido encontrado'}
                         </h2>
-                        <p className="text-gray-500 mb-6">
+                        <p className="text-slate-500 mb-8 max-w-md mx-auto">
                             {orders.length === 0
                                 ? 'Você ainda não fez nenhum pedido. Que tal explorar nossos produtos?'
                                 : 'Tente ajustar os filtros para encontrar seus pedidos.'
@@ -196,40 +245,43 @@ export default function MeusPedidosPage() {
                         {orders.length === 0 && (
                             <Link
                                 href="/"
-                                className="inline-flex items-center gap-2 bg-teal-600 text-white px-6 py-3 rounded-lg hover:bg-teal-700 transition-colors"
+                                className="inline-flex items-center gap-2 bg-gradient-to-r from-emerald-600 to-teal-600 text-white px-8 py-4 rounded-xl font-medium hover:shadow-lg hover:shadow-emerald-500/25 transition-all duration-300"
                             >
-                                Ver Produtos
-                                <ChevronRight className="w-4 h-4" />
+                                Explorar Produtos
+                                <ChevronRight className="w-5 h-5" />
                             </Link>
                         )}
                     </div>
                 ) : (
                     <div className="space-y-4">
                         {filteredOrders.map((order) => {
-                            const StatusIcon = statusLabels[order.delivery_status]?.icon || Clock
+                            const status = statusConfig[order.delivery_status] || statusConfig.pending
+                            const StatusIcon = status.icon
+                            const isExpanded = expandedOrder === order.id
+
                             return (
                                 <div
                                     key={order.id}
-                                    className="bg-white rounded-xl shadow-sm overflow-hidden"
+                                    className="bg-white rounded-2xl shadow-sm border border-slate-200/60 overflow-hidden hover:shadow-md hover:border-slate-300/60 transition-all duration-300"
                                 >
                                     {/* Header do Pedido */}
-                                    <div className="p-4 border-b bg-gray-50">
-                                        <div className="flex flex-col md:flex-row md:items-center justify-between gap-2">
+                                    <div className="p-5 border-b border-slate-100">
+                                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                                             <div className="flex items-center gap-3">
-                                                <span className="font-semibold text-gray-900">
+                                                <span className="text-lg font-bold text-slate-900">
                                                     Pedido #{order.id.slice(0, 8)}
                                                 </span>
-                                                <span className={`px-3 py-1 rounded-full text-xs font-medium flex items-center gap-1 ${statusLabels[order.delivery_status]?.color || 'bg-gray-100 text-gray-800'}`}>
-                                                    <StatusIcon className="w-3 h-3" />
-                                                    {statusLabels[order.delivery_status]?.label || order.delivery_status}
+                                                <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold border ${status.bgColor} ${status.textColor} ${status.borderColor}`}>
+                                                    <StatusIcon className="w-3.5 h-3.5" />
+                                                    {status.label}
                                                 </span>
                                             </div>
-                                            <div className="flex items-center gap-4 text-sm text-gray-500">
-                                                <span className="flex items-center gap-1">
+                                            <div className="flex items-center gap-3 text-sm text-slate-500">
+                                                <span className="flex items-center gap-1.5">
                                                     <Calendar className="w-4 h-4" />
                                                     {formatDate(order.created_at)}
                                                 </span>
-                                                <span className="font-medium text-gray-700">
+                                                <span className="font-medium text-slate-700 bg-slate-100 px-2 py-0.5 rounded-md">
                                                     {order.store_name}
                                                 </span>
                                             </div>
@@ -237,23 +289,39 @@ export default function MeusPedidosPage() {
                                     </div>
 
                                     {/* Itens do Pedido */}
-                                    <div className="p-4">
+                                    <div className="p-5">
                                         <div className="space-y-2 mb-4">
-                                            {order.items.map((item) => (
-                                                <div key={item.id} className="flex justify-between text-sm">
-                                                    <span className="text-gray-600">
-                                                        {item.quantity}x {item.product_title}
+                                            {order.items.slice(0, isExpanded ? undefined : 2).map((item) => (
+                                                <div key={item.id} className="flex justify-between items-center py-1">
+                                                    <span className="text-slate-600">
+                                                        <span className="font-medium text-slate-900">{item.quantity}x</span> {item.product_title}
                                                     </span>
-                                                    <span className="font-medium text-gray-900">
+                                                    <span className="font-semibold text-slate-900">
                                                         {formatCurrency(item.total_price)}
                                                     </span>
                                                 </div>
                                             ))}
+                                            {order.items.length > 2 && !isExpanded && (
+                                                <button
+                                                    onClick={() => setExpandedOrder(order.id)}
+                                                    className="text-sm text-emerald-600 hover:text-emerald-700 font-medium"
+                                                >
+                                                    + {order.items.length - 2} mais itens
+                                                </button>
+                                            )}
+                                            {isExpanded && order.items.length > 2 && (
+                                                <button
+                                                    onClick={() => setExpandedOrder(null)}
+                                                    className="text-sm text-emerald-600 hover:text-emerald-700 font-medium"
+                                                >
+                                                    Ver menos
+                                                </button>
+                                            )}
                                         </div>
 
                                         {/* Endereço */}
-                                        <div className="text-sm text-gray-500 flex items-start gap-2 mb-4 bg-gray-50 p-3 rounded-lg">
-                                            <MapPin className="w-4 h-4 mt-0.5 flex-shrink-0" />
+                                        <div className="flex items-start gap-2 p-3 bg-slate-50 rounded-xl text-sm text-slate-600 mb-4">
+                                            <MapPin className="w-4 h-4 mt-0.5 flex-shrink-0 text-slate-400" />
                                             <span>
                                                 {order.address_street}, {order.address_number}
                                                 {order.address_complement && `, ${order.address_complement}`}
@@ -261,27 +329,27 @@ export default function MeusPedidosPage() {
                                             </span>
                                         </div>
 
-                                        {/* Totais e Ações */}
-                                        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pt-4 border-t">
-                                            <div className="space-y-1">
-                                                <div className="text-sm text-gray-500">
+                                        {/* Footer: Totais e Ações */}
+                                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-4 border-t border-slate-100">
+                                            <div>
+                                                <div className="text-sm text-slate-500 mb-1">
                                                     Subtotal: {formatCurrency(order.items_total)} | Frete: {formatCurrency(order.shipping_cost)}
                                                 </div>
-                                                <div className="text-xl font-bold text-teal-600">
+                                                <div className="text-2xl font-bold text-emerald-600">
                                                     Total: {formatCurrency(order.grand_total)}
                                                 </div>
                                             </div>
 
                                             <div className="flex gap-2">
-                                                {/* Botão Confirmar Entrega - só aparece quando status é 'shipped' */}
+                                                {/* Botão Confirmar Entrega */}
                                                 {order.delivery_status === 'shipped' && (
                                                     <button
                                                         onClick={(e) => handleConfirmDelivery(order.id, e)}
                                                         disabled={confirmingId === order.id}
-                                                        className="flex items-center gap-2 bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700 transition-colors disabled:opacity-50"
+                                                        className="flex items-center gap-2 bg-gradient-to-r from-emerald-600 to-teal-600 text-white px-5 py-2.5 rounded-xl font-medium hover:shadow-lg hover:shadow-emerald-500/25 transition-all disabled:opacity-50"
                                                     >
                                                         <CheckCircle className="w-4 h-4" />
-                                                        {confirmingId === order.id ? 'Confirmando...' : 'Confirmar Recebimento'}
+                                                        {confirmingId === order.id ? 'Confirmando...' : 'Recebi'}
                                                     </button>
                                                 )}
 
@@ -291,9 +359,9 @@ export default function MeusPedidosPage() {
                                                         href={`https://wa.me/55${order.store_phone.replace(/\D/g, '')}`}
                                                         target="_blank"
                                                         rel="noopener noreferrer"
-                                                        className="flex items-center gap-2 border border-green-500 text-green-600 px-4 py-2 rounded-lg hover:bg-green-50 transition-colors"
+                                                        className="flex items-center gap-2 bg-emerald-50 text-emerald-700 border border-emerald-200 px-5 py-2.5 rounded-xl font-medium hover:bg-emerald-100 hover:border-emerald-300 transition-all"
                                                     >
-                                                        <Phone className="w-4 h-4" />
+                                                        <MessageCircle className="w-4 h-4" />
                                                         Falar com Loja
                                                     </a>
                                                 )}
@@ -305,6 +373,17 @@ export default function MeusPedidosPage() {
                         })}
                     </div>
                 )}
+
+                {/* Voltar para Home */}
+                <div className="mt-8 text-center">
+                    <Link
+                        href="/"
+                        className="inline-flex items-center gap-2 text-slate-500 hover:text-emerald-600 transition-colors"
+                    >
+                        <ChevronRight className="w-4 h-4 rotate-180" />
+                        Voltar para a loja
+                    </Link>
+                </div>
             </div>
         </div>
     )
