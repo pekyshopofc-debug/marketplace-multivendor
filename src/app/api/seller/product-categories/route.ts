@@ -7,7 +7,27 @@ export async function GET(request: Request) {
     try {
         const session = await getSession()
         const { searchParams } = new URL(request.url)
-        const storeId = searchParams.get('store_id')
+        let storeId = searchParams.get('store_id')
+
+        console.log('[Product Categories] Session:', session?.email, session?.role)
+
+        // Se for vendedor, buscar sua loja automaticamente
+        if (session?.role === 'seller') {
+            const { data: store } = await supabase
+                .from('stores')
+                .select('id')
+                .eq('user_id', session.id)
+                .single();
+
+            if (store) {
+                storeId = store.id
+                console.log('[Product Categories] Seller Store found:', storeId)
+            } else {
+                console.log('[Product Categories] Seller Store NOT found')
+            }
+        }
+
+        console.log('[Product Categories] Querying for storeId:', storeId || 'GLOBAL')
 
         // Buscar categorias globais (store_id IS NULL) e da loja específica se informada
         let query = supabase
@@ -44,6 +64,21 @@ export async function POST(request: Request) {
 
         const body = await request.json()
         const { name, description, icon, store_id, parent_id } = body
+        let finalStoreId = store_id
+
+        // Se for vendedor, forçar o ID da sua loja
+        if (session.role === 'seller') {
+            const { data: store } = await supabase
+                .from('stores')
+                .select('id')
+                .eq('user_id', session.id)
+                .single();
+
+            if (!store) {
+                return NextResponse.json({ error: 'Você precisa ter uma loja para criar categorias' }, { status: 400 })
+            }
+            finalStoreId = store.id
+        }
 
         if (!name) {
             return NextResponse.json({ error: 'Nome é obrigatório' }, { status: 400 })
@@ -62,8 +97,8 @@ export async function POST(request: Request) {
             .order('display_order', { ascending: false })
             .limit(1);
 
-        if (store_id) {
-            queryBuilder = queryBuilder.or(`store_id.is.null,store_id.eq.${store_id}`)
+        if (finalStoreId) {
+            queryBuilder = queryBuilder.or(`store_id.is.null,store_id.eq.${finalStoreId}`)
         } else {
             queryBuilder = queryBuilder.is('store_id', null)
         }
@@ -75,7 +110,7 @@ export async function POST(request: Request) {
         const { data: category, error } = await supabase
             .from('product_categories')
             .insert({
-                store_id: store_id || null,
+                store_id: finalStoreId || null,
                 name,
                 slug,
                 description: description || null,
