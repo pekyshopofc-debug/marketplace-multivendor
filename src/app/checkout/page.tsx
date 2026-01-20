@@ -3,20 +3,15 @@
 import { useState, useEffect } from 'react'
 import { useCart } from '@/context/CartContext'
 import { useRouter } from 'next/navigation'
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
-import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
-import { Button } from '@/components/ui/button'
-import { Skeleton } from '@/components/ui/skeleton'
 import { toast } from 'sonner'
-import { MessageCircle, CreditCard, Truck, MapPin } from 'lucide-react'
+import { MessageCircle, MapPin, Truck, ShoppingBag, User, Phone, FileText, ChevronLeft, CheckCircle, Package } from 'lucide-react'
+import Link from 'next/link'
 
 export default function CheckoutPage() {
     const { items, getItemsByStore, cartTotal, isLoaded, savedCep, clearCart } = useCart()
     const router = useRouter()
 
     // States
-    const [step, setStep] = useState(1) // 1: Address, 2: Payment
     const [loading, setLoading] = useState(false)
     const [customer, setCustomer] = useState({
         name: '',
@@ -25,28 +20,27 @@ export default function CheckoutPage() {
         zipcode: '',
         street: '',
         number: '',
-        complement: '', // Quadra/Lote
+        complement: '',
         neighborhood: '',
         city: '',
         state: '',
-        notes: '' // Observações
+        notes: ''
     })
     const [paymentMethod, setPaymentMethod] = useState<'whatsapp' | 'online_card'>('whatsapp')
     const [shippingInfo, setShippingInfo] = useState<Record<string, any>>({})
     const [isCalculatingShip, setIsCalculatingShip] = useState(false)
     const [addressLoaded, setAddressLoaded] = useState(false)
 
-    // Redirect if cart empty (only after cart is loaded from localStorage)
+    // Redirect if cart empty
     useEffect(() => {
         if (isLoaded && items.length === 0) {
             router.push('/')
         }
     }, [items, router, isLoaded])
 
-    // Auto-load address from saved CEP when cart context loads
+    // Auto-load address from saved CEP
     useEffect(() => {
         if (isLoaded && savedCep && savedCep.length === 8 && !addressLoaded) {
-            console.log('[Checkout] Loading saved CEP:', savedCep)
             setCustomer(prev => ({ ...prev, zipcode: savedCep }))
             loadAddressFromCep(savedCep)
         }
@@ -107,6 +101,10 @@ export default function CheckoutPage() {
     const totalShipping = Object.values(shippingInfo).reduce((acc: number, opt: any) => acc + opt.price, 0)
     const grandTotal = cartTotal + totalShipping
 
+    const formatCurrency = (value: number) => {
+        return new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(value || 0)
+    }
+
     const handleCheckout = async () => {
         if (!customer.zipcode || !customer.phone || !customer.street || !customer.number) {
             toast.error('Preencha CEP, WhatsApp, Rua e Número')
@@ -129,22 +127,15 @@ export default function CheckoutPage() {
             if (res.ok) {
                 const data = await res.json()
 
-                // If WhatsApp payment, redirect directly to WhatsApp
                 if (paymentMethod === 'whatsapp') {
-                    // Get store info for each order group
                     const storeIds = Array.from(new Set(items.map((item: any) => item.store_id)))
-
-                    // For simplicity, handle first store (most common case)
                     const firstStoreId = storeIds[0]
                     const storeRes = await fetch(`/api/stores/${firstStoreId}`)
                     const storeData = storeRes.ok ? await storeRes.json() : null
 
-                    const storePhone = storeData?.phone || '62933003461' // Fallback phone
+                    const storePhone = storeData?.phone || '62933003461'
                     const storeName = storeData?.name || 'Loja'
 
-                    // Build WhatsApp message like the example
-                    const orderTotal = grandTotal
-                    const shippingCost = totalShipping
                     const itemsList = items.map((item: any) =>
                         `*${item.quantity}* x *${item.title}*: R$ ${(item.price * item.quantity).toFixed(2).replace('.', ',')}`
                     ).join('\n')
@@ -159,8 +150,8 @@ ${itemsList}
 --------
 Quantidade de itens: *${items.reduce((acc: number, i: any) => acc + i.quantity, 0)}*
 Total dos itens: *R$ ${cartTotal.toFixed(2).replace('.', ',')}*
-Frete: *R$ ${shippingCost.toFixed(2).replace('.', ',')}*
-Valor Total: *R$ ${orderTotal.toFixed(2).replace('.', ',')}*
+Frete: *R$ ${totalShipping.toFixed(2).replace('.', ',')}*
+Valor Total: *R$ ${grandTotal.toFixed(2).replace('.', ',')}*
 Forma de pagamento: *PIX/Combinar*
 --------
 Endereço de entrega:
@@ -171,12 +162,10 @@ Pedido #${data.orderIds[0]?.substring(0, 8) || 'novo'}`
 
                     const whatsappUrl = `https://api.whatsapp.com/send?phone=55${storePhone.replace(/\D/g, '')}&text=${encodeURIComponent(message)}`
 
-                    // Clear cart and redirect to WhatsApp
                     clearCart()
                     window.open(whatsappUrl, '_blank')
                     router.push(`/checkout/success/${data.orderIds.join(',')}`)
                 } else {
-                    // For other payment methods, go to success page
                     clearCart()
                     const bundleId = data.orderIds.join(',')
                     router.push(`/checkout/success/${bundleId}`)
@@ -192,208 +181,312 @@ Pedido #${data.orderIds[0]?.substring(0, 8) || 'novo'}`
         }
     }
 
-    // Show loading while cart is being loaded from localStorage
+    const isFormValid = customer.zipcode && customer.phone && customer.street && customer.number
+
+    // Loading state
     if (!isLoaded) {
         return (
-            <div className="container mx-auto px-4 py-8 max-w-4xl">
-                <h1 className="text-3xl font-bold mb-8">Carregando...</h1>
-                <div className="animate-pulse space-y-4">
-                    <div className="h-40 bg-gray-200 rounded-lg" />
-                    <div className="h-40 bg-gray-200 rounded-lg" />
+            <div className="min-h-screen bg-gradient-to-b from-slate-50 to-slate-100 flex items-center justify-center">
+                <div className="flex flex-col items-center gap-4">
+                    <div className="w-16 h-16 rounded-full border-4 border-emerald-100 border-t-emerald-600 animate-spin" />
+                    <p className="text-slate-500 font-medium">Carregando checkout...</p>
                 </div>
             </div>
         )
     }
 
     return (
-        <div className="container mx-auto px-4 py-8 max-w-4xl">
-            <h1 className="text-3xl font-bold mb-8">Finalizar Pedido</h1>
+        <div className="min-h-screen bg-gradient-to-b from-slate-50 to-slate-100">
+            {/* Header */}
+            <div className="bg-gradient-to-r from-emerald-600 via-emerald-700 to-teal-700 text-white">
+                <div className="max-w-6xl mx-auto px-4 py-6">
+                    <Link href="/" className="inline-flex items-center gap-2 text-emerald-100 hover:text-white transition-colors mb-4">
+                        <ChevronLeft className="w-5 h-5" />
+                        Voltar para a loja
+                    </Link>
+                    <div className="flex items-center gap-3">
+                        <div className="w-12 h-12 rounded-2xl bg-white/20 backdrop-blur-sm flex items-center justify-center">
+                            <ShoppingBag className="w-6 h-6" />
+                        </div>
+                        <div>
+                            <h1 className="text-2xl font-bold">Finalizar Pedido</h1>
+                            <p className="text-emerald-100 text-sm">{items.length} itens no carrinho</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                {/* Left Column: Form */}
-                <div className="space-y-6">
-                    <Card>
-                        <CardHeader>
-                            <CardTitle className="flex items-center gap-2">
-                                <MapPin className="w-5 h-5" />
-                                Endereço de Entrega
-                            </CardTitle>
-                        </CardHeader>
-                        <CardContent className="space-y-4">
-                            <div className="grid grid-cols-2 gap-4">
-                                <div className="space-y-2">
-                                    <Label>CEP <span className="text-red-500">*</span></Label>
-                                    <Input
-                                        value={customer.zipcode}
-                                        onChange={e => setCustomer({ ...customer, zipcode: e.target.value.replace(/\D/g, '') })}
-                                        onBlur={handleCepBlur}
-                                        maxLength={8}
-                                        placeholder="00000000"
-                                        required
-                                    />
-                                </div>
-                                <div className="space-y-2">
-                                    <Label>WhatsApp <span className="text-red-500">*</span></Label>
-                                    <Input
-                                        value={customer.phone}
-                                        onChange={e => setCustomer({ ...customer, phone: e.target.value })}
-                                        placeholder="(00) 00000-0000"
-                                        required
-                                    />
+            <div className="max-w-6xl mx-auto px-4 py-8">
+                <div className="grid grid-cols-1 lg:grid-cols-5 gap-8">
+                    {/* Left: Form (3 cols) */}
+                    <div className="lg:col-span-3 space-y-6">
+                        {/* Suas Informações */}
+                        <div className="bg-white rounded-2xl shadow-sm border border-slate-200/60 overflow-hidden">
+                            <div className="p-5 border-b border-slate-100">
+                                <h2 className="text-lg font-bold text-slate-900 flex items-center gap-2">
+                                    <User className="w-5 h-5 text-emerald-600" />
+                                    Suas Informações
+                                </h2>
+                            </div>
+                            <div className="p-5 space-y-4">
+                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                    <div>
+                                        <label className="block text-sm font-medium text-slate-700 mb-1.5">
+                                            Nome Completo
+                                        </label>
+                                        <input
+                                            type="text"
+                                            value={customer.name}
+                                            onChange={e => setCustomer({ ...customer, name: e.target.value })}
+                                            placeholder="Seu nome completo"
+                                            className="w-full px-4 py-3 bg-slate-50 border-0 rounded-xl text-slate-900 placeholder-slate-400 focus:ring-2 focus:ring-emerald-500/20 focus:bg-white transition-all"
+                                        />
+                                    </div>
+                                    <div>
+                                        <label className="block text-sm font-medium text-slate-700 mb-1.5">
+                                            WhatsApp <span className="text-red-500">*</span>
+                                        </label>
+                                        <div className="relative">
+                                            <Phone className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+                                            <input
+                                                type="tel"
+                                                value={customer.phone}
+                                                onChange={e => setCustomer({ ...customer, phone: e.target.value })}
+                                                placeholder="(00) 00000-0000"
+                                                className="w-full pl-11 pr-4 py-3 bg-slate-50 border-0 rounded-xl text-slate-900 placeholder-slate-400 focus:ring-2 focus:ring-emerald-500/20 focus:bg-white transition-all"
+                                            />
+                                        </div>
+                                    </div>
                                 </div>
                             </div>
+                        </div>
 
-                            <div className="space-y-2">
-                                <Label>Nome Completo</Label>
-                                <Input
-                                    value={customer.name}
-                                    onChange={e => setCustomer({ ...customer, name: e.target.value })}
-                                />
+                        {/* Endereço de Entrega */}
+                        <div className="bg-white rounded-2xl shadow-sm border border-slate-200/60 overflow-hidden">
+                            <div className="p-5 border-b border-slate-100">
+                                <h2 className="text-lg font-bold text-slate-900 flex items-center gap-2">
+                                    <MapPin className="w-5 h-5 text-emerald-600" />
+                                    Endereço de Entrega
+                                </h2>
                             </div>
-
-                            <div className="grid grid-cols-3 gap-4">
-                                <div className="col-span-2 space-y-2">
-                                    <Label>Rua <span className="text-red-500">*</span></Label>
-                                    <Input
-                                        value={customer.street}
-                                        onChange={e => setCustomer({ ...customer, street: e.target.value })}
-                                        readOnly={!!customer.street}
-                                        className={customer.street ? 'bg-gray-50' : ''}
-                                        required
-                                    />
+                            <div className="p-5 space-y-4">
+                                <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
+                                    <div>
+                                        <label className="block text-sm font-medium text-slate-700 mb-1.5">
+                                            CEP <span className="text-red-500">*</span>
+                                        </label>
+                                        <input
+                                            type="text"
+                                            value={customer.zipcode}
+                                            onChange={e => setCustomer({ ...customer, zipcode: e.target.value.replace(/\D/g, '') })}
+                                            onBlur={handleCepBlur}
+                                            maxLength={8}
+                                            placeholder="00000-000"
+                                            className="w-full px-4 py-3 bg-slate-50 border-0 rounded-xl text-slate-900 placeholder-slate-400 focus:ring-2 focus:ring-emerald-500/20 focus:bg-white transition-all"
+                                        />
+                                    </div>
+                                    <div className="col-span-2">
+                                        <label className="block text-sm font-medium text-slate-700 mb-1.5">
+                                            Rua <span className="text-red-500">*</span>
+                                        </label>
+                                        <input
+                                            type="text"
+                                            value={customer.street}
+                                            onChange={e => setCustomer({ ...customer, street: e.target.value })}
+                                            placeholder="Nome da rua"
+                                            readOnly={!!customer.street}
+                                            className={`w-full px-4 py-3 bg-slate-50 border-0 rounded-xl text-slate-900 placeholder-slate-400 focus:ring-2 focus:ring-emerald-500/20 focus:bg-white transition-all ${customer.street ? 'cursor-not-allowed' : ''}`}
+                                        />
+                                    </div>
                                 </div>
-                                <div className="space-y-2">
-                                    <Label>Número <span className="text-red-500">*</span></Label>
-                                    <Input
-                                        value={customer.number}
-                                        onChange={e => setCustomer({ ...customer, number: e.target.value })}
-                                        required
-                                    />
+
+                                <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+                                    <div>
+                                        <label className="block text-sm font-medium text-slate-700 mb-1.5">
+                                            Número <span className="text-red-500">*</span>
+                                        </label>
+                                        <input
+                                            type="text"
+                                            value={customer.number}
+                                            onChange={e => setCustomer({ ...customer, number: e.target.value })}
+                                            placeholder="Nº"
+                                            className="w-full px-4 py-3 bg-slate-50 border-0 rounded-xl text-slate-900 placeholder-slate-400 focus:ring-2 focus:ring-emerald-500/20 focus:bg-white transition-all"
+                                        />
+                                    </div>
+                                    <div className="col-span-3">
+                                        <label className="block text-sm font-medium text-slate-700 mb-1.5">
+                                            Complemento
+                                        </label>
+                                        <input
+                                            type="text"
+                                            value={customer.complement}
+                                            onChange={e => setCustomer({ ...customer, complement: e.target.value })}
+                                            placeholder="Quadra, Lote, Apt, etc."
+                                            className="w-full px-4 py-3 bg-slate-50 border-0 rounded-xl text-slate-900 placeholder-slate-400 focus:ring-2 focus:ring-emerald-500/20 focus:bg-white transition-all"
+                                        />
+                                    </div>
+                                </div>
+
+                                <div className="grid grid-cols-2 gap-4">
+                                    <div>
+                                        <label className="block text-sm font-medium text-slate-700 mb-1.5">
+                                            Bairro
+                                        </label>
+                                        <input
+                                            type="text"
+                                            value={customer.neighborhood}
+                                            readOnly
+                                            className="w-full px-4 py-3 bg-slate-100 border-0 rounded-xl text-slate-600 cursor-not-allowed"
+                                        />
+                                    </div>
+                                    <div>
+                                        <label className="block text-sm font-medium text-slate-700 mb-1.5">
+                                            Cidade/UF
+                                        </label>
+                                        <input
+                                            type="text"
+                                            value={customer.city ? `${customer.city}/${customer.state}` : ''}
+                                            readOnly
+                                            className="w-full px-4 py-3 bg-slate-100 border-0 rounded-xl text-slate-600 cursor-not-allowed"
+                                        />
+                                    </div>
                                 </div>
                             </div>
+                        </div>
 
-                            <div className="space-y-2">
-                                <Label>Complemento (Quadra/Lote/Apt)</Label>
-                                <Input
-                                    value={customer.complement}
-                                    onChange={e => setCustomer({ ...customer, complement: e.target.value })}
-                                    placeholder="Ex: Quadra 5, Lote 10 ou Apt 201"
-                                />
+                        {/* Observações */}
+                        <div className="bg-white rounded-2xl shadow-sm border border-slate-200/60 overflow-hidden">
+                            <div className="p-5 border-b border-slate-100">
+                                <h2 className="text-lg font-bold text-slate-900 flex items-center gap-2">
+                                    <FileText className="w-5 h-5 text-emerald-600" />
+                                    Observações
+                                </h2>
                             </div>
-
-                            <div className="grid grid-cols-2 gap-4">
-                                <div className="space-y-2">
-                                    <Label>Bairro</Label>
-                                    <Input value={customer.neighborhood} readOnly className="bg-gray-50" />
-                                </div>
-                                <div className="space-y-2">
-                                    <Label>Cidade/UF</Label>
-                                    <Input value={customer.city ? `${customer.city}/${customer.state}` : ''} readOnly className="bg-gray-50" />
-                                </div>
-                            </div>
-
-                            <div className="space-y-2">
-                                <Label>Observações (opcional)</Label>
+                            <div className="p-5">
                                 <textarea
                                     value={customer.notes}
                                     onChange={e => setCustomer({ ...customer, notes: e.target.value })}
-                                    placeholder="Instruções para entrega, ponto de referência, etc."
-                                    className="w-full min-h-[80px] px-3 py-2 text-sm border rounded-md focus:outline-none focus:ring-2 focus:ring-green-500"
+                                    placeholder="Detalhes do seu pedido, ponto de referência, instruções para entrega..."
+                                    rows={3}
+                                    className="w-full px-4 py-3 bg-slate-50 border-0 rounded-xl text-slate-900 placeholder-slate-400 focus:ring-2 focus:ring-emerald-500/20 focus:bg-white transition-all resize-none"
                                 />
                             </div>
-                        </CardContent>
-                    </Card>
+                        </div>
+                    </div>
 
-                    <Card>
-                        <CardHeader>
-                            <CardTitle className="flex items-center gap-2">
-                                <CreditCard className="w-5 h-5" />
-                                Forma de Pagamento
-                            </CardTitle>
-                        </CardHeader>
-                        <CardContent className="space-y-4">
-                            <div
-                                className={`border rounded-lg p-4 flex items-center gap-4 cursor-pointer transition-all ${paymentMethod === 'whatsapp' ? 'border-green-500 bg-green-50 ring-1 ring-green-500' : 'hover:bg-gray-50'}`}
-                                onClick={() => setPaymentMethod('whatsapp')}
-                            >
-                                <div className="w-10 h-10 rounded-full bg-green-100 flex items-center justify-center text-green-600">
-                                    <MessageCircle className="w-6 h-6" />
-                                </div>
-                                <div className="flex-1">
-                                    <h4 className="font-bold text-gray-900">Finalizar pelo WhatsApp</h4>
-                                    <p className="text-sm text-gray-500">Envie o pedido para a loja e combine o pagamento e entrega.</p>
-                                </div>
-                                <div className="w-4 h-4 rounded-full border border-gray-300 flex items-center justify-center">
-                                    {paymentMethod === 'whatsapp' && <div className="w-2 h-2 rounded-full bg-green-600" />}
-                                </div>
+                    {/* Right: Summary (2 cols) */}
+                    <div className="lg:col-span-2">
+                        <div className="bg-white rounded-2xl shadow-sm border border-slate-200/60 overflow-hidden sticky top-4">
+                            {/* Header */}
+                            <div className="bg-gradient-to-r from-emerald-600 to-teal-600 text-white p-5">
+                                <h2 className="text-lg font-bold flex items-center gap-2">
+                                    <Package className="w-5 h-5" />
+                                    Confira seu pedido
+                                </h2>
                             </div>
 
-                            {/* Payment Online Temporarily Disabled
-                            <div
-                                className={`border rounded-lg p-4 flex items-center gap-4 cursor-pointer transition-all ${paymentMethod === 'online_card' ? 'border-blue-500 bg-blue-50 ring-1 ring-blue-500' : 'hover:bg-gray-50' opacity-50 cursor-not-allowed hidden'}`}
-                            >
-                                <div className="w-10 h-10 rounded-full bg-blue-100 flex items-center justify-center text-blue-600">
-                                    <CreditCard className="w-6 h-6" />
-                                </div>
-                                <div className="flex-1">
-                                    <h4 className="font-bold text-gray-900">Pagar Online Agora</h4>
-                                    <p className="text-sm text-gray-500">Em breve</p>
-                                </div>
-                            </div>
-                            */}
-                        </CardContent>
-                    </Card>
-                </div>
-
-                {/* Right Column: Summary */}
-                <div className="space-y-6">
-                    <Card className="bg-gray-50/50">
-                        <CardHeader>
-                            <CardTitle>Resumo do Pedido</CardTitle>
-                        </CardHeader>
-                        <CardContent className="space-y-6">
-                            {Object.entries(itemsByStore).map(([storeId, storeItems]) => (
-                                <div key={storeId} className="space-y-2">
-                                    <div className="font-medium text-sm text-gray-500 border-b pb-1 mb-2">
-                                        Loja: {storeItems[0].store_id.substring(0, 8)}...
+                            {/* Items */}
+                            <div className="p-5 border-b border-slate-100">
+                                {Object.entries(itemsByStore).map(([storeId, storeItems]) => (
+                                    <div key={storeId} className="space-y-3">
+                                        {storeItems.map((item: any, idx: number) => (
+                                            <div key={idx} className="flex justify-between items-center">
+                                                <div className="flex items-center gap-3">
+                                                    {item.image_url && (
+                                                        <img
+                                                            src={item.image_url}
+                                                            alt={item.title}
+                                                            className="w-12 h-12 rounded-lg object-cover"
+                                                        />
+                                                    )}
+                                                    <div>
+                                                        <p className="font-medium text-slate-900 text-sm">{item.quantity}x {item.title}</p>
+                                                    </div>
+                                                </div>
+                                                <span className="font-semibold text-slate-900">
+                                                    {formatCurrency(item.price * item.quantity)}
+                                                </span>
+                                            </div>
+                                        ))}
                                     </div>
-                                    {storeItems.map((item, idx) => (
-                                        <div key={idx} className="flex justify-between text-sm">
-                                            <span>{item.quantity}x {item.title}</span>
-                                            <span>{new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(item.price * item.quantity)}</span>
+                                ))}
+                            </div>
+
+                            {/* Shipping */}
+                            <div className="p-5 border-b border-slate-100">
+                                <div className="flex items-center gap-2 text-sm text-slate-600 mb-3">
+                                    <Truck className="w-4 h-4" />
+                                    <span className="font-medium">Entrega</span>
+                                </div>
+                                {isCalculatingShip ? (
+                                    <div className="flex items-center gap-2 text-sm text-slate-400">
+                                        <div className="w-4 h-4 border-2 border-slate-200 border-t-emerald-500 rounded-full animate-spin" />
+                                        Calculando frete...
+                                    </div>
+                                ) : Object.keys(shippingInfo).length > 0 ? (
+                                    Object.entries(shippingInfo).map(([storeId, info]: [string, any]) => (
+                                        <div key={storeId} className="flex justify-between text-sm">
+                                            <span className="text-slate-600">{info.service_name || 'Frete'}</span>
+                                            <span className="font-semibold text-slate-900">{formatCurrency(info.price)}</span>
                                         </div>
-                                    ))}
+                                    ))
+                                ) : (
+                                    <p className="text-sm text-slate-400">Digite o CEP para calcular</p>
+                                )}
+                            </div>
 
-                                    <div className="flex justify-between text-sm text-gray-600 bg-blue-50/50 p-2 rounded">
-                                        <span className="flex items-center gap-1">
-                                            <Truck className="w-3 h-3" />
-                                            Frete ({shippingInfo[storeId]?.service_name || 'Calculando...'})
-                                        </span>
-                                        <span>
-                                            {shippingInfo[storeId]
-                                                ? new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(shippingInfo[storeId].price)
-                                                : '--'}
-                                        </span>
-                                    </div>
+                            {/* Totals */}
+                            <div className="p-5 space-y-3 border-b border-slate-100">
+                                <div className="flex justify-between text-sm">
+                                    <span className="text-slate-600">Subtotal</span>
+                                    <span className="text-slate-900">{formatCurrency(cartTotal)}</span>
                                 </div>
-                            ))}
-
-                            <div className="border-t pt-4 space-y-2">
-                                <div className="flex justify-between text-lg font-bold">
-                                    <span>Total</span>
-                                    <span>{new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(grandTotal)}</span>
+                                <div className="flex justify-between text-sm">
+                                    <span className="text-slate-600">Frete</span>
+                                    <span className="text-slate-900">{formatCurrency(totalShipping)}</span>
+                                </div>
+                                <div className="flex justify-between text-xl font-bold pt-3 border-t border-slate-100">
+                                    <span className="text-slate-900">Total</span>
+                                    <span className="text-emerald-600">{formatCurrency(grandTotal)}</span>
                                 </div>
                             </div>
 
-                            <Button
-                                className="w-full h-12 text-lg bg-green-600 hover:bg-green-700"
-                                disabled={loading || !customer.zipcode}
-                                onClick={handleCheckout}
-                            >
-                                {loading ? 'Processando...' : 'Confirmar Pedido'}
-                            </Button>
-                        </CardContent>
-                    </Card>
+                            {/* CTA */}
+                            <div className="p-5">
+                                <button
+                                    onClick={handleCheckout}
+                                    disabled={loading || !isFormValid}
+                                    className={`w-full py-4 rounded-xl font-bold text-white flex items-center justify-center gap-2 transition-all duration-300 ${isFormValid
+                                            ? 'bg-gradient-to-r from-emerald-600 to-teal-600 hover:shadow-lg hover:shadow-emerald-500/25'
+                                            : 'bg-slate-300 cursor-not-allowed'
+                                        }`}
+                                >
+                                    {loading ? (
+                                        <>
+                                            <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                                            Processando...
+                                        </>
+                                    ) : (
+                                        <>
+                                            <MessageCircle className="w-5 h-5" />
+                                            Finalizar pelo WhatsApp
+                                        </>
+                                    )}
+                                </button>
+
+                                {!isFormValid && (
+                                    <p className="text-center text-xs text-slate-400 mt-3">
+                                        Preencha CEP, WhatsApp, Rua e Número para continuar
+                                    </p>
+                                )}
+
+                                <p className="text-center text-xs text-slate-500 mt-4">
+                                    Ficou com alguma dúvida?{' '}
+                                    <a href="#" className="text-emerald-600 hover:underline">Fale conosco</a>
+                                </p>
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
