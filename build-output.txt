@@ -1,0 +1,152 @@
+﻿
+> marketplace-multivendor-local@0.1.0 build
+> next build
+
+   Ôû▓ Next.js 14.1.0
+   - Environments: .env
+
+   Creating an optimized production build ...
+> [PWA] Compile server
+> [PWA] Compile server
+> [PWA] Compile client (static)
+> [PWA] Auto register service worker with: C:\marketplace-sqlite\node_modules\next-pwa\register.js
+> [PWA] Service worker: C:\marketplace-sqlite\public\sw.js
+> [PWA]   url: /sw.js
+> [PWA]   scope: /
+ Ô£ô Compiled successfully
+   Linting and checking validity of types ...
+   Collecting page data ...
+   Generating static pages (0/78) ...
+npm : Error fetching stores: o [Error]: Dynamic server usage: Page couldn't be rendered statically because it 
+used `cookies`. See more info here: https://nextjs.org/docs/messages/dynamic-server-error
+No linha:1 caractere:1
++ npm run build 2>&1 | Out-File -Encoding UTF8 build-output.txt; Get-Co ...
++ ~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Error fetching ...ic-server-error:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+    at d (C:\marketplace-sqlite\.next\server\chunks\9663.js:1:4075)
+    at u (C:\marketplace-sqlite\.next\server\chunks\9663.js:1:1553)
+    at m (C:\marketplace-sqlite\.next\server\app\api\admin\plans\route.js:1:3336)
+    at c (C:\marketplace-sqlite\.next\server\app\api\admin\stores\route.js:1:975)
+    at C:\marketplace-sqlite\node_modules\next\dist\compiled\next-server\app-route.runtime.prod.js:6:42490
+    at C:\marketplace-sqlite\node_modules\next\dist\server\lib\trace\tracer.js:133:36
+    at NoopContextManager.with 
+(C:\marketplace-sqlite\node_modules\next\dist\compiled\@opentelemetry\api\index.js:1:7062)
+    at ContextAPI.with (C:\marketplace-sqlite\node_modules\next\dist\compiled\@opentelemetry\api\index.js:1:518)
+    at NoopTracer.startActiveSpan 
+(C:\marketplace-sqlite\node_modules\next\dist\compiled\@opentelemetry\api\index.js:1:18093)
+    at ProxyTracer.startActiveSpan 
+(C:\marketplace-sqlite\node_modules\next\dist\compiled\@opentelemetry\api\index.js:1:18854) {
+  description: "Page couldn't be rendered statically because it used `cookies`. See more info here: 
+https://nextjs.org/docs/messages/dynamic-server-error",
+  digest: 'DYNAMIC_SERVER_USAGE'
+}
+
+   Generating static pages (19/78) 
+
+   Generating static pages (38/78) 
+
+   Generating static pages (58/78) 
+
+ Ô£ô Generating static pages (78/78) 
+   Finalizing page optimization ...
+   Collecting build traces ...
+
+Route (app)                               Size     First Load JS
+Ôöî ╬╗ /                                     9.03 kB         159 kB
+Ôö£ Ôùï /_not-found                           891 B          85.3 kB
+Ôö£ ╬╗ /admin/ai-assistant                   3.1 kB         94.4 kB
+Ôö£ ╬╗ /admin/dashboard                      143 B          84.6 kB
+Ôö£ ╬╗ /admin/delivery-config                8.36 kB         107 kB
+Ôö£ ╬╗ /admin/faq                            5.23 kB        96.5 kB
+Ôö£ ╬╗ /admin/funnels                        4.98 kB        96.3 kB
+Ôö£ ╬╗ /admin/landing                        7.74 kB         109 kB
+Ôö£ ╬╗ /admin/legal-config                   6.94 kB         105 kB
+Ôö£ ╬╗ /admin/login                          3.66 kB         105 kB
+Ôö£ ╬╗ /admin/marketplace                    149 kB          301 kB
+Ôö£ ╬╗ /admin/marketplace/payments           7.31 kB         108 kB
+Ôö£ ╬╗ /admin/plans                          8.95 kB         124 kB
+Ôö£ ╬╗ /admin/reports                        6.47 kB         105 kB
+Ôö£ ╬╗ /admin/services                       6.99 kB        98.3 kB
+Ôö£ ╬╗ /admin/settings                       6.86 kB         109 kB
+Ôö£ ╬╗ /admin/stores                         10.2 kB         157 kB
+Ôö£ ╬╗ /admin/vouchers                       8.57 kB         145 kB
+Ôö£ ╬╗ /api/admin/marketplace/banners        0 B                0 B
+Ôö£ ╬╗ /api/admin/marketplace/categories     0 B                0 B
+Ôö£ ╬╗ /api/admin/marketplace/payments       0 B                0 B
+Ôö£ ╬╗ /api/admin/marketplace/settings       0 B                0 B
+Ôö£ ╬╗ /api/admin/marketplace/social-proof   0 B                0 B
+Ôö£ ╬╗ /api/admin/marketplace/upload         0 B                0 B
+Ôö£ ╬╗ /api/admin/plans                      0 B                0 B
+Ôö£ ╬╗ /api/admin/plans/[id]                 0 B                0 B
+Ôö£ ╬╗ /api/admin/stores                     0 B                0 B
+Ôö£ ╬╗ /api/admin/stores/[storeId]/activate  0 B                0 B
+Ôö£ ╬╗ /api/admin/vouchers                   0 B                0 B
+Ôö£ ╬╗ /api/admin/vouchers/[id]              0 B                0 B
+Ôö£ ╬╗ /api/ai-chat                          0 B                0 B
+Ôö£ ╬╗ /api/auth/forgot-password             0 B                0 B
+Ôö£ ╬╗ /api/auth/login                       0 B                0 B
+Ôö£ ╬╗ /api/auth/logout                      0 B                0 B
+Ôö£ ╬╗ /api/auth/me                          0 B                0 B
+Ôö£ ╬╗ /api/auth/reset-password              0 B                0 B
+Ôö£ ╬╗ /api/auth/signup                      0 B                0 B
+Ôö£ ╬╗ /api/checkout                         0 B                0 B
+Ôö£ ╬╗ /api/customer/change-password         0 B                0 B
+Ôö£ ╬╗ /api/customer/orders                  0 B                0 B
+Ôö£ ╬╗ /api/customer/profile                 0 B                0 B
+Ôö£ ╬╗ /api/live/[storeSlug]                 0 B                0 B
+Ôö£ ╬╗ /api/seller-ai-chat                   0 B                0 B
+Ôö£ ╬╗ /api/seller/customers                 0 B                0 B
+Ôö£ ╬╗ /api/seller/employees                 0 B                0 B
+Ôö£ ╬╗ /api/seller/live-shop                 0 B                0 B
+Ôö£ ╬╗ /api/seller/live-shop/products        0 B                0 B
+Ôö£ ╬╗ /api/seller/orders                    0 B                0 B
+Ôö£ ╬╗ /api/seller/product-categories        0 B                0 B
+Ôö£ ╬╗ /api/seller/product-categories/[id]   0 B                0 B
+Ôö£ ╬╗ /api/seller/products                  0 B                0 B
+Ôö£ ╬╗ /api/seller/settings                  0 B                0 B
+Ôö£ ╬╗ /api/seller/settings/payments         0 B                0 B
+Ôö£ ╬╗ /api/seller/shipping-settings         0 B                0 B
+Ôö£ ╬╗ /api/seller/upload                    0 B                0 B
+Ôö£ ╬╗ /api/shipping/calculate               0 B                0 B
+Ôö£ ╬╗ /api/stores/[storeId]                 0 B                0 B
+Ôö£ Ôùï /categories                           186 B          91.4 kB
+Ôö£ Ôùï /checkout                             6.73 kB         108 kB
+Ôö£ ╬╗ /checkout/success/[bundleId]          186 B          91.4 kB
+Ôö£ ╬╗ /live/[storeSlug]                     5.16 kB         111 kB
+Ôö£ Ôùï /login                                6.7 kB          114 kB
+Ôö£ Ôùï /meus-pedidos                         3.89 kB         105 kB
+Ôö£ Ôùï /perfil                               3.19 kB        97.3 kB
+Ôö£ Ôùï /recuperar-senha                      1.84 kB         103 kB
+Ôö£ Ôùï /redefinir-senha                      2.63 kB         104 kB
+Ôö£ ╬╗ /search                               4.75 kB         118 kB
+Ôö£ Ôùï /seller/ai-assistant                  3.75 kB          95 kB
+Ôö£ Ôùï /seller/base-items                    1.05 kB        92.3 kB
+Ôö£ Ôùï /seller/categories                    4.27 kB         120 kB
+Ôö£ Ôùï /seller/dashboard                     106 kB          197 kB
+Ôö£ Ôùï /seller/employees                     3.5 kB          119 kB
+Ôö£ Ôùï /seller/finance                       1.1 kB         92.4 kB
+Ôö£ Ôùï /seller/legal-settings                833 B          92.1 kB
+Ôö£ Ôùï /seller/live-shop                     8.74 kB         122 kB
+Ôö£ Ôùï /seller/orders                        6.29 kB         107 kB
+Ôö£ Ôùï /seller/pos                           7.19 kB         129 kB
+Ôö£ Ôùï /seller/print-settings                2.48 kB        93.8 kB
+Ôö£ Ôùï /seller/products                      9.71 kB         160 kB
+Ôö£ Ôùï /seller/settings                      9.1 kB          153 kB
+Ôö£ Ôùï /seller/settings/payments             4.57 kB         106 kB
+Ôö£ Ôùï /seller/shipping                      2.53 kB        93.8 kB
+Ôö£ Ôùï /seller/shipping-settings             8.26 kB         116 kB
+Ôö£ Ôùï /seller/stats                         1.11 kB        92.4 kB
+Ôöö Ôùï /sistema                              3.62 kB         105 kB
++ First Load JS shared by all             84.4 kB
+  Ôö£ chunks/8069-39392bda2c17f4c5.js       29.1 kB
+  Ôö£ chunks/fd9d1056-a96be976f28b8888.js   53.4 kB
+  Ôöö other shared chunks (total)           2.02 kB
+
+
+ãÆ Middleware                              49.5 kB
+
+Ôùï  (Static)   prerendered as static content
+╬╗  (Dynamic)  server-rendered on demand using Node.js
+

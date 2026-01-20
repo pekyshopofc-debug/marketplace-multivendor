@@ -25,6 +25,18 @@ export async function GET(request: NextRequest) {
 
 
         // Buscar pedidos do cliente pelo email ou telefone
+        // Build OR query parts
+        const orParts: string[] = [];
+        if (session.email) {
+            orParts.push(`customer_email.eq.${session.email}`);
+        }
+        if (userPhone) {
+            orParts.push(`customer_phone.eq.${userPhone}`);
+        }
+
+        const orQuery = orParts.join(',');
+        console.log('[Orders API] OR Query:', orQuery);
+
         const { data: orders, error } = await supabase
             .from('orders')
             .select(`
@@ -33,6 +45,7 @@ export async function GET(request: NextRequest) {
                 updated_at,
                 customer_name,
                 customer_phone,
+                customer_email,
                 grand_total,
                 items_total,
                 shipping_cost,
@@ -49,8 +62,11 @@ export async function GET(request: NextRequest) {
                 store_id,
                 stores(name, phone)
             `)
-            .or(`customer_email.eq."${session.email}"${userPhone ? `,customer_phone.eq."${userPhone}"` : ''}`)
+            .or(orQuery)
             .order('created_at', { ascending: false });
+
+        console.log('[Orders API] Found orders:', orders?.length || 0);
+        console.log('[Orders API] Error:', error?.message || 'none');
 
 
         if (error) {
