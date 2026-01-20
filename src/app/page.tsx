@@ -9,6 +9,10 @@ import Image from 'next/image'
 import { Search, MapPin, ShoppingBag, Smartphone, Sofa, Dumbbell, BookOpen, Sparkles, Baby, Utensils } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 
+// Force dynamic rendering to avoid static build errors with Supabase
+export const dynamic = 'force-dynamic'
+
+
 // Category icons mapping
 const categoryIcons: Record<string, React.ReactNode> = {
   'cat-1': <Smartphone className="w-6 h-6" />,
