@@ -88,7 +88,14 @@ export default function PublicLiveShop() {
                 }, 4000)
 
             } else {
-                setError('Live Shop não encontrada ou offline')
+                const errorData = await res.json()
+                console.error('Live Shop Error Debug:', errorData)
+                setError(errorData.error || 'Live Shop não encontrada ou offline')
+                // Se tiver dados de debug, mostrar no console
+                if (errorData.debug) {
+                    console.log('DEBUG INFO:', JSON.stringify(errorData.debug, null, 2))
+                    toast.error(`Debug: Existe? ${errorData.debug.exists}, Ativo? ${errorData.debug.isActiveInDb}`)
+                }
             }
         } catch (e) {
             setError('Erro ao carregar Live Shop')

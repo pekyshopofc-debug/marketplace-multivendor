@@ -49,3 +49,4 @@ database/marketplace.db-shm
 database/marketplace.db-wal
 
 .vercel
+.env*.local

@@ -18,7 +18,8 @@ export async function GET(
             .single();
 
         if (!store) {
-            return NextResponse.json({ error: 'Store not found' }, { status: 404 })
+            console.error('Store fetch error or null:', params.storeSlug)
+            return NextResponse.json({ error: 'Store not found', details: storeSlug }, { status: 404 })
         }
 
         // Buscar configurações da live shop
@@ -30,7 +31,22 @@ export async function GET(
             .single();
 
         if (!settings) {
-            return NextResponse.json({ error: 'Live shop not active' }, { status: 404 })
+            // Debug: Tentar buscar sem o filtro is_active para saber se existe
+            const { data: anySettings } = await supabase
+                .from('live_shop_settings')
+                .select('*')
+                .eq('store_id', store.id)
+                .single();
+
+            return NextResponse.json({
+                error: 'Live shop not active or not configured',
+                debug: {
+                    storeId: store.id,
+                    exists: !!anySettings,
+                    isActiveInDb: anySettings?.is_active,
+                    table: 'live_shop_settings'
+                }
+            }, { status: 404 })
         }
 
         // Buscar produtos da live shop
