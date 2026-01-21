@@ -155,7 +155,7 @@ export default function LiveShopPage() {
                     <p className="text-gray-500 mt-1">Configure sua transmissão ao vivo e produtos em destaque</p>
                 </div>
                 {storeSlug && (
-                    <Link href={`/live/${storeSlug}`} target="_blank">
+                    <Link href={`/loja/${storeSlug}/live`} target="_blank">
                         <Button variant="outline" className="gap-2 border-red-200 text-red-600 hover:bg-red-50">
                             <Eye className="w-4 h-4" />
                             Visualizar Live Shop
