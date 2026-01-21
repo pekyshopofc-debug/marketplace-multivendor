@@ -49,13 +49,15 @@ export default function PublicLiveShop() {
     }, [messages])
 
     useEffect(() => {
-        if (params.storeSlug) {
-            fetchLiveShop(params.storeSlug as string)
+        // Updated param: slug instead of storeSlug due to new route structure
+        if (params.slug) {
+            fetchLiveShop(params.slug as string)
         }
-    }, [params.storeSlug])
+    }, [params.slug])
 
     const fetchLiveShop = async (slug: string) => {
         try {
+            // API remains at /api/live/[slug]
             const res = await fetch(`/api/live/${slug}`)
             if (res.ok) {
                 const liveData = await res.json()

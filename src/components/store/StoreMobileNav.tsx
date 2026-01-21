@@ -53,7 +53,7 @@ export function StoreMobileNav({ storeSlug, isLive }: StoreMobileNavProps) {
 
                 {isLive && (
                     <Link
-                        href={`/live/${storeSlug}`}
+                        href={`/loja/${storeSlug}/live`}
                         className="flex flex-col items-center gap-1 min-w-[64px] text-red-500 animate-pulse"
                     >
                         <div className="relative">
