@@ -9,17 +9,23 @@ export async function GET(
     try {
         const { storeSlug } = params
 
-        // Buscar loja pelo slug
+        // Buscar loja pelo slug (sem filtro de status para debug)
         const { data: store } = await supabase
             .from('stores')
-            .select('id, name, slug, logo_url')
+            .select('id, name, slug, logo_url, status')
             .eq('slug', storeSlug)
-            .eq('status', 'active')
             .single();
 
         if (!store) {
             console.error('Store fetch error or null:', params.storeSlug)
-            return NextResponse.json({ error: 'Store not found', details: storeSlug }, { status: 404 })
+            return NextResponse.json({ error: 'Store not found in DB', details: storeSlug }, { status: 404 })
+        }
+
+        if (store.status !== 'active') {
+            return NextResponse.json({
+                error: 'Store is not active',
+                debug: { status: store.status, slug: storeSlug }
+            }, { status: 404 })
         }
 
         // Buscar configurações da live shop
