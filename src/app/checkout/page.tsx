@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useCallback } from 'react'
 import { useCart } from '@/context/CartContext'
 import { useRouter } from 'next/navigation'
 import { toast } from 'sonner'
@@ -39,15 +39,7 @@ export default function CheckoutPage() {
         }
     }, [items, router, isLoaded])
 
-    // Auto-load address from saved CEP
-    useEffect(() => {
-        if (isLoaded && savedCep && savedCep.length === 8 && !addressLoaded) {
-            setCustomer(prev => ({ ...prev, zipcode: savedCep }))
-            loadAddressFromCep(savedCep)
-        }
-    }, [isLoaded, savedCep, addressLoaded])
-
-    const loadAddressFromCep = async (cep: string) => {
+    const loadAddressFromCep = useCallback(async (cep: string) => {
         if (cep.length < 8) return
 
         setIsCalculatingShip(true)
@@ -92,7 +84,15 @@ export default function CheckoutPage() {
         } finally {
             setIsCalculatingShip(false)
         }
-    }
+    }, [cartTotal, items])
+
+    // Auto-load address from saved CEP
+    useEffect(() => {
+        if (isLoaded && savedCep && savedCep.length === 8 && !addressLoaded) {
+            setCustomer(prev => ({ ...prev, zipcode: savedCep }))
+            loadAddressFromCep(savedCep)
+        }
+    }, [isLoaded, savedCep, addressLoaded, loadAddressFromCep])
 
     const handleCepBlur = async () => {
         await loadAddressFromCep(customer.zipcode)

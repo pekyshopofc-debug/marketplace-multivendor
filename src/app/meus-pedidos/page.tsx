@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useCallback } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { Package, Calendar, ChevronRight, Search, ChevronDown, Clock, Truck, CheckCircle, MapPin, MessageCircle, ShoppingBag, Box, X } from 'lucide-react'
@@ -89,7 +89,7 @@ export default function MeusPedidosPage() {
     const [confirmingId, setConfirmingId] = useState<string | null>(null)
     const [expandedOrder, setExpandedOrder] = useState<string | null>(null)
 
-    const fetchOrders = async () => {
+    const fetchOrders = useCallback(async () => {
         try {
             const res = await fetch('/api/auth/me', { credentials: 'include' })
             if (!res.ok) {
@@ -108,11 +108,11 @@ export default function MeusPedidosPage() {
         } finally {
             setLoading(false)
         }
-    }
+    }, [router])
 
     useEffect(() => {
         fetchOrders()
-    }, [router])
+    }, [fetchOrders])
 
     const handleConfirmDelivery = async (orderId: string, e: React.MouseEvent) => {
         e.preventDefault()

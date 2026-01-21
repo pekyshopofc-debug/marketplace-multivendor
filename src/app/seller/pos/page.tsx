@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useCallback } from 'react'
 import {
     Search,
     ShoppingCart,
@@ -49,11 +49,7 @@ export default function POSPage() {
     const [products, setProducts] = useState<any[]>([])
     const [loading, setLoading] = useState(true)
 
-    useEffect(() => {
-        fetchProducts()
-    }, [])
-
-    const fetchProducts = async () => {
+    const fetchProducts = useCallback(async () => {
         try {
             const response = await fetch('/api/seller/products')
             const data = await response.json()
@@ -65,7 +61,11 @@ export default function POSPage() {
         } finally {
             setLoading(false)
         }
-    }
+    }, [])
+
+    useEffect(() => {
+        fetchProducts()
+    }, [fetchProducts])
 
     const addToCart = (product: Product) => {
         setCart(prev => {
