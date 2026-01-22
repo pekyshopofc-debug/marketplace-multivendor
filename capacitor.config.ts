@@ -6,7 +6,7 @@ const config: CapacitorConfig = {
   webDir: 'public',
   server: {
     androidScheme: 'https',
-    url: 'https://marketplace-multivendor-local.vercel.app', // URL Placeholder - Substituir pela Real
+    url: 'https://pekyshop.vercel.app',
     cleartext: true
   }
 };

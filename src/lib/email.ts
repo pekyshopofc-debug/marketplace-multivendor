@@ -2,17 +2,17 @@ import { Resend } from 'resend';
 
 // Inicializa Resend com a API key
 // Em produção, configure RESEND_API_KEY na Vercel
-const resend = new Resend(process.env.RESEND_API_KEY);
+const resend = new Resend(process.env.RESEND_API_KEY || 're_123');
 
 // Email padrão do remetente (precisa ser verificado no Resend)
 // Use o domínio onboarding@resend.dev para testes
 const FROM_EMAIL = process.env.EMAIL_FROM || 'PekyShop <onboarding@resend.dev>';
 
 interface SendEmailOptions {
-    to: string;
-    subject: string;
-    html: string;
-    text?: string;
+  to: string;
+  subject: string;
+  html: string;
+  text?: string;
 }
 
 /**
@@ -20,52 +20,52 @@ interface SendEmailOptions {
  * Em desenvolvimento sem API key, apenas loga no console
  */
 export async function sendEmail({ to, subject, html, text }: SendEmailOptions) {
-    // Se não tiver API key, simula o envio
-    if (!process.env.RESEND_API_KEY) {
-        console.log('====================================');
-        console.log('📧 EMAIL SIMULADO (configure RESEND_API_KEY)');
-        console.log('====================================');
-        console.log(`Para: ${to}`);
-        console.log(`Assunto: ${subject}`);
-        console.log('------------------------------------');
-        console.log(html.replace(/<[^>]*>/g, '')); // Remove HTML tags para log
-        console.log('====================================');
-        return { success: true, simulated: true };
+  // Se não tiver API key, simula o envio
+  if (!process.env.RESEND_API_KEY) {
+    console.log('====================================');
+    console.log('📧 EMAIL SIMULADO (configure RESEND_API_KEY)');
+    console.log('====================================');
+    console.log(`Para: ${to}`);
+    console.log(`Assunto: ${subject}`);
+    console.log('------------------------------------');
+    console.log(html.replace(/<[^>]*>/g, '')); // Remove HTML tags para log
+    console.log('====================================');
+    return { success: true, simulated: true };
+  }
+
+  try {
+    const { data, error } = await resend.emails.send({
+      from: FROM_EMAIL,
+      to: [to],
+      subject,
+      html,
+      text: text || html.replace(/<[^>]*>/g, '')
+    });
+
+    if (error) {
+      console.error('Erro ao enviar email:', error);
+      return { success: false, error };
     }
 
-    try {
-        const { data, error } = await resend.emails.send({
-            from: FROM_EMAIL,
-            to: [to],
-            subject,
-            html,
-            text: text || html.replace(/<[^>]*>/g, '')
-        });
-
-        if (error) {
-            console.error('Erro ao enviar email:', error);
-            return { success: false, error };
-        }
-
-        console.log(`Email enviado com sucesso para ${to}:`, data?.id);
-        return { success: true, id: data?.id };
-    } catch (error) {
-        console.error('Erro ao enviar email:', error);
-        return { success: false, error };
-    }
+    console.log(`Email enviado com sucesso para ${to}:`, data?.id);
+    return { success: true, id: data?.id };
+  } catch (error) {
+    console.error('Erro ao enviar email:', error);
+    return { success: false, error };
+  }
 }
 
 /**
  * Envia email de recuperação de senha
  */
 export async function sendPasswordResetEmail(
-    to: string,
-    userName: string,
-    resetLink: string
+  to: string,
+  userName: string,
+  resetLink: string
 ) {
-    const subject = 'Recuperação de Senha - PekyShop';
+  const subject = 'Recuperação de Senha - PekyShop';
 
-    const html = `
+  const html = `
 <!DOCTYPE html>
 <html>
 <head>
@@ -124,16 +124,16 @@ export async function sendPasswordResetEmail(
 </html>
 `;
 
-    return sendEmail({ to, subject, html });
+  return sendEmail({ to, subject, html });
 }
 
 /**
  * Envia email de boas-vindas ao novo usuário
  */
 export async function sendWelcomeEmail(to: string, userName: string) {
-    const subject = 'Bem-vindo ao PekyShop! 🎉';
+  const subject = 'Bem-vindo ao PekyShop! 🎉';
 
-    const html = `
+  const html = `
 <!DOCTYPE html>
 <html>
 <head>
@@ -177,5 +177,5 @@ export async function sendWelcomeEmail(to: string, userName: string) {
 </html>
 `;
 
-    return sendEmail({ to, subject, html });
+  return sendEmail({ to, subject, html });
 }
