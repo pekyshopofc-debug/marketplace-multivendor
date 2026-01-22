@@ -13,7 +13,7 @@ export async function PUT(request: NextRequest) {
             );
         }
 
-        const { full_name, phone, address, city, state, zip_code } = await request.json();
+        const { full_name, phone, address, city, state, zip_code, complement } = await request.json();
 
         // Atualizar dados do usuário
         const { data, error } = await supabase
@@ -25,6 +25,7 @@ export async function PUT(request: NextRequest) {
                 city,
                 state,
                 zip_code,
+                complement,
                 updated_at: new Date().toISOString()
             })
             .eq('id', session.id)

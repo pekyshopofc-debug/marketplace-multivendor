@@ -35,3 +35,10 @@ Substituir SQL Query por `supabase.from(...).select(...)` ou `insert/update/dele
 - [ ] Testar Login/Cadastro
 - [ ] Testar criação de produtos
 - [ ] Testar Checkout
+
+# Melhorias da Home
+- [x] Analisar seções atuais
+- [x] Planejar novas seções
+- [x] Implementar Ofertas Relâmpago (Seller & Home)
+- [x] Gerar APK Android (Via GitHub Actions)
+- [ ] Implementar mudanças solicitadas

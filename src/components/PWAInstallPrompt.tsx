@@ -17,7 +17,7 @@ export function PWAInstallPrompt() {
 
     useEffect(() => {
         // Check if already installed or dismissed
-        const dismissed = localStorage.getItem('pwa-install-dismissed')
+        const dismissed = localStorage.getItem('pwa-install-dismissed-v2')
         const isStandalone = window.matchMedia('(display-mode: standalone)').matches
 
         if (dismissed || isStandalone) return
@@ -68,84 +68,57 @@ export function PWAInstallPrompt() {
     if (!showPrompt) return null
 
     return (
-        <div className="fixed bottom-4 left-4 right-4 md:left-auto md:right-4 md:w-96 z-[100] animate-in slide-in-from-bottom-4 duration-300">
-            <div className="bg-white rounded-2xl shadow-2xl border border-gray-100 overflow-hidden">
-                {/* Header with gradient */}
-                <div className="bg-gradient-to-r from-[#6DBBA0] to-[#3D7A5C] p-4 flex items-center gap-3">
-                    <div className="w-12 h-12 rounded-xl bg-white/20 backdrop-blur-sm flex items-center justify-center">
-                        <Image
-                            src="/logo-pekyshop.png"
-                            alt="PekyShop"
-                            width={40}
-                            height={40}
-                            className="rounded-lg"
-                        />
-                    </div>
-                    <div className="flex-1">
-                        <h3 className="text-white font-bold">Instale o PekyShop</h3>
-                        <p className="text-white/80 text-sm">Acesse mais rápido</p>
+        <div className="fixed bottom-24 left-4 right-4 md:left-auto md:right-8 md:bottom-8 md:w-96 z-[100] animate-in slide-in-from-bottom-8 duration-500 fade-in">
+            <div className="bg-white/95 backdrop-blur-xl rounded-[2rem] shadow-[0_20px_60px_-10px_rgba(0,0,0,0.15)] p-5 border border-white/60 relative overflow-hidden group">
+                {/* Decorative background blur */}
+                <div className="absolute top-0 right-0 w-32 h-32 bg-[#6DBBA0]/10 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2 pointer-events-none"></div>
+
+                <div className="flex items-start justify-between gap-4 relative z-10">
+                    <div className="flex items-center gap-4">
+                        <div className="relative w-14 h-14 rounded-2xl overflow-hidden shadow-sm">
+                            <Image
+                                src="/logo-pekyshop.png"
+                                alt="PekyShop"
+                                fill
+                                className="object-cover bg-white"
+                            />
+                        </div>
+                        <div>
+                            <h3 className="text-gray-900 font-bold text-lg leading-tight">Instalar App</h3>
+                            <p className="text-gray-500 text-xs mt-0.5">Experiência completa e mais rápida</p>
+                        </div>
                     </div>
                     <button
                         onClick={handleDismiss}
-                        className="text-white/70 hover:text-white transition-colors p-1"
+                        className="text-gray-400 hover:text-gray-600 transition-colors p-1 rounded-full hover:bg-gray-100"
                     >
                         <X className="w-5 h-5" />
                     </button>
                 </div>
 
-                {/* Content */}
-                <div className="p-4">
+                <div className="mt-5">
                     {isIOS ? (
-                        // iOS instructions
-                        <div className="space-y-3">
-                            <p className="text-gray-600 text-sm">
-                                Para instalar o app no seu iPhone/iPad:
-                            </p>
-                            <ol className="text-sm text-gray-600 space-y-2">
-                                <li className="flex items-center gap-2">
-                                    <span className="w-5 h-5 rounded-full bg-[#6DBBA0] text-white text-xs flex items-center justify-center font-bold">1</span>
-                                    Toque no botão <strong>Compartilhar</strong> (ícone de quadrado com seta)
-                                </li>
-                                <li className="flex items-center gap-2">
-                                    <span className="w-5 h-5 rounded-full bg-[#6DBBA0] text-white text-xs flex items-center justify-center font-bold">2</span>
-                                    Role e toque em <strong>&quot;Adicionar à Tela de Início&quot;</strong>
-                                </li>
-                                <li className="flex items-center gap-2">
-                                    <span className="w-5 h-5 rounded-full bg-[#6DBBA0] text-white text-xs flex items-center justify-center font-bold">3</span>
-                                    Toque em <strong>&quot;Adicionar&quot;</strong>
-                                </li>
-                            </ol>
-                            <Button
-                                onClick={handleDismiss}
-                                variant="outline"
-                                className="w-full mt-2"
-                            >
-                                Entendi
-                            </Button>
+                        <div className="bg-gray-50/50 rounded-xl p-3 text-xs text-gray-500 space-y-2 border border-blue-50">
+                            <p>Para instalar no iOS:</p>
+                            <div className="flex items-center gap-2">
+                                <span>1. Toque em</span>
+                                <span className="inline-block p-1 bg-white rounded shadow-sm"><Download className="w-3 h-3 text-blue-500" /></span>
+                                <span>Compartilhar</span>
+                            </div>
+                            <div className="flex items-center gap-2">
+                                <span>2. Escolha</span>
+                                <span className="font-semibold text-gray-700">Adicionar à Tela de Início</span>
+                            </div>
                         </div>
                     ) : (
-                        // Android/Desktop install button
-                        <div className="space-y-3">
-                            <div className="flex items-center gap-3 text-gray-600 text-sm">
-                                <Smartphone className="w-5 h-5 text-[#6DBBA0]" />
-                                <span>Acesse como um app nativo, sem abrir o navegador!</span>
-                            </div>
-                            <div className="flex gap-2">
-                                <Button
-                                    onClick={handleInstall}
-                                    className="flex-1 bg-[#6DBBA0] hover:bg-[#5CAA90] text-white gap-2"
-                                >
-                                    <Download className="w-4 h-4" />
-                                    Instalar Agora
-                                </Button>
-                                <Button
-                                    onClick={handleDismiss}
-                                    variant="ghost"
-                                    className="text-gray-500"
-                                >
-                                    Depois
-                                </Button>
-                            </div>
+                        <div className="flex gap-3">
+                            <Button
+                                onClick={handleInstall}
+                                className="flex-1 rounded-xl bg-[#2E7D32] hover:bg-[#256627] text-white font-semibold shadow-lg shadow-green-900/10 h-10 px-6 transition-all active:scale-95"
+                            >
+                                <Download className="w-4 h-4 mr-2" />
+                                Instalar
+                            </Button>
                         </div>
                     )}
                 </div>

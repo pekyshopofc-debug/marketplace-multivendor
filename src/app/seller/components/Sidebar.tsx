@@ -19,7 +19,9 @@ import {
     Video,
     ScrollText,
     LogOut,
-    Sparkles
+    Sparkles,
+    ArrowLeft,
+    Zap
 } from 'lucide-react'
 
 const menuItems = [
@@ -38,6 +40,7 @@ const menuItems = [
     { label: 'Config. Impressão', icon: Printer, href: '/seller/print-settings' },
     { label: 'Live Shop', icon: Video, href: '/seller/live-shop' },
     { label: 'Config. Legais', icon: ScrollText, href: '/seller/legal-settings' },
+    { label: 'Ofertas Relâmpago', icon: Zap, href: '/seller/flash-offers' },
     { label: 'Assistente IA', icon: Sparkles, href: '/seller/ai-assistant' },
 ]
 
@@ -79,7 +82,15 @@ export default function SellerSidebar() {
                 </nav>
             </div>
 
-            <div className="mt-auto p-6 border-t">
+            <div className="mt-auto p-6 border-t space-y-2">
+                <Link
+                    href="/"
+                    className="flex items-center gap-3 px-4 py-3 text-gray-600 hover:text-blue-600 hover:bg-blue-50 w-full rounded-xl transition-colors text-sm font-medium"
+                >
+                    <ArrowLeft className="w-5 h-5" />
+                    Voltar ao Marketplace
+                </Link>
+
                 <button
                     onClick={async () => {
                         await fetch('/api/auth/logout', { method: 'POST' })

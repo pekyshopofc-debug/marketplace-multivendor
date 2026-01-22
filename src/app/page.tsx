@@ -1,29 +1,13 @@
-import { HeroBanner } from '@/components/marketplace/HeroBanner'
-import { LiveStories } from '@/components/marketplace/LiveStories'
-import { ProductCard } from '@/components/marketplace/ProductCard'
-import { CartDrawer } from '@/components/CartDrawer'
-import { UserMenu } from '@/components/UserMenu'
+import { MobileHero } from '@/components/marketplace/MobileHero'
+import { DesktopNavbar } from '@/components/marketplace/DesktopNavbar'
+import { DesktopHero } from '@/components/marketplace/DesktopHero'
+import { DynamicHomeSections } from '@/components/marketplace/DynamicHomeSections'
+import { FlashOffersSection } from '@/components/marketplace/FlashOffersSection'
 import { supabase } from '@/lib/db'
 import Link from 'next/link'
-import Image from 'next/image'
-import { Search, MapPin, ShoppingBag, Smartphone, Sofa, Dumbbell, BookOpen, Sparkles, Baby, Utensils } from 'lucide-react'
-import { Button } from '@/components/ui/button'
 
 // Force dynamic rendering to avoid static build errors with Supabase
 export const dynamic = 'force-dynamic'
-
-
-// Category icons mapping
-const categoryIcons: Record<string, React.ReactNode> = {
-  'cat-1': <Smartphone className="w-6 h-6" />,
-  'cat-2': <ShoppingBag className="w-6 h-6" />,
-  'cat-3': <Sofa className="w-6 h-6" />,
-  'cat-4': <Dumbbell className="w-6 h-6" />,
-  'cat-5': <BookOpen className="w-6 h-6" />,
-  'cat-6': <Sparkles className="w-6 h-6" />,
-  'cat-7': <Baby className="w-6 h-6" />,
-  'cat-8': <Utensils className="w-6 h-6" />,
-}
 
 // Server Component for Data Fetching
 async function getData() {
@@ -59,208 +43,73 @@ async function getData() {
     stores: undefined
   }));
 
+  // Fetch trending products (fallback if no sections)
+  const { data: trendingProducts } = await supabase
+    .from('products')
+    .select('*')
+    .order('views', { ascending: false })
+    .limit(8);
+
   const { data: categories } = await supabase
     .from('categories')
     .select('*')
     .limit(8);
 
-  return { activeLives, featuredProducts, categories: categories || [] }
+  // Fetch Flash Offers
+  const { data: flashOffers } = await supabase
+    .from('products')
+    .select(`*, stores(name, id)`) // Include store info for cart
+    .eq('is_flash_sale_active', true)
+    .gt('flash_sale_end_at', new Date().toISOString())
+    .limit(10);
+
+  return { activeLives, featuredProducts, categories: categories || [], trendingProducts: trendingProducts || [], flashOffers: flashOffers || [] }
 }
 
 export default async function Home() {
-  const { activeLives, featuredProducts, categories } = await getData()
+  const { activeLives, featuredProducts, categories, trendingProducts, flashOffers } = await getData()
 
   return (
-    <div className="min-h-screen bg-[#F5F0E6]">
-      {/* Header PekyShop - Cores da Marca (Menta) */}
-      {/* Não fixo no mobile, fixo apenas no desktop */}
-      <header className="md:sticky md:top-0 z-50 shadow-lg">
-        {/* Top Bar - Verde Menta da Marca */}
-        <div className="bg-[#6DBBA0]">
-          <div className="container mx-auto px-4">
-            {/* Mobile Layout - Logo Esq, Login Centro, Carrinho Dir, Busca Abaixo */}
-            <div className="flex md:hidden flex-col py-1 gap-2">
-              {/* Linha 1: Logo (Esq) + Login (Centro) + Carrinho (Dir) */}
-              <div className="flex items-center justify-between">
-                <Link href="/" className="shrink-0">
-                  <Image
-                    src="/logo-pekyshop.png"
-                    alt="PekyShop"
-                    width={150}
-                    height={150}
-                    className="w-[150px] h-[150px] drop-shadow-md"
-                    priority
-                  />
-                </Link>
+    <div className="min-h-screen bg-[#FDFDFD] pb-24">
 
-                {/* Login/Usuario no Centro */}
-                <UserMenu />
+      {/* UNIFIED NAV (Floating Pill - Works on Mobile & Desktop) */}
+      <DesktopNavbar categories={categories} />
 
-                {/* Carrinho na Direita */}
-                <CartDrawer />
-              </div>
+      {/* MOBILE DISPLAY (Clean Layout) */}
+      <div className="md:hidden">
+        <main className="container mx-auto space-y-4 relative z-10 pb-6 px-4">
+          {/* 1. Mobile Hero (Matches Desktop) */}
+          <MobileHero />
 
-              {/* Linha 2: Busca Full Width */}
-              <form action="/search" method="GET" className="w-full">
-                <div className="relative">
-                  <input
-                    type="text"
-                    name="q"
-                    placeholder="Buscar produtos..."
-                    className="w-full pl-4 pr-10 py-3 rounded-full bg-white text-gray-900 placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-amber-400 text-sm shadow-md"
-                  />
-                  <button type="submit" className="absolute right-1.5 top-1.5 bottom-1.5 px-3 bg-[#3D7A5C] hover:bg-[#2D6A4C] rounded-full transition-colors">
-                    <Search className="w-4 h-4 text-white" />
-                  </button>
-                </div>
-              </form>
-            </div>
+          {/* 1.5 Flash Offers */}
+          <FlashOffersSection products={flashOffers} />
 
-            {/* Desktop Layout */}
-            <div className="hidden md:flex items-center justify-between py-2 gap-6">
-              {/* Logo Grande Desktop */}
-              <Link href="/" className="flex items-center gap-3 shrink-0">
-                <Image
-                  src="/logo-pekyshop.png"
-                  alt="PekyShop"
-                  width={150}
-                  height={150}
-                  className="w-[150px] h-[150px] drop-shadow-lg"
-                  priority
-                />
-              </Link>
+          {/* 2. Dynamic Sections (Admin Configured - Replicated from Desktop) */}
+          <DynamicHomeSections />
+        </main>
+      </div>
 
-              {/* Location - Desktop */}
-              <div className="hidden lg:flex items-center gap-1.5 text-white text-sm cursor-pointer hover:text-white/80 bg-white/10 px-3 py-2 rounded-lg">
-                <MapPin className="w-4 h-4" />
-                <span className="font-medium">Informe seu CEP</span>
-              </div>
+      {/* DESKTOP DISPLAY (Faithful Replica) */}
+      <div className="hidden md:block pb-20">
+        <DesktopHero />
 
-              {/* Search Bar - Central and Prominent */}
-              <form action="/search" method="GET" className="flex-1 max-w-2xl">
-                <div className="relative">
-                  <input
-                    type="text"
-                    name="q"
-                    placeholder="Buscar no PekyShop"
-                    className="w-full pl-5 pr-14 py-3 rounded-full bg-white text-gray-900 placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-amber-400 text-sm shadow-md"
-                  />
-                  <button type="submit" className="absolute right-1.5 top-1.5 bottom-1.5 px-4 bg-[#3D7A5C] hover:bg-[#2D6A4C] rounded-full transition-colors">
-                    <Search className="w-5 h-5 text-white" />
-                  </button>
-                </div>
-              </form>
+        <FlashOffersSection products={flashOffers} />
 
-              {/* Actions */}
-              <div className="flex items-center gap-2">
-                <UserMenu />
-                <CartDrawer />
-              </div>
-            </div>
-          </div>
+        {/* Dynamic Sections (Flash, Best Sellers, etc) */}
+        <DynamicHomeSections />
+      </div>
+
+      {/* Footer Info */}
+      <footer className="container mx-auto px-6 py-10 border-t border-gray-200 mt-10 hidden md:block text-gray-500 text-sm text-center">
+        <div className="flex justify-center gap-8 mb-4 font-medium">
+          <Link href="/about" className="hover:text-[#2E7D32] transition-colors">Sobre Nós</Link>
+          <Link href="/contact" className="hover:text-[#2E7D32] transition-colors">Contato</Link>
+          <Link href="/faqs" className="hover:text-[#2E7D32] transition-colors">Dúvidas Frequentes</Link>
         </div>
-      </header>
-
-      <main className="container mx-auto px-4 py-6 space-y-8">
-        {/* 1. Live Stories Section (Only if lives exist) */}
-        {activeLives.length > 0 && (
-          <section>
-            <h2 className="text-sm font-bold text-gray-900 mb-2 px-1 flex items-center gap-2">
-              <span className="w-2 h-2 rounded-full bg-red-600 animate-pulse"></span>
-              AO VIVO AGORA
-            </h2>
-            <LiveStories stores={activeLives as any[]} />
-          </section>
-        )}
-
-        {/* 2. Hero Banner */}
-        <section>
-          <HeroBanner />
-        </section>
-
-        {/* 3. Categories - Estilo Magalu "Tem no Magalu" */}
-        <section className="bg-white rounded-2xl p-6 shadow-sm">
-          <div className="flex items-center justify-between mb-4">
-            <h2 className="text-xl font-bold text-gray-900">Tem no PekyShop</h2>
-            <Link href="/categories" className="text-sm text-emerald-600 font-medium hover:underline">Ver todas</Link>
-          </div>
-          <div className="grid grid-cols-4 md:grid-cols-8 gap-3">
-            {categories.map((cat: any) => (
-              <Link key={cat.id} href={`/search?category=${cat.id}`} className="group flex flex-col items-center gap-2">
-                <div className="w-14 h-14 md:w-16 md:h-16 rounded-full bg-gradient-to-br from-emerald-50 to-amber-50 border-2 border-transparent group-hover:border-emerald-400 shadow-sm flex items-center justify-center group-hover:shadow-md transition-all text-emerald-600 group-hover:text-emerald-700 group-hover:scale-105">
-                  {categoryIcons[cat.id] || <ShoppingBag className="w-6 h-6" />}
-                </div>
-                <span className="text-xs font-medium text-gray-600 text-center group-hover:text-emerald-700 line-clamp-1">
-                  {cat.name}
-                </span>
-              </Link>
-            ))}
-          </div>
-        </section>
-
-        {/* 4. Featured Products */}
-        <section>
-          <div className="flex items-center justify-between mb-4">
-            <div>
-              <h2 className="text-xl font-bold text-gray-900">Ofertas do PekyShop</h2>
-              <p className="text-sm text-gray-500">Os queridinhos do Centro-Oeste</p>
-            </div>
-            <Link href="/search" className="text-sm text-emerald-600 font-medium hover:underline">Ver todos</Link>
-          </div>
-
-          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 md:gap-4">
-            {featuredProducts.map((product: any) => (
-              <ProductCard key={product.id} product={product} />
-            ))}
-          </div>
-
-          {featuredProducts.length === 0 && (
-            <div className="text-center py-20 bg-white rounded-xl border border-dashed text-gray-400">
-              Nenhum produto em destaque encontrado.
-            </div>
-          )}
-        </section>
-
-        {/* 5. Benefits Banner */}
-        <section className="bg-gradient-to-br from-emerald-800 to-emerald-900 rounded-2xl p-8 md:p-12 relative overflow-hidden text-white flex flex-col md:flex-row items-center justify-between gap-6">
-          <div className="relative z-10 max-w-lg space-y-4 text-center md:text-left">
-            <h3 className="text-2xl md:text-3xl font-bold">Venda no PekyShop</h3>
-            <p className="text-emerald-100">Crie sua loja online em minutos e alcance milhares de clientes no Centro-Oeste. Painel completo e fácil de usar.</p>
-            <Button className="bg-amber-400 text-emerald-900 hover:bg-amber-300 border-0 font-bold">
-              Criar minha Loja
-            </Button>
-          </div>
-          <div className="relative z-10 bg-white/10 p-4 rounded-xl backdrop-blur-sm border border-white/10">
-            <div className="flex gap-8 text-center">
-              <div>
-                <div className="text-3xl font-bold text-amber-400">0%</div>
-                <div className="text-xs text-emerald-200 uppercase tracking-wider">Setup</div>
-              </div>
-              <div>
-                <div className="text-3xl font-bold text-amber-400">24h</div>
-                <div className="text-xs text-emerald-200 uppercase tracking-wider">Suporte</div>
-              </div>
-            </div>
-          </div>
-          <div className="absolute top-0 right-0 w-64 h-64 bg-amber-500/20 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2" />
-          <div className="absolute bottom-0 left-0 w-64 h-64 bg-emerald-500/20 rounded-full blur-3xl translate-y-1/2 -translate-x-1/2" />
-        </section>
-      </main>
-
-      <footer className="bg-emerald-900 py-12 mt-8">
-        <div className="container mx-auto px-4 text-center">
-          <Image
-            src="/logo-pekyshop.png"
-            alt="PekyShop"
-            width={60}
-            height={60}
-            className="mx-auto mb-4"
-          />
-          <p className="text-amber-400 font-medium text-lg italic mb-2">"Conectando Histórias, Mudando Destinos"</p>
-          <p className="text-emerald-300 text-sm">O Marketplace do Centro-Oeste</p>
-          <p className="text-emerald-400 text-xs mt-4">&copy; 2026 PekyShop. Todos os direitos reservados.</p>
-        </div>
+        <p>&copy; 2024 PekyShop. Todos os direitos reservados.</p>
       </footer>
+
+      {/* Mobile Bottom Navigation Removed as requested */}
     </div>
   )
 }

@@ -6,12 +6,14 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet'
 import { Separator } from '@/components/ui/separator'
-import { ShoppingCart, Trash2, Plus, Minus, Truck, X } from 'lucide-react'
+import { ShoppingBag, Trash2, Plus, Minus, Truck, X, ArrowRight } from 'lucide-react'
 import Image from 'next/image'
 import { toast } from 'sonner'
+import { supabase } from '@/lib/db'
+import { VoucherInput } from '@/components/marketplace/VoucherInput'
 
 export function CartDrawer() {
-    const { items, getItemsByStore, removeFromCart, updateQuantity, cartCount, cartTotal, savedCep, setSavedCep } = useCart()
+    const { items, getItemsByStore, removeFromCart, updateQuantity, cartCount, cartTotal, savedCep, setSavedCep, discountAmount } = useCart()
     const [isOpen, setIsOpen] = useState(false)
     const [cep, setCep] = useState(savedCep)
     const [calculating, setCalculating] = useState(false)
@@ -40,9 +42,8 @@ export function CartDrawer() {
             if (res.ok) {
                 const data = await res.json()
                 setShippingOptions(data)
-                setSavedCep(cep) // Save CEP for checkout
+                setSavedCep(cep)
 
-                // Auto-select first option for each store
                 const initialSelected: Record<string, any> = {}
                 Object.keys(data).forEach(storeId => {
                     if (data[storeId].options.length > 0) {
@@ -70,160 +71,164 @@ export function CartDrawer() {
     return (
         <Sheet open={isOpen} onOpenChange={setIsOpen}>
             <SheetTrigger asChild>
-                <Button variant="outline" size="icon" className="relative">
-                    <ShoppingCart className="w-5 h-5" />
+                <button className="w-10 h-10 rounded-full bg-[#E0F2F1] text-[#2E7D32] hover:bg-[#2E7D32] hover:text-white flex items-center justify-center transition-all shadow-sm relative group">
+                    <ShoppingBag className="w-5 h-5 transition-transform group-hover:scale-110" />
                     {cartCount > 0 && (
-                        <span className="absolute -top-2 -right-2 bg-amber-400 text-gray-900 text-[10px] w-5 h-5 rounded-full flex items-center justify-center font-bold">
+                        <span className="absolute -top-1 -right-1 w-5 h-5 bg-[#2E7D32] text-white text-[10px] font-bold flex items-center justify-center rounded-full ring-2 ring-white group-hover:bg-white group-hover:text-[#2E7D32]">
                             {cartCount}
                         </span>
                     )}
-                </Button>
+                </button>
             </SheetTrigger>
-            <SheetContent className="w-full sm:w-[500px] flex flex-col p-0">
-                <SheetHeader className="p-6 border-b">
-                    <SheetTitle className="flex items-center gap-2">
-                        <ShoppingCart className="w-5 h-5" />
-                        Seu Carrinho
+            <SheetContent className="w-full sm:w-[500px] flex flex-col p-0 border-l border-gray-100 shadow-2xl">
+                <SheetHeader className="p-6 border-b border-gray-100 bg-white">
+                    <SheetTitle className="flex items-center gap-3 text-xl font-bold text-gray-900">
+                        <div className="w-10 h-10 rounded-full bg-[#E0F2F1] flex items-center justify-center text-[#2E7D32]">
+                            <ShoppingBag className="w-5 h-5" />
+                        </div>
+                        Sua Sacola
+                        <span className="text-sm font-normal text-gray-400 ml-auto">
+                            {cartCount} {cartCount === 1 ? 'item' : 'itens'}
+                        </span>
                     </SheetTitle>
                 </SheetHeader>
 
-                <div className="flex-1 overflow-y-auto p-6 space-y-8">
+                <div className="flex-1 overflow-y-auto p-6 space-y-8 bg-[#FDFDFD]">
                     {items.length === 0 ? (
-                        <div className="text-center py-10 text-gray-400">
-                            <ShoppingCart className="w-16 h-16 mx-auto mb-4 opacity-20" />
-                            <p>Seu carrinho está vazio</p>
-                            <Button variant="link" onClick={() => setIsOpen(false)}>
-                                Continuar comprando
+                        <div className="h-full flex flex-col items-center justify-center text-center space-y-4">
+                            <div className="w-24 h-24 bg-gray-50 rounded-full flex items-center justify-center mb-2">
+                                <ShoppingBag className="w-10 h-10 text-gray-300" />
+                            </div>
+                            <h3 className="text-xl font-bold text-gray-900">Sua sacola está vazia</h3>
+                            <p className="text-gray-500 max-w-[200px]">Que tal explorar nossas ofertas e encontrar algo incrível?</p>
+                            <Button variant="outline" onClick={() => setIsOpen(false)} className="rounded-full mt-4 border-[#2E7D32] text-[#2E7D32] hover:bg-[#E0F2F1]">
+                                Continuar Comprando
                             </Button>
                         </div>
                     ) : (
                         Object.entries(itemsByStore).map(([storeId, storeItems]) => (
-                            <div key={storeId} className="space-y-4">
-                                <div className="flex items-center gap-2 text-sm font-semibold text-gray-700 bg-gray-50 p-2 rounded-lg">
-                                    <div className="w-2 h-2 rounded-full bg-blue-500" />
-                                    Loja: {storeItems[0].store_id.substring(0, 8)}... {/* In real app fetching store name would be better */}
+                            <div key={storeId} className="bg-white rounded-2xl p-4 shadow-sm border border-gray-100">
+                                <div className="flex items-center gap-2 text-sm font-bold text-gray-800 mb-4 pb-2 border-b border-gray-50">
+                                    <div className="w-2 h-2 rounded-full bg-[#2E7D32]" />
+                                    Vendido por: PekyShop Oficial
                                 </div>
 
-                                {storeItems.map((item) => (
-                                    <div key={item.id} className="flex gap-4">
-                                        <div className="w-20 h-20 bg-gray-100 rounded-lg overflow-hidden relative flex-shrink-0">
-                                            {item.image_url && (
-                                                <Image src={item.image_url} alt={item.title} fill className="object-cover" />
-                                            )}
-                                        </div>
-                                        <div className="flex-1 space-y-1">
-                                            <h4 className="font-medium text-sm line-clamp-2">{item.title}</h4>
-                                            <p className="font-bold text-gray-900">{formatCurrency(item.price)}</p>
-
-                                            <div className="flex items-center gap-3 mt-2">
-                                                <div className="flex items-center border rounded-md">
-                                                    <button
-                                                        className="px-2 py-1 hover:bg-gray-100"
-                                                        onClick={() => updateQuantity(item.id, item.quantity - 1)}
-                                                    >
-                                                        <Minus className="w-3 h-3" />
-                                                    </button>
-                                                    <span className="text-sm w-6 text-center">{item.quantity}</span>
-                                                    <button
-                                                        className="px-2 py-1 hover:bg-gray-100"
-                                                        onClick={() => updateQuantity(item.id, item.quantity + 1)}
-                                                    >
-                                                        <Plus className="w-3 h-3" />
-                                                    </button>
-                                                </div>
-                                                <button
-                                                    onClick={() => removeFromCart(item.id)}
-                                                    className="text-gray-400 hover:text-red-500"
-                                                >
-                                                    <Trash2 className="w-4 h-4" />
-                                                </button>
-                                            </div>
-                                        </div>
-                                    </div>
-                                ))}
-
-                                {/* Shipping for this store */}
-                                <div className="border-t pt-4">
-                                    {shippingOptions[storeId] ? (
-                                        <div className="space-y-3">
-                                            <p className="text-sm font-medium text-gray-700 flex items-center gap-2">
-                                                <Truck className="w-4 h-4" />
-                                                Opções de Entrega:
-                                            </p>
-                                            <div className="space-y-2">
-                                                {shippingOptions[storeId].options.map((option: any, idx: number) => (
-                                                    <div
-                                                        key={idx}
-                                                        className={`flex items-center justify-between p-3 border rounded-lg text-sm cursor-pointer transition-colors ${selectedShipping[storeId]?.service_name === option.service_name ? 'border-blue-500 bg-blue-50' : 'hover:bg-gray-50'}`}
-                                                        onClick={() => setSelectedShipping({ ...selectedShipping, [storeId]: option })}
-                                                    >
-                                                        <div>
-                                                            <div className="font-medium">{option.name}</div>
-                                                            <div className="text-gray-500 text-xs">{option.description} • {option.days} dia(s)</div>
-                                                        </div>
-                                                        <div className="font-bold text-gray-900">
-                                                            {option.price === 0 ? <span className="text-green-600">Grátis</span> : formatCurrency(option.price)}
-                                                        </div>
-                                                    </div>
-                                                ))}
-                                                {shippingOptions[storeId].options.length === 0 && (
-                                                    <p className="text-sm text-red-500 bg-red-50 p-2 rounded">
-                                                        Nenhuma opção de entrega disponível para este CEP.
-                                                    </p>
+                                <div className="space-y-4">
+                                    {storeItems.map((item) => (
+                                        <div key={item.id} className="flex gap-4 group">
+                                            <div className="w-20 h-20 bg-gray-50 rounded-xl overflow-hidden relative flex-shrink-0 border border-gray-100">
+                                                {item.image_url ? (
+                                                    <Image src={item.image_url} alt={item.title} fill className="object-cover" />
+                                                ) : (
+                                                    <div className="w-full h-full flex items-center justify-center text-gray-300"><ShoppingBag className="w-6 h-6" /></div>
                                                 )}
                                             </div>
+                                            <div className="flex-1 flex flex-col justify-between py-0.5">
+                                                <div className="flex justify-between items-start gap-2">
+                                                    <h4 className="font-medium text-sm text-gray-900 line-clamp-2 leading-tight">{item.title}</h4>
+                                                    <button onClick={() => removeFromCart(item.id)} className="text-gray-400 hover:text-red-500 transition-colors p-1 -mr-2 -mt-2">
+                                                        <X className="w-4 h-4" />
+                                                    </button>
+                                                </div>
+
+                                                <div className="flex items-end justify-between mt-2">
+                                                    <p className="font-bold text-[#2E7D32]">{formatCurrency(item.price)}</p>
+                                                    <div className="flex items-center bg-gray-50 rounded-lg p-0.5 border border-gray-100">
+                                                        <button className="w-7 h-7 flex items-center justify-center text-gray-500 hover:text-[#2E7D32] hover:bg-white rounded-md transition-all disabled:opacity-50" onClick={() => updateQuantity(item.id, item.quantity - 1)} disabled={item.quantity <= 1}>
+                                                            <Minus className="w-3 h-3" />
+                                                        </button>
+                                                        <span className="text-xs font-bold w-6 text-center tabular-nums">{item.quantity}</span>
+                                                        <button className="w-7 h-7 flex items-center justify-center text-gray-500 hover:text-[#2E7D32] hover:bg-white rounded-md transition-all" onClick={() => updateQuantity(item.id, item.quantity + 1)}>
+                                                            <Plus className="w-3 h-3" />
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                            </div>
                                         </div>
-                                    ) : (
-                                        <div className="text-sm text-gray-400 italic">
-                                            Calcule o frete para ver opções
-                                        </div>
-                                    )}
+                                    ))}
                                 </div>
                             </div>
                         ))
                     )}
                 </div>
 
-                <div className="p-6 border-t bg-gray-50">
-                    <div className="space-y-4 mb-4">
-                        <div className="flex gap-2">
-                            <Input
-                                placeholder="Digite seu CEP"
-                                value={cep}
-                                onChange={(e) => setCep(e.target.value.replace(/\D/g, '').substring(0, 8))}
-                            />
-                            <Button onClick={handleCalculateShipping} disabled={calculating || items.length === 0}>
-                                {calculating ? '...' : 'Calcular'}
-                            </Button>
+                {items.length > 0 && (
+                    <div className="p-6 bg-white border-t border-gray-100 shadow-[0_-10px_40px_rgba(0,0,0,0.05)] z-10">
+                        {/* Simple Shipping Calc */}
+                        <div className="mb-6 bg-gray-50 rounded-xl p-3 border border-gray-100">
+                            <label className="text-xs font-bold text-gray-500 uppercase tracking-wider mb-2 block">Calcular Frete</label>
+                            <div className="flex gap-2">
+                                <div className="relative flex-1">
+                                    <Input
+                                        placeholder="00000-000"
+                                        value={cep}
+                                        onChange={(e) => setCep(e.target.value.replace(/\D/g, '').substring(0, 8))}
+                                        className="bg-white border-gray-200 h-10 text-sm focus-visible:ring-[#2E7D32]"
+                                    />
+                                    <Truck className="absolute right-3 top-2.5 w-4 h-4 text-gray-400" />
+                                </div>
+                                <Button onClick={handleCalculateShipping} disabled={calculating || cep.length < 8} className="bg-gray-900 text-white hover:bg-black h-10 px-4">
+                                    {calculating ? '...' : 'OK'}
+                                </Button>
+                            </div>
+                            {totalShipping > 0 && (
+                                <div className="mt-2 text-xs text-[#2E7D32] font-medium flex items-center gap-1">
+                                    <span className="w-1.5 h-1.5 rounded-full bg-[#2E7D32]"></span>
+                                    Frete calculado: {formatCurrency(totalShipping)}
+                                </div>
+                            )}
                         </div>
-                    </div>
 
-                    <div className="space-y-2 text-sm text-gray-600">
-                        <div className="flex justify-between">
-                            <span>Subtotal</span>
-                            <span>{formatCurrency(cartTotal)}</span>
+                        {/* Voucher Input */}
+                        <div className="mb-6">
+                            <VoucherInput />
                         </div>
-                        <div className="flex justify-between">
-                            <span>Frete</span>
-                            <span>{totalShipping > 0 ? formatCurrency(totalShipping) : '--'}</span>
-                        </div>
-                        <div className="flex justify-between font-bold text-lg text-gray-900 pt-2 border-t mt-2">
-                            <span>Total</span>
-                            <span>{formatCurrency(grandTotal)}</span>
-                        </div>
-                    </div>
 
-                    <Button
-                        className="w-full mt-6 bg-green-600 hover:bg-green-700 h-12 text-lg"
-                        disabled={items.length === 0}
-                        onClick={() => {
-                            setIsOpen(false)
-                            window.location.href = '/checkout'
-                        }}
-                    >
-                        Finalizar Compra
-                    </Button>
-                </div>
+                        <div className="space-y-2 mb-6">
+                            <div className="flex justify-between text-gray-500 text-sm">
+                                <span>Subtotal</span>
+                                <span>{formatCurrency(cartTotal)}</span>
+                            </div>
+                            {discountAmount > 0 && (
+                                <div className="flex justify-between text-emerald-600 text-sm font-medium">
+                                    <span>Desconto</span>
+                                    <span>- {formatCurrency(discountAmount)}</span>
+                                </div>
+                            )}
+                            <div className="flex justify-between text-gray-500 text-sm">
+                                <span>Frete</span>
+                                <span>{totalShipping > 0 ? formatCurrency(totalShipping) : 'A calcular'}</span>
+                            </div>
+                            <div className="flex justify-between text-xl font-bold text-gray-900 pt-3 border-t border-gray-100">
+                                <span>Total</span>
+                                <span>{formatCurrency(grandTotal - discountAmount)}</span>
+                            </div>
+                        </div>
+
+                        <Button
+                            className="w-full h-14 rounded-xl bg-[#2E7D32] hover:bg-[#256627] text-white font-bold text-lg shadow-lg shadow-green-900/20 active:scale-[0.98] transition-all flex items-center justify-between px-6"
+                            onClick={async () => {
+                                setIsOpen(false)
+                                try {
+                                    const res = await fetch('/api/auth/me')
+                                    const { user } = await res.json()
+
+                                    if (!user) {
+                                        toast.error('Faça login para finalizar a compra')
+                                        window.location.href = '/login?redirectTo=/checkout'
+                                    } else {
+                                        window.location.href = '/checkout'
+                                    }
+                                } catch (e) {
+                                    window.location.href = '/login?redirectTo=/checkout'
+                                }
+                            }}
+                        >
+                            <span>Finalizar Compra</span>
+                            <ArrowRight className="w-5 h-5 bg-white/20 rounded-full p-0.5" />
+                        </Button>
+                    </div>
+                )}
             </SheetContent>
         </Sheet>
     )

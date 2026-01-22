@@ -15,6 +15,7 @@ interface UserProfile {
     city?: string
     state?: string
     zip_code?: string
+    complement?: string
 }
 
 export default function PerfilPage() {
@@ -253,6 +254,21 @@ export default function PerfilPage() {
                                 />
                             ) : (
                                 <p className="text-gray-900">{user.address || 'Não informado'}</p>
+                            )}
+                        </div>
+
+                        <div className="md:col-span-2">
+                            <label className="block text-sm font-medium text-gray-700 mb-1">Complemento</label>
+                            {editing ? (
+                                <input
+                                    type="text"
+                                    value={formData.complement || ''}
+                                    onChange={(e) => setFormData({ ...formData, complement: e.target.value })}
+                                    placeholder="Apto, Bloco, Referência..."
+                                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-transparent"
+                                />
+                            ) : (
+                                <p className="text-gray-900">{user.complement || 'Não informado'}</p>
                             )}
                         </div>
 

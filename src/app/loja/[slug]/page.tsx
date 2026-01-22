@@ -2,10 +2,13 @@
 import { supabase } from '@/lib/db'
 import { notFound } from 'next/navigation'
 import Image from 'next/image'
-import { Clock, MessageCircle } from 'lucide-react'
+import { Clock, MessageCircle, ChevronLeft } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { StoreMobileNav } from '@/components/store/StoreMobileNav'
 import { StoreProductList } from '@/components/store/StoreProductList'
+
+export const dynamic = 'force-dynamic'
+export const revalidate = 0
 
 // Fetch store data
 async function getStore(slug: string) {
@@ -55,7 +58,18 @@ export default async function StorePage({ params }: { params: { slug: string } }
     return (
         <div className="min-h-screen bg-[#F8F9FA] pb-24 md:pb-0">
             {/* Header Section - Minimalist */}
-            <div className="bg-white shadow-sm pb-8 pt-6">
+            <div className="bg-white shadow-sm pb-8 pt-6 relative">
+                {/* Back Button */}
+                <div className="absolute top-4 left-4 md:left-8">
+                    <Button variant="ghost" size="sm" asChild className="gap-2 text-gray-500 hover:text-[#2E7D32]">
+                        <a href="/">
+                            <ChevronLeft className="w-4 h-4" />
+                            <span className="hidden md:inline">Voltar para Marketplace</span>
+                            <span className="md:hidden">Voltar</span>
+                        </a>
+                    </Button>
+                </div>
+
                 <div className="container mx-auto px-4 flex flex-col items-center text-center">
 
                     {/* Logo - Centered & Rounded */}

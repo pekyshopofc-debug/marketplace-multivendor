@@ -4,9 +4,11 @@ import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
 import { toast } from 'sonner'
-import { Store, Loader2, Eye, EyeOff, ArrowRight, Sparkles, ShoppingBag, Users } from 'lucide-react'
+import { Store, Loader2, Eye, EyeOff, ArrowRight, Sparkles, ShoppingBag, Users, ChevronLeft } from 'lucide-react'
 import { validateDocument, formatDocument, formatPhone, onlyNumbers } from '@/lib/validators'
+import Image from 'next/image'
 
 type ViewMode = 'login' | 'signup-choice' | 'signup-seller' | 'signup-customer'
 type DocumentType = 'cpf' | 'cnpj'
@@ -80,8 +82,6 @@ export default function LoginPage() {
 
       toast.success('Login realizado com sucesso!')
 
-      // Usar window.location para forçar reload completo
-      // Isso garante que o header seja atualizado com o estado de login
       if (data.user.role === 'admin') {
         window.location.href = '/admin/dashboard'
       } else if (data.user.role === 'seller') {
@@ -130,7 +130,6 @@ export default function LoginPage() {
 
       toast.success('Conta criada com sucesso!')
 
-      // Usar window.location para forçar reload completo
       if (data.user.role === 'seller') {
         window.location.href = '/seller/dashboard'
       } else {
@@ -152,460 +151,251 @@ export default function LoginPage() {
     setDocumentError('')
   }
 
-  const inputClass = "w-full px-4 py-3.5 bg-white/10 backdrop-blur-sm border border-white/20 rounded-xl text-white placeholder-white/50 focus:outline-none focus:ring-2 focus:ring-secondary/50 focus:border-secondary/50 transition-all"
-  const labelClass = "text-sm font-medium text-white/80 mb-1.5 block"
-
   return (
-    <div className="min-h-screen flex">
-      {/* Left Side - Hero */}
-      <div className="hidden lg:flex lg:w-1/2 relative overflow-hidden bg-gradient-to-br from-primary via-primary/90 to-primary/80">
-        {/* Animated Background Elements */}
-        <div className="absolute inset-0 overflow-hidden">
-          <div className="absolute -top-20 -left-20 w-96 h-96 bg-secondary/20 rounded-full blur-3xl animate-pulse" />
-          <div className="absolute bottom-20 right-10 w-80 h-80 bg-secondary/15 rounded-full blur-3xl animate-pulse delay-1000" />
-          <div className="absolute top-1/3 left-1/4 w-64 h-64 bg-white/5 rounded-full blur-2xl" />
+    <div className="min-h-screen flex items-center justify-center bg-[#FDFDFD] p-4 relative">
+      {/* Background Decor */}
+      <div className="absolute top-0 left-0 w-full h-[50vh] bg-[#E0F2F1]/30 -z-10 rounded-b-[3rem]" />
 
-          {/* Geometric shapes */}
-          <div className="absolute top-20 right-20 w-20 h-20 border-2 border-white/10 rounded-xl rotate-12 animate-bounce" style={{ animationDuration: '3s' }} />
-          <div className="absolute bottom-40 left-20 w-16 h-16 border-2 border-secondary/30 rounded-full animate-bounce" style={{ animationDuration: '4s' }} />
-          <div className="absolute top-1/2 right-1/3 w-12 h-12 bg-secondary/20 rounded-lg rotate-45" />
+      <div className="w-full max-w-md bg-white rounded-[2rem] shadow-[0_20px_50px_rgb(0,0,0,0.08)] p-8 border border-gray-100 relative overflow-hidden">
+
+        {/* Back Button */}
+        <Link href="/" className="absolute top-6 left-6 text-gray-400 hover:text-[#2E7D32] transition-colors">
+          <ChevronLeft className="w-6 h-6" />
+        </Link>
+
+        {/* Logo */}
+        <div className="flex flex-col items-center mb-8 pt-4">
+          <div className="w-16 h-16 relative mb-4">
+            <Image
+              src="/logo-pekyshop.png"
+              alt="PekyShop"
+              fill
+              className="object-contain"
+            />
+          </div>
+          <h1 className="text-2xl font-bold text-gray-900">Bem-vindo(a)</h1>
+          <p className="text-gray-500 text-sm">Acesse sua conta para continuar</p>
         </div>
 
-        {/* Content */}
-        <div className="relative z-10 flex flex-col justify-center px-16 text-white">
-          <div className="flex items-center gap-3 mb-8">
-            <div className="p-3 bg-white/10 backdrop-blur-sm rounded-xl">
-              <Store className="w-8 h-8" />
+        {viewMode === 'login' && (
+          <form onSubmit={handleSignIn} className="space-y-4">
+            <div className="space-y-1">
+              <label className="text-xs font-bold text-gray-500 uppercase ml-1">Email</label>
+              <Input
+                type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                className="bg-gray-50 border-gray-100 h-12 rounded-xl focus-visible:ring-[#2E7D32]"
+                placeholder="seu@email.com"
+                required
+              />
             </div>
-            <span className="text-2xl font-bold">Marketplace</span>
-          </div>
-
-          <h1 className="text-5xl font-bold leading-tight mb-6">
-            Conectamos você<br />
-            ao melhor do<br />
-            <span className="text-secondary">comércio</span>
-          </h1>
-
-          <p className="text-xl text-white/70 mb-10 max-w-md">
-            Junte-se a milhares de lojistas e clientes em nossa plataforma moderna e segura.
-          </p>
-
-          <div className="flex items-center gap-8">
-            <div className="text-center">
-              <div className="text-3xl font-bold text-secondary">500+</div>
-              <div className="text-sm text-white/60">Lojas ativas</div>
-            </div>
-            <div className="w-px h-12 bg-white/20" />
-            <div className="text-center">
-              <div className="text-3xl font-bold text-secondary">10k+</div>
-              <div className="text-sm text-white/60">Clientes</div>
-            </div>
-            <div className="w-px h-12 bg-white/20" />
-            <div className="text-center">
-              <div className="text-3xl font-bold text-secondary">50k+</div>
-              <div className="text-sm text-white/60">Produtos</div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* Right Side - Forms */}
-      <div className="w-full lg:w-1/2 flex items-center justify-center p-8 bg-gradient-to-br from-primary/95 to-primary">
-        <div className="w-full max-w-md">
-          {/* Glassmorphism Card */}
-          <div className="bg-white/10 backdrop-blur-xl border border-white/20 rounded-3xl p-8 shadow-2xl">
-            {/* Logo for mobile */}
-            <div className="lg:hidden flex items-center justify-center gap-2 mb-8">
-              <div className="p-2 bg-white/10 rounded-lg">
-                <Store className="w-6 h-6 text-white" />
+            <div className="space-y-1">
+              <label className="text-xs font-bold text-gray-500 uppercase ml-1">Senha</label>
+              <div className="relative">
+                <Input
+                  type={showPassword ? 'text' : 'password'}
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  className="bg-gray-50 border-gray-100 h-12 rounded-xl focus-visible:ring-[#2E7D32]"
+                  placeholder="••••••••"
+                  required
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword(!showPassword)}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
+                >
+                  {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                </button>
               </div>
-              <span className="text-xl font-bold text-white">Marketplace</span>
             </div>
 
-            {/* Login View */}
-            {viewMode === 'login' && (
-              <>
-                <div className="text-center mb-8">
-                  <h2 className="text-3xl font-bold text-white mb-2">Bem-vindo de volta</h2>
-                  <p className="text-white/60">Entre com suas credenciais</p>
-                </div>
+            <div className="flex justify-end">
+              <Link href="/recuperar-senha" className="text-xs font-bold text-[#2E7D32] hover:underline">
+                Esqueceu a senha?
+              </Link>
+            </div>
 
-                <form onSubmit={handleSignIn} className="space-y-5">
-                  <div>
-                    <label htmlFor="email" className={labelClass}>Email</label>
-                    <input
-                      id="email"
-                      type="email"
-                      placeholder="seu@email.com"
-                      value={email}
-                      onChange={(e) => setEmail(e.target.value)}
-                      required
-                      className={inputClass}
-                    />
-                  </div>
+            <Button
+              type="submit"
+              disabled={loading}
+              className="w-full h-12 rounded-xl bg-[#2E7D32] hover:bg-[#256627] text-white font-bold text-base shadow-lg shadow-green-900/20 active:scale-[0.98] transition-all"
+            >
+              {loading ? <Loader2 className="w-5 h-5 animate-spin" /> : 'Entrar'}
+            </Button>
 
-                  <div>
-                    <label htmlFor="password" className={labelClass}>Senha</label>
-                    <div className="relative">
-                      <input
-                        id="password"
-                        type={showPassword ? 'text' : 'password'}
-                        placeholder="••••••••"
-                        value={password}
-                        onChange={(e) => setPassword(e.target.value)}
-                        required
-                        minLength={6}
-                        className={inputClass}
-                      />
-                      <button
-                        type="button"
-                        onClick={() => setShowPassword(!showPassword)}
-                        className="absolute right-4 top-1/2 -translate-y-1/2 text-white/50 hover:text-white transition-colors"
-                      >
-                        {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
-                      </button>
-                    </div>
-                  </div>
+            <div className="mt-6 text-center">
+              <p className="text-gray-500 text-sm mb-3">Não tem uma conta?</p>
+              <button
+                type="button"
+                onClick={() => setViewMode('signup-choice')}
+                className="w-full h-12 rounded-xl border-2 border-[#2E7D32] text-[#2E7D32] font-bold hover:bg-[#E0F2F1] transition-colors flex items-center justify-center gap-2"
+              >
+                Criar conta grátis
+              </button>
+            </div>
+          </form>
+        )}
 
-                  <div className="flex justify-end">
-                    <Link href="/recuperar-senha" className="text-sm text-secondary hover:text-secondary/80 transition-colors">
-                      Esqueci minha senha
-                    </Link>
-                  </div>
+        {viewMode === 'signup-choice' && (
+          <div className="space-y-4 animate-in fade-in slide-in-from-right-8 duration-300">
+            <p className="text-center text-gray-500 mb-6">Como você deseja se cadastrar?</p>
 
-                  <Button
-                    type="submit"
-                    disabled={loading}
-                    className="w-full py-6 bg-secondary hover:bg-secondary/90 text-primary font-semibold rounded-xl transition-all duration-300 shadow-lg shadow-secondary/25"
-                  >
-                    {loading ? (
-                      <>
-                        <Loader2 className="w-5 h-5 mr-2 animate-spin" />
-                        Entrando...
-                      </>
-                    ) : (
-                      <>
-                        Entrar
-                        <ArrowRight className="w-5 h-5 ml-2" />
-                      </>
-                    )}
-                  </Button>
-                </form>
+            <button
+              onClick={() => { resetForm(); setViewMode('signup-customer') }}
+              className="w-full p-4 bg-white border border-gray-100 rounded-2xl shadow-sm hover:shadow-md hover:border-[#2E7D32]/30 transition-all group flex items-center gap-4 text-left"
+            >
+              <div className="w-12 h-12 rounded-full bg-[#E0F2F1] text-[#2E7D32] flex items-center justify-center shrink-0">
+                <Users className="w-6 h-6" />
+              </div>
+              <div className="flex-1">
+                <h3 className="font-bold text-gray-900">Sou Cliente</h3>
+                <p className="text-xs text-gray-500">Quero comprar produtos</p>
+              </div>
+              <ArrowRight className="w-5 h-5 text-gray-300 group-hover:text-[#2E7D32] group-hover:translate-x-1 transition-all" />
+            </button>
 
-                <div className="mt-8 text-center">
-                  <p className="text-white/60 mb-4">Não tem uma conta?</p>
-                  <button
-                    onClick={() => setViewMode('signup-choice')}
-                    className="text-secondary font-medium hover:text-secondary/80 transition-colors flex items-center justify-center gap-2 mx-auto"
-                  >
-                    <Sparkles className="w-4 h-4" />
-                    Criar conta grátis
-                  </button>
-                </div>
-              </>
-            )}
+            <button
+              onClick={() => { resetForm(); setViewMode('signup-seller') }}
+              className="w-full p-4 bg-white border border-gray-100 rounded-2xl shadow-sm hover:shadow-md hover:border-[#2E7D32]/30 transition-all group flex items-center gap-4 text-left"
+            >
+              <div className="w-12 h-12 rounded-full bg-[#E0F2F1] text-[#2E7D32] flex items-center justify-center shrink-0">
+                <ShoppingBag className="w-6 h-6" />
+              </div>
+              <div className="flex-1">
+                <h3 className="font-bold text-gray-900">Sou Lojista</h3>
+                <p className="text-xs text-gray-500">Quero vender no marketplace</p>
+              </div>
+              <ArrowRight className="w-5 h-5 text-gray-300 group-hover:text-[#2E7D32] group-hover:translate-x-1 transition-all" />
+            </button>
 
-            {/* Signup Choice View */}
-            {viewMode === 'signup-choice' && (
-              <>
-                <div className="text-center mb-8">
-                  <h2 className="text-3xl font-bold text-white mb-2">Criar Conta</h2>
-                  <p className="text-white/60">Como você quer usar o Marketplace?</p>
-                </div>
-
-                <div className="space-y-4">
-                  <button
-                    onClick={() => { resetForm(); setViewMode('signup-seller') }}
-                    className="w-full p-6 bg-white/5 hover:bg-white/10 border border-white/20 hover:border-secondary/50 rounded-2xl transition-all duration-300 group"
-                  >
-                    <div className="flex items-center gap-4">
-                      <div className="p-3 bg-secondary/20 rounded-xl group-hover:bg-secondary/30 transition-colors">
-                        <ShoppingBag className="w-6 h-6 text-secondary" />
-                      </div>
-                      <div className="text-left">
-                        <h3 className="text-lg font-semibold text-white">Sou Lojista</h3>
-                        <p className="text-sm text-white/60">Quero vender no marketplace</p>
-                      </div>
-                      <ArrowRight className="w-5 h-5 text-white/40 ml-auto group-hover:text-secondary group-hover:translate-x-1 transition-all" />
-                    </div>
-                  </button>
-
-                  <button
-                    onClick={() => { resetForm(); setViewMode('signup-customer') }}
-                    className="w-full p-6 bg-white/5 hover:bg-white/10 border border-white/20 hover:border-secondary/50 rounded-2xl transition-all duration-300 group"
-                  >
-                    <div className="flex items-center gap-4">
-                      <div className="p-3 bg-secondary/20 rounded-xl group-hover:bg-secondary/30 transition-colors">
-                        <Users className="w-6 h-6 text-secondary" />
-                      </div>
-                      <div className="text-left">
-                        <h3 className="text-lg font-semibold text-white">Sou Cliente</h3>
-                        <p className="text-sm text-white/60">Quero comprar produtos</p>
-                      </div>
-                      <ArrowRight className="w-5 h-5 text-white/40 ml-auto group-hover:text-secondary group-hover:translate-x-1 transition-all" />
-                    </div>
-                  </button>
-                </div>
-
-                <div className="mt-8 text-center">
-                  <button
-                    onClick={() => setViewMode('login')}
-                    className="text-white/60 hover:text-white transition-colors"
-                  >
-                    ← Voltar ao login
-                  </button>
-                </div>
-              </>
-            )}
-
-            {/* Signup Seller View */}
-            {viewMode === 'signup-seller' && (
-              <>
-                <div className="text-center mb-6">
-                  <div className="inline-flex p-3 bg-secondary/20 rounded-xl mb-4">
-                    <ShoppingBag className="w-6 h-6 text-secondary" />
-                  </div>
-                  <h2 className="text-2xl font-bold text-white mb-1">Cadastro Lojista</h2>
-                  <p className="text-white/60 text-sm">Preencha os dados para começar a vender</p>
-                </div>
-
-                <form onSubmit={handleSignUp} className="space-y-4">
-                  <div className="grid grid-cols-2 gap-4">
-                    <div className="col-span-2">
-                      <label className={labelClass}>Nome Completo</label>
-                      <input
-                        type="text"
-                        placeholder="Seu nome"
-                        value={fullName}
-                        onChange={(e) => setFullName(e.target.value)}
-                        required
-                        className={inputClass}
-                      />
-                    </div>
-
-                    <div className="col-span-2">
-                      <label className={labelClass}>Nome da Loja</label>
-                      <input
-                        type="text"
-                        placeholder="Nome da sua loja"
-                        value={storeName}
-                        onChange={(e) => setStoreName(e.target.value)}
-                        required
-                        className={inputClass}
-                      />
-                    </div>
-
-                    <div>
-                      <label className={labelClass}>WhatsApp</label>
-                      <input
-                        type="tel"
-                        placeholder="(00) 00000-0000"
-                        value={whatsapp}
-                        onChange={(e) => handleWhatsappChange(e.target.value)}
-                        required
-                        className={inputClass}
-                      />
-                    </div>
-
-                    <div>
-                      <label className={labelClass}>Tipo Doc</label>
-                      <div className="flex gap-2">
-                        <button
-                          type="button"
-                          onClick={() => { setDocumentType('cpf'); setDocument('') }}
-                          className={`flex-1 py-3.5 rounded-xl border transition-all ${documentType === 'cpf'
-                            ? 'bg-secondary/20 border-secondary text-secondary'
-                            : 'bg-white/5 border-white/20 text-white/60 hover:border-white/40'}`}
-                        >
-                          CPF
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => { setDocumentType('cnpj'); setDocument('') }}
-                          className={`flex-1 py-3.5 rounded-xl border transition-all ${documentType === 'cnpj'
-                            ? 'bg-secondary/20 border-secondary text-secondary'
-                            : 'bg-white/5 border-white/20 text-white/60 hover:border-white/40'}`}
-                        >
-                          CNPJ
-                        </button>
-                      </div>
-                    </div>
-
-                    <div className="col-span-2">
-                      <label className={labelClass}>{documentType.toUpperCase()}</label>
-                      <input
-                        type="text"
-                        placeholder={documentType === 'cpf' ? '000.000.000-00' : '00.000.000/0000-00'}
-                        value={document}
-                        onChange={(e) => handleDocumentChange(e.target.value)}
-                        required
-                        className={`${inputClass} ${documentError ? 'border-red-400 focus:ring-red-400/50' : ''}`}
-                      />
-                      {documentError && <p className="text-red-400 text-sm mt-1">{documentError}</p>}
-                    </div>
-
-                    <div className="col-span-2">
-                      <label className={labelClass}>Email</label>
-                      <input
-                        type="email"
-                        placeholder="seu@email.com"
-                        value={email}
-                        onChange={(e) => setEmail(e.target.value)}
-                        required
-                        className={inputClass}
-                      />
-                    </div>
-
-                    <div className="col-span-2">
-                      <label className={labelClass}>Senha</label>
-                      <input
-                        type="password"
-                        placeholder="Mínimo 6 caracteres"
-                        value={password}
-                        onChange={(e) => setPassword(e.target.value)}
-                        required
-                        minLength={6}
-                        className={inputClass}
-                      />
-                    </div>
-                  </div>
-
-                  <Button
-                    type="submit"
-                    disabled={loading}
-                    className="w-full py-6 bg-secondary hover:bg-secondary/90 text-primary font-semibold rounded-xl transition-all duration-300 shadow-lg shadow-secondary/25"
-                  >
-                    {loading ? (
-                      <>
-                        <Loader2 className="w-5 h-5 mr-2 animate-spin" />
-                        Criando conta...
-                      </>
-                    ) : (
-                      <>
-                        Criar Conta de Lojista
-                        <ArrowRight className="w-5 h-5 ml-2" />
-                      </>
-                    )}
-                  </Button>
-                </form>
-
-                <button
-                  onClick={() => setViewMode('signup-choice')}
-                  className="w-full mt-4 text-white/60 hover:text-white transition-colors text-center"
-                >
-                  ← Voltar à seleção
-                </button>
-              </>
-            )}
-
-            {/* Signup Customer View */}
-            {viewMode === 'signup-customer' && (
-              <>
-                <div className="text-center mb-6">
-                  <div className="inline-flex p-3 bg-secondary/20 rounded-xl mb-4">
-                    <Users className="w-6 h-6 text-secondary" />
-                  </div>
-                  <h2 className="text-2xl font-bold text-white mb-1">Cadastro Cliente</h2>
-                  <p className="text-white/60 text-sm">Crie sua conta para começar a comprar</p>
-                </div>
-
-                <form onSubmit={handleSignUp} className="space-y-4">
-                  <div>
-                    <label className={labelClass}>Nome Completo</label>
-                    <input
-                      type="text"
-                      placeholder="Seu nome completo"
-                      value={fullName}
-                      onChange={(e) => setFullName(e.target.value)}
-                      required
-                      className={inputClass}
-                    />
-                  </div>
-
-                  <div>
-                    <label className={labelClass}>WhatsApp</label>
-                    <input
-                      type="tel"
-                      placeholder="(00) 00000-0000"
-                      value={whatsapp}
-                      onChange={(e) => handleWhatsappChange(e.target.value)}
-                      required
-                      className={inputClass}
-                    />
-                  </div>
-
-                  <div>
-                    <label className={labelClass}>CPF</label>
-                    <input
-                      type="text"
-                      placeholder="000.000.000-00"
-                      value={document}
-                      onChange={(e) => handleDocumentChange(e.target.value, 'cpf')}
-                      required
-                      className={`${inputClass} ${documentError ? 'border-red-400 focus:ring-red-400/50' : ''}`}
-                    />
-                    {documentError && <p className="text-red-400 text-sm mt-1">{documentError}</p>}
-                  </div>
-
-                  <div>
-                    <label className={labelClass}>Email</label>
-                    <input
-                      type="email"
-                      placeholder="seu@email.com"
-                      value={email}
-                      onChange={(e) => setEmail(e.target.value)}
-                      required
-                      className={inputClass}
-                    />
-                  </div>
-
-                  <div>
-                    <label className={labelClass}>Senha</label>
-                    <input
-                      type="password"
-                      placeholder="Mínimo 6 caracteres"
-                      value={password}
-                      onChange={(e) => setPassword(e.target.value)}
-                      required
-                      minLength={6}
-                      className={inputClass}
-                    />
-                  </div>
-
-                  <Button
-                    type="submit"
-                    disabled={loading}
-                    className="w-full py-6 bg-secondary hover:bg-secondary/90 text-primary font-semibold rounded-xl transition-all duration-300 shadow-lg shadow-secondary/25"
-                  >
-                    {loading ? (
-                      <>
-                        <Loader2 className="w-5 h-5 mr-2 animate-spin" />
-                        Criando conta...
-                      </>
-                    ) : (
-                      <>
-                        Criar Conta
-                        <ArrowRight className="w-5 h-5 ml-2" />
-                      </>
-                    )}
-                  </Button>
-                </form>
-
-                <button
-                  onClick={() => setViewMode('signup-choice')}
-                  className="w-full mt-4 text-white/60 hover:text-white transition-colors text-center"
-                >
-                  ← Voltar à seleção
-                </button>
-              </>
-            )}
+            <button
+              onClick={() => setViewMode('login')}
+              className="w-full text-center text-gray-400 hover:text-gray-600 text-sm mt-4 font-medium"
+            >
+              Voltar ao login
+            </button>
           </div>
+        )}
 
-          {/* Footer */}
-          <p className="text-center text-white/40 text-sm mt-6">
-            © 2025 Marketplace. Todos os direitos reservados.
-          </p>
-        </div>
+        {/* Simplified Registration Forms Reuse similar styling */}
+        {(viewMode === 'signup-customer' || viewMode === 'signup-seller') && (
+          <form onSubmit={handleSignUp} className="space-y-4 animate-in fade-in slide-in-from-right-8 duration-300">
+            <div className="space-y-1">
+              <label className="text-xs font-bold text-gray-500 uppercase ml-1">Nome Completo</label>
+              <Input
+                value={fullName}
+                onChange={(e) => setFullName(e.target.value)}
+                className="bg-gray-50 border-gray-100 h-10 rounded-xl"
+                required
+              />
+            </div>
+
+            {viewMode === 'signup-seller' && (
+              <div className="space-y-1">
+                <label className="text-xs font-bold text-gray-500 uppercase ml-1">Nome da Loja</label>
+                <Input
+                  value={storeName}
+                  onChange={(e) => setStoreName(e.target.value)}
+                  className="bg-gray-50 border-gray-100 h-10 rounded-xl"
+                  required
+                />
+              </div>
+            )}
+
+            <div className="space-y-1">
+              <label className="text-xs font-bold text-gray-500 uppercase ml-1">Email</label>
+              <Input
+                type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                className="bg-gray-50 border-gray-100 h-10 rounded-xl"
+                required
+              />
+            </div>
+
+            <div className="space-y-1">
+              <label className="text-xs font-bold text-gray-500 uppercase ml-1">Senha</label>
+              <Input
+                type="password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                className="bg-gray-50 border-gray-100 h-10 rounded-xl"
+                required
+                minLength={6}
+              />
+            </div>
+
+            {viewMode === 'signup-seller' && (
+              <div className="space-y-1">
+                <label className="text-xs font-bold text-gray-500 uppercase ml-1">Documento (CPF/CNPJ)</label>
+                <div className="flex gap-2 mb-2">
+                  <button
+                    type="button"
+                    onClick={() => { setDocumentType('cpf'); setDocument('') }}
+                    className={`flex-1 py-1.5 text-xs font-bold rounded-lg border transition-all ${documentType === 'cpf' ? 'bg-[#E0F2F1] text-[#2E7D32] border-[#2E7D32]' : 'bg-gray-50 text-gray-400 border-transparent'}`}
+                  >CPF</button>
+                  <button
+                    type="button"
+                    onClick={() => { setDocumentType('cnpj'); setDocument('') }}
+                    className={`flex-1 py-1.5 text-xs font-bold rounded-lg border transition-all ${documentType === 'cnpj' ? 'bg-[#E0F2F1] text-[#2E7D32] border-[#2E7D32]' : 'bg-gray-50 text-gray-400 border-transparent'}`}
+                  >CNPJ</button>
+                </div>
+                <Input
+                  value={document}
+                  onChange={(e) => handleDocumentChange(e.target.value)}
+                  className={`bg-gray-50 border-gray-100 h-10 rounded-xl ${documentError ? 'border-red-500' : ''}`}
+                  placeholder={documentType === 'cpf' ? '000.000.000-00' : '00.000.000/0000-00'}
+                  required
+                />
+                {documentError && <p className="text-red-500 text-xs mt-1">{documentError}</p>}
+              </div>
+            )}
+
+            {viewMode === 'signup-customer' && (
+              <div className="space-y-1">
+                <label className="text-xs font-bold text-gray-500 uppercase ml-1">CPF</label>
+                <Input
+                  value={document}
+                  onChange={(e) => handleDocumentChange(e.target.value, 'cpf')}
+                  className={`bg-gray-50 border-gray-100 h-10 rounded-xl ${documentError ? 'border-red-500' : ''}`}
+                  placeholder='000.000.000-00'
+                  required
+                />
+                {documentError && <p className="text-red-500 text-xs mt-1">{documentError}</p>}
+              </div>
+            )}
+
+            <div className="space-y-1">
+              <label className="text-xs font-bold text-gray-500 uppercase ml-1">WhatsApp</label>
+              <Input
+                value={whatsapp}
+                onChange={(e) => handleWhatsappChange(e.target.value)}
+                className="bg-gray-50 border-gray-100 h-10 rounded-xl"
+                placeholder="(00) 00000-0000"
+                required
+              />
+            </div>
+
+            <Button
+              type="submit"
+              disabled={loading}
+              className="w-full h-12 rounded-xl bg-[#2E7D32] hover:bg-[#256627] text-white font-bold text-base shadow-lg shadow-green-900/20 active:scale-[0.98] transition-all"
+            >
+              {loading ? <Loader2 className="w-5 h-5 animate-spin" /> : 'Criar Conta'}
+            </Button>
+
+            <button
+              type="button"
+              onClick={() => setViewMode('signup-choice')}
+              className="w-full text-center text-gray-400 hover:text-gray-600 text-sm mt-2 font-medium"
+            >
+              Voltar
+            </button>
+          </form>
+        )}
+
       </div>
     </div>
   )

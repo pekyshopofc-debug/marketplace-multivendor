@@ -3,14 +3,15 @@ import Link from 'next/link'
 import Image from 'next/image'
 import { ProductCard } from '@/components/marketplace/ProductCard'
 import { SortSelect } from '@/components/marketplace/SortSelect'
+import { DesktopNavbar } from '@/components/marketplace/DesktopNavbar'
 import { Search, ChevronLeft, SlidersHorizontal, Star, Zap } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 
 interface SearchPageProps {
-    searchParams: Promise<{ q?: string; category?: string; minPrice?: string; maxPrice?: string; sort?: string }>
+    searchParams: Promise<{ q?: string; category?: string; minPrice?: string; maxPrice?: string; sort?: string; rating?: string }>
 }
 
-async function searchProducts(query?: string, categoryId?: string, minPrice?: number, maxPrice?: number, sort?: string) {
+async function searchProducts(query?: string, categoryId?: string, minPrice?: number, maxPrice?: number, sort?: string, minRating?: number) {
     let queryBuilder = supabase
         .from('products')
         .select(`*, categories(name), stores(name)`)
@@ -38,6 +39,12 @@ async function searchProducts(query?: string, categoryId?: string, minPrice?: nu
         queryBuilder = queryBuilder.order('price', { ascending: false })
     } else {
         queryBuilder = queryBuilder.order('created_at', { ascending: false })
+    }
+
+    // Rating Filter
+    // Note: This requires the 'average_rating' column to be created in DB via the provided SQL script
+    if (minRating) {
+        queryBuilder = queryBuilder.gte('average_rating', minRating)
     }
 
     const { data: products, error } = await queryBuilder.limit(50)
@@ -73,8 +80,10 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
     const maxPrice = params.maxPrice ? parseFloat(params.maxPrice) : undefined
     const sort = params.sort || ''
 
+    const minRating = params.rating ? parseInt(params.rating) : undefined
+
     const [products, categories] = await Promise.all([
-        searchProducts(query, categoryId, minPrice, maxPrice, sort),
+        searchProducts(query, categoryId, minPrice, maxPrice, sort, minRating),
         getCategories()
     ])
 
@@ -83,40 +92,34 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
     return (
         <div className="min-h-screen bg-[#F5F0E6]">
             {/* Header - Cores da Marca */}
-            <header className="sticky top-0 z-40 bg-[#6DBBA0] shadow-lg">
-                <div className="container mx-auto px-3 md:px-4 h-16 md:h-18 flex items-center gap-3 md:gap-4">
+            {/* Header - DesktopNavbar Pattern */}
+            <div className="hidden md:block">
+                <DesktopNavbar categories={categories} />
+            </div>
+
+            {/* Mobile Header - Keep simple back button or specific mobile nav if needed, but per request implies uniformity */}
+            <header className="md:hidden sticky top-0 z-40 bg-white shadow-sm border-b border-gray-100">
+                <div className="container mx-auto px-4 h-16 flex items-center gap-4">
                     <Link href="/">
-                        <Button variant="ghost" size="icon" className="shrink-0 text-white hover:bg-white/20">
-                            <ChevronLeft className="w-5 h-5" />
+                        <Button variant="ghost" size="icon" className="shrink-0 -ml-2">
+                            <ChevronLeft className="w-6 h-6 text-gray-700" />
                         </Button>
                     </Link>
-
-                    <Link href="/" className="shrink-0">
-                        <Image
-                            src="/logo-pekyshop.png"
-                            alt="PekyShop"
-                            width={48}
-                            height={48}
-                            className="w-12 h-12 md:w-14 md:h-14"
-                            priority
-                        />
-                    </Link>
-
                     <form action="/search" method="GET" className="flex-1 relative">
                         <input
                             type="text"
                             name="q"
                             defaultValue={query}
-                            placeholder="Buscar no PekyShop"
-                            className="w-full pl-4 pr-12 py-2.5 rounded-full bg-white text-gray-900 placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-amber-400 text-sm shadow-md"
+                            placeholder="Buscar..."
+                            className="w-full pl-4 pr-10 py-2 rounded-full bg-gray-100 text-sm focus:outline-none focus:ring-1 focus:ring-emerald-500"
                         />
-                        <button type="submit" className="absolute right-1 top-1 bottom-1 px-3 bg-[#3D7A5C] hover:bg-[#2D6A4C] rounded-full transition-colors">
-                            <Search className="w-4 h-4 text-white" />
+                        <button type="submit" className="absolute right-2 top-1.5 text-gray-400">
+                            <Search className="w-4 h-4" />
                         </button>
-                        {categoryId && <input type="hidden" name="category" value={categoryId} />}
                     </form>
                 </div>
             </header>
+
 
             <div className="container mx-auto px-4 py-6">
                 <div className="flex gap-6">
@@ -161,8 +164,20 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
                                 <h4 className="font-semibold text-gray-700 text-sm mb-3">Avaliação</h4>
                                 <div className="space-y-2">
                                     {[4, 3, 2, 1].map((stars) => (
-                                        <label key={stars} className="flex items-center gap-2 cursor-pointer hover:bg-gray-50 p-1 rounded">
-                                            <input type="checkbox" className="rounded border-gray-300 text-emerald-600 focus:ring-emerald-500" />
+                                        <Link
+                                            key={stars}
+                                            href={`/search?${new URLSearchParams({
+                                                ...(query ? { q: query } : {}),
+                                                ...(categoryId ? { category: categoryId } : {}),
+                                                ...(minPrice ? { minPrice: minPrice.toString() } : {}),
+                                                ...(maxPrice ? { maxPrice: maxPrice.toString() } : {}),
+                                                rating: stars.toString()
+                                            }).toString()}`}
+                                            className="flex items-center gap-2 cursor-pointer hover:bg-gray-50 p-1 rounded group"
+                                        >
+                                            <div className={`w-4 h-4 border rounded flex items-center justify-center ${params.rating === stars.toString() ? 'bg-emerald-600 border-emerald-600' : 'border-gray-300'}`}>
+                                                {params.rating === stars.toString() && <div className="w-2 h-2 bg-white rounded-sm" />}
+                                            </div>
                                             <div className="flex items-center gap-0.5">
                                                 {[...Array(5)].map((_, i) => (
                                                     <Star
@@ -171,8 +186,8 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
                                                     />
                                                 ))}
                                             </div>
-                                            <span className="text-xs text-gray-500">ou mais</span>
-                                        </label>
+                                            <span className="text-xs text-gray-500 group-hover:text-emerald-600">ou mais</span>
+                                        </Link>
                                     ))}
                                 </div>
                             </div>

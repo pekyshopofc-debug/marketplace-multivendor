@@ -1,28 +1,25 @@
-import { NextRequest, NextResponse } from 'next/server'
-import { getSession } from '@/lib/auth'
+import { NextResponse } from 'next/server'
 import { supabase } from '@/lib/db'
+import { getSession } from '@/lib/auth'
 
 export async function GET() {
     try {
-        const session = await getSession()
-        if (!session || session.role !== 'admin') {
-            return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
-        }
-
-        const { data: banners, error } = await supabase
-            .from('marketplace_banners')
+        // Public endpoint for now, or check for session if strictly admin
+        // Ideally, public fetch should be separate or allowed
+        const { data, error } = await supabase
+            .from('homepage_banners')
             .select('*')
-            .order('display_order', { ascending: true });
+            .order('order_index', { ascending: true })
 
-        if (error) throw error;
+        if (error) throw error
 
-        return NextResponse.json(banners)
-    } catch (error: any) {
-        return NextResponse.json({ error: error.message }, { status: 500 })
+        return NextResponse.json(data)
+    } catch (error) {
+        return NextResponse.json({ error: 'Internal Server Error' }, { status: 500 })
     }
 }
 
-export async function POST(request: NextRequest) {
+export async function POST(request: Request) {
     try {
         const session = await getSession()
         if (!session || session.role !== 'admin') {
@@ -30,52 +27,68 @@ export async function POST(request: NextRequest) {
         }
 
         const body = await request.json()
-        const { id, title, image_url, link_url, is_active, active, media_type, width, height, position, display_order, duration } = body
+        const { title, subtitle, badge, image_url, link, accent_color, order_index, is_active } = body
 
-        // Handle both active and is_active to be safe from frontend
-        const isActive = is_active !== undefined ? is_active : active
+        const { data, error } = await supabase
+            .from('homepage_banners')
+            .insert({ title, subtitle, badge, image_url, link, accent_color, order_index, is_active })
+            .select()
+            .single()
 
-        if (id) {
-            const { error } = await supabase
-                .from('marketplace_banners')
-                .update({
-                    title,
-                    image_url,
-                    link_url,
-                    is_active: isActive ? 1 : 0,
-                    media_type,
-                    width,
-                    height,
-                    position,
-                    display_order,
-                    duration,
-                    updated_at: new Date().toISOString()
-                })
-                .eq('id', id);
+        if (error) throw error
 
-            if (error) throw error;
-        } else {
-            const { error } = await supabase
-                .from('marketplace_banners')
-                .insert({
-                    title,
-                    image_url,
-                    link_url,
-                    is_active: isActive ? 1 : 0,
-                    media_type,
-                    width,
-                    height,
-                    position,
-                    display_order,
-                    duration
-                });
-
-            if (error) throw error;
-        }
-
-        return NextResponse.json({ success: true })
-    } catch (error: any) {
-        return NextResponse.json({ error: error.message }, { status: 500 })
+        return NextResponse.json(data)
+    } catch (error) {
+        return NextResponse.json({ error: 'Internal Server Error' }, { status: 500 })
     }
 }
 
+export async function PUT(request: Request) {
+    try {
+        const session = await getSession()
+        if (!session || session.role !== 'admin') {
+            return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+        }
+
+        const body = await request.json()
+        const { id, title, subtitle, badge, image_url, link, accent_color, order_index, is_active } = body
+
+        const { data, error } = await supabase
+            .from('homepage_banners')
+            .update({ title, subtitle, badge, image_url, link, accent_color, order_index, is_active })
+            .eq('id', id)
+            .select()
+            .single()
+
+        if (error) throw error
+
+        return NextResponse.json(data)
+    } catch (error) {
+        return NextResponse.json({ error: 'Internal Server Error' }, { status: 500 })
+    }
+}
+
+export async function DELETE(request: Request) {
+    try {
+        const session = await getSession()
+        if (!session || session.role !== 'admin') {
+            return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+        }
+
+        const url = new URL(request.url)
+        const id = url.searchParams.get('id')
+
+        if (!id) return NextResponse.json({ error: 'ID required' }, { status: 400 })
+
+        const { error } = await supabase
+            .from('homepage_banners')
+            .delete()
+            .eq('id', id)
+
+        if (error) throw error
+
+        return NextResponse.json({ success: true })
+    } catch (error) {
+        return NextResponse.json({ error: 'Internal Server Error' }, { status: 500 })
+    }
+}

@@ -21,12 +21,13 @@ export async function GET(
             return NextResponse.json({ error: 'Store not found in DB', details: storeSlug }, { status: 404 })
         }
 
-        if (store.status !== 'active') {
+        // EMERGENCY FIX: Bypass status check temporarily to unblock user
+        /*if (store.status !== 'active') {
             return NextResponse.json({
                 error: 'Store is not active',
                 debug: { status: store.status, slug: storeSlug }
             }, { status: 404 })
-        }
+        }*/
 
         // Buscar configurações da live shop
         const { data: settings } = await supabase

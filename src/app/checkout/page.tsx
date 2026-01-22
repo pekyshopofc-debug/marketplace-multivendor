@@ -6,10 +6,11 @@ import { useRouter } from 'next/navigation'
 import { toast } from 'sonner'
 import { MessageCircle, MapPin, Truck, ShoppingBag, User, Phone, FileText, CheckCircle, Package } from 'lucide-react'
 import Link from 'next/link'
-import { MainHeader } from '@/components/MainHeader'
+import { DesktopNavbar } from '@/components/marketplace/DesktopNavbar'
+import { VoucherInput } from '@/components/marketplace/VoucherInput'
 
 export default function CheckoutPage() {
-    const { items, getItemsByStore, cartTotal, isLoaded, savedCep, clearCart } = useCart()
+    const { items, getItemsByStore, cartTotal, isLoaded, savedCep, clearCart, discountAmount, voucher } = useCart()
     const router = useRouter()
 
     // States
@@ -100,7 +101,7 @@ export default function CheckoutPage() {
 
     const itemsByStore = getItemsByStore()
     const totalShipping = Object.values(shippingInfo).reduce((acc: number, opt: any) => acc + opt.price, 0)
-    const grandTotal = cartTotal + totalShipping
+    const grandTotal = (cartTotal - discountAmount) + totalShipping
 
     const formatCurrency = (value: number) => {
         return new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(value || 0)
@@ -121,7 +122,9 @@ export default function CheckoutPage() {
                     items,
                     customer,
                     payment_method: paymentMethod,
-                    shipping_info: shippingInfo
+                    shipping_info: shippingInfo,
+                    voucher_code: voucher?.code,
+                    discount_value: discountAmount
                 })
             })
 
@@ -149,9 +152,9 @@ export default function CheckoutPage() {
 ${itemsList}
 
 --------
-Quantidade de itens: *${items.reduce((acc: number, i: any) => acc + i.quantity, 0)}*
+Quantidate de itens: *${items.reduce((acc: number, i: any) => acc + i.quantity, 0)}*
 Total dos itens: *R$ ${cartTotal.toFixed(2).replace('.', ',')}*
-Frete: *R$ ${totalShipping.toFixed(2).replace('.', ',')}*
+${discountAmount > 0 ? `Desconto (${voucher?.code}): *- R$ ${discountAmount.toFixed(2).replace('.', ',')}*\n` : ''}Frete: *R$ ${totalShipping.toFixed(2).replace('.', ',')}*
 Valor Total: *R$ ${grandTotal.toFixed(2).replace('.', ',')}*
 Forma de pagamento: *PIX/Combinar*
 --------
@@ -187,8 +190,8 @@ Pedido #${data.orderIds[0]?.substring(0, 8) || 'novo'}`
     // Loading state
     if (!isLoaded) {
         return (
-            <div className="min-h-screen bg-[#F5F0E6]">
-                <MainHeader />
+            <div className="min-h-screen bg-[#FDFDFD]">
+                <DesktopNavbar />
                 <div className="flex items-center justify-center py-20">
                     <div className="flex flex-col items-center gap-4">
                         <div className="w-16 h-16 rounded-full border-4 border-emerald-100 border-t-emerald-600 animate-spin" />
@@ -200,21 +203,36 @@ Pedido #${data.orderIds[0]?.substring(0, 8) || 'novo'}`
     }
 
     return (
-        <div className="min-h-screen bg-[#F5F0E6]">
-            {/* Header Principal PekyShop */}
-            <MainHeader />
+        <div className="min-h-screen bg-[#FDFDFD]">
+            {/* Standard Desktop Navbar */}
+            <DesktopNavbar />
 
-            {/* Título da Página */}
-            <div className="bg-gradient-to-r from-emerald-600 via-emerald-700 to-teal-700 text-white">
-                <div className="max-w-6xl mx-auto px-4 py-6">
-                    <div className="flex items-center gap-3">
-                        <div className="w-10 h-10 rounded-xl bg-white/20 backdrop-blur-sm flex items-center justify-center">
-                            <ShoppingBag className="w-5 h-5" />
+            {/* Mobile Header - Simple */}
+            <div className="lg:hidden bg-white p-4 flex items-center gap-2 shadow-sm sticky top-0 z-20">
+                <Link href="/">
+                    <div className="w-8 h-8 relative">
+                        <img src="/logo-pekyshop.png" alt="Logo" className="object-contain" />
+                    </div>
+                </Link>
+                <span className="font-bold text-lg text-gray-800">Finalizar Pedido</span>
+            </div>
+
+            {/* Checkout Title Banner (retained but styled to match) */}
+            <div className="bg-gradient-to-r from-emerald-600 to-teal-700 text-white shadow-lg relative overflow-hidden">
+                <div className="absolute inset-0 bg-black/5 pattern-grid-lg opacity-10" />
+                <div className="max-w-[1400px] mx-auto px-6 py-10 relative z-10 flex flex-col md:flex-row items-center justify-between gap-4">
+                    <div className="flex items-center gap-4">
+                        <div className="w-14 h-14 rounded-2xl bg-white/20 backdrop-blur-md flex items-center justify-center shadow-inner border border-white/20">
+                            <ShoppingBag className="w-7 h-7 text-emerald-50" />
                         </div>
                         <div>
-                            <h1 className="text-xl font-bold">Finalizar Pedido</h1>
-                            <p className="text-emerald-100 text-sm">{items.length} itens no carrinho</p>
+                            <h1 className="text-3xl font-bold tracking-tight">Checkout Seguro</h1>
+                            <p className="text-emerald-100 font-medium opacity-90">Finalize sua compra com tranquilidade e rapidez.</p>
                         </div>
+                    </div>
+                    <div className="flex items-center gap-2 bg-white/10 px-4 py-2 rounded-full border border-white/20 backdrop-blur-sm">
+                        <ShoppingBag className="w-4 h-4 text-emerald-200" />
+                        <span className="font-bold">{items.length} itens</span>
                     </div>
                 </div>
             </div>
@@ -438,12 +456,23 @@ Pedido #${data.orderIds[0]?.substring(0, 8) || 'novo'}`
                                 )}
                             </div>
 
+                            {/* Voucher */}
+                            <div className="p-5 border-b border-slate-100">
+                                <VoucherInput />
+                            </div>
+
                             {/* Totals */}
                             <div className="p-5 space-y-3 border-b border-slate-100">
                                 <div className="flex justify-between text-sm">
                                     <span className="text-slate-600">Subtotal</span>
                                     <span className="text-slate-900">{formatCurrency(cartTotal)}</span>
                                 </div>
+                                {discountAmount > 0 && (
+                                    <div className="flex justify-between text-sm text-emerald-600 font-medium">
+                                        <span>Desconto</span>
+                                        <span>- {formatCurrency(discountAmount)}</span>
+                                    </div>
+                                )}
                                 <div className="flex justify-between text-sm">
                                     <span className="text-slate-600">Frete</span>
                                     <span className="text-slate-900">{formatCurrency(totalShipping)}</span>

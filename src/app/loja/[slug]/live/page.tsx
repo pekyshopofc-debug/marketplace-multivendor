@@ -106,6 +106,42 @@ export default function PublicLiveShop() {
         }
     }
 
+    // Auto-scroll products logic
+    const productsContainerRef = useRef<HTMLDivElement>(null)
+    const isInteractingRef = useRef(false)
+
+    useEffect(() => {
+        const container = productsContainerRef.current
+        if (!container) return
+
+        const handleInteractionStart = () => { isInteractingRef.current = true }
+        const handleInteractionEnd = () => { isInteractingRef.current = false }
+
+        container.addEventListener('touchstart', handleInteractionStart)
+        container.addEventListener('touchend', handleInteractionEnd)
+        container.addEventListener('mouseenter', handleInteractionStart)
+        container.addEventListener('mouseleave', handleInteractionEnd)
+
+        const interval = setInterval(() => {
+            if (isInteractingRef.current || !container) return
+
+            // Check if we reached the end
+            if (container.scrollLeft + container.clientWidth >= container.scrollWidth - 10) {
+                container.scrollTo({ left: 0, behavior: 'smooth' })
+            } else {
+                container.scrollBy({ left: 140, behavior: 'smooth' }) // Scroll one card width + gap approx
+            }
+        }, 3000)
+
+        return () => {
+            clearInterval(interval)
+            container.removeEventListener('touchstart', handleInteractionStart)
+            container.removeEventListener('touchend', handleInteractionEnd)
+            container.removeEventListener('mouseenter', handleInteractionStart)
+            container.removeEventListener('mouseleave', handleInteractionEnd)
+        }
+    }, [data])
+
     const getYouTubeId = (url: string) => {
         if (!url) return null
         const match = url.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|live\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/)
@@ -127,6 +163,15 @@ export default function PublicLiveShop() {
             {/* Header / Top Bar */}
             <div className="absolute top-0 left-0 right-0 z-20 p-4 bg-gradient-to-b from-black/80 to-transparent flex items-center justify-between pointer-events-none">
                 <div className="flex items-center gap-3 pointer-events-auto">
+                    <Button
+                        variant="ghost"
+                        size="icon"
+                        className="text-white hover:bg-white/20 rounded-full h-8 w-8 mr-1"
+                        onClick={() => window.history.back()}
+                    >
+                        <ChevronLeft className="w-5 h-5" />
+                    </Button>
+
                     {data.store.logo && (
                         <div className="w-10 h-10 rounded-full bg-white overflow-hidden border-2 border-red-500">
                             <Image src={data.store.logo} alt="Store" width={40} height={40} className="object-cover" />
@@ -184,12 +229,12 @@ export default function PublicLiveShop() {
                 </div>
 
                 {/* Products Carousel (Bottom) */}
-                <div className="w-full pl-4 pb-6 overflow-x-auto no-scrollbar pointer-events-auto">
+                <div ref={productsContainerRef} className="w-full pl-4 pb-6 overflow-x-auto no-scrollbar pointer-events-auto snap-x snap-mandatory scroll-smooth">
                     <div className="flex gap-3 pr-4">
                         {data.products.map(product => (
                             <div
                                 key={product.id}
-                                className="flex-shrink-0 w-32 bg-white rounded-xl shadow-xl overflow-hidden animate-in slide-in-from-bottom-10 duration-500"
+                                className="flex-shrink-0 w-32 bg-white rounded-xl shadow-xl overflow-hidden animate-in slide-in-from-bottom-10 duration-500 snap-center"
                             >
                                 <div className="aspect-square relative bg-gray-100">
                                     {product.image_url ? (

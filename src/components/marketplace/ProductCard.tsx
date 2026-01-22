@@ -3,9 +3,11 @@
 import React from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
-import { ShoppingCart, Star, Zap } from 'lucide-react'
+import { ShoppingBag, Star, Heart } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { useCart } from '@/context/CartContext'
+import { useFavorites } from '@/context/FavoritesContext'
+import { supabase } from '@/lib/db'
 
 export interface Product {
     id: string
@@ -22,6 +24,7 @@ export interface Product {
 
 export function ProductCard({ product }: { product: Product }) {
     const { addToCart } = useCart()
+    const { toggleFavorite, isFavorite } = useFavorites()
 
     // Simulated values for demo (in production, these would come from the product)
     const rating = product.rating || (3.5 + Math.random() * 1.5)
@@ -49,7 +52,7 @@ export function ProductCard({ product }: { product: Product }) {
         })
     }
 
-    const handleBuyNow = (e: React.MouseEvent) => {
+    const handleBuyNow = async (e: React.MouseEvent) => {
         e.preventDefault()
         e.stopPropagation()
         addToCart({
@@ -64,8 +67,20 @@ export function ProductCard({ product }: { product: Product }) {
             height: 20,
             length: 20
         })
-        // Redirect to checkout
-        window.location.href = '/checkout'
+
+        try {
+            const res = await fetch('/api/auth/me')
+            const { user } = await res.json()
+
+            if (!user) {
+                // Redirect to login preserving checkout destination
+                window.location.href = '/login?redirectTo=/checkout'
+            } else {
+                window.location.href = '/checkout'
+            }
+        } catch (e) {
+            window.location.href = '/login?redirectTo=/checkout'
+        }
     }
 
     const renderStars = (rating: number) => {
@@ -83,103 +98,79 @@ export function ProductCard({ product }: { product: Product }) {
     }
 
     return (
-        <Link
-            href={`/product/${product.slug}`}
-            className="group bg-white rounded-xl border border-gray-100 hover:border-emerald-200 shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col overflow-hidden h-full"
-        >
-            {/* Image Area */}
-            <div className="aspect-square relative bg-gray-50 overflow-hidden">
-                {/* Discount Badge */}
-                <div className="absolute top-2 left-2 z-10 bg-red-500 text-white text-[10px] font-bold px-2 py-1 rounded-md">
-                    -{discount}%
-                </div>
-
-                {/* Fast Delivery Badge */}
-                <div className="absolute top-2 right-2 z-10 bg-emerald-500 text-white text-[9px] font-semibold px-2 py-1 rounded-md flex items-center gap-1">
-                    <Zap className="w-3 h-3" />
-                    Rápido
-                </div>
-
+        <div className="group bg-white rounded-[2rem] md:rounded-[2.5rem] p-2 md:p-3 shadow-[0_10px_40px_rgb(0,0,0,0.05)] hover:shadow-[0_20px_50px_rgb(0,0,0,0.12)] hover:-translate-y-1 transition-all duration-300 relative border border-gray-100/50 h-full flex flex-col">
+            <Link href={`/product/${product.slug}`} className="block w-full aspect-[4/5] relative rounded-[1.5rem] md:rounded-[2rem] overflow-hidden bg-gray-50 mb-3">
                 {product.image_url ? (
                     <Image
                         src={product.image_url}
                         alt={product.title}
                         fill
-                        className="object-cover transition-transform duration-500 group-hover:scale-105"
-                        sizes="(max-width: 768px) 50vw, (max-width: 1200px) 33vw, 25vw"
+                        className="object-cover transition-transform duration-700 group-hover:scale-105"
+                        sizes="(max-width: 768px) 150px, (max-width: 1200px) 33vw, 25vw"
                     />
                 ) : (
                     <div className="w-full h-full flex items-center justify-center text-gray-300">
-                        SEM FOTO
+                        <ShoppingBag className="w-8 h-8" />
                     </div>
                 )}
-            </div>
 
-            {/* Info Area */}
-            <div className="p-3 flex flex-col flex-1 gap-1.5">
-                {/* Title */}
-                <h3 className="font-medium text-gray-700 text-sm line-clamp-2 leading-tight group-hover:text-emerald-700 transition-colors min-h-[2.5rem]">
-                    {product.title}
-                </h3>
+                {/* Floating Action Button - Same as Home */}
+                <button
+                    onClick={(e) => {
+                        e.preventDefault()
+                        handleAdd(e)
+                    }}
+                    className="absolute bottom-2 right-2 md:bottom-3 md:right-3 w-8 h-8 md:w-10 md:h-10 rounded-full bg-[#57BCA5] text-white flex items-center justify-center shadow-lg hover:bg-[#4aa892] transition-all z-10 hover:scale-110 active:scale-95"
+                    title="Adicionar ao Carrinho"
+                >
+                    <ShoppingBag className="w-4 h-4 md:w-5 md:h-5" />
+                </button>
 
-                {/* Rating */}
-                <div className="flex items-center gap-1">
-                    <div className="flex">{renderStars(rating)}</div>
-                    <span className="text-xs text-gray-500">
-                        {rating.toFixed(1)} ({reviewsCount})
-                    </span>
-                </div>
+                {/* Favorite Button */}
+                <button
+                    onClick={(e) => {
+                        e.preventDefault()
+                        e.stopPropagation()
+                        toggleFavorite({
+                            id: product.id,
+                            title: product.title,
+                            slug: product.slug,
+                            price: product.price,
+                            image_url: product.image_url,
+                            store_name: 'PekyShop'
+                        })
+                    }}
+                    className="absolute top-2 right-2 md:top-3 md:right-3 w-7 h-7 md:w-8 md:h-8 rounded-full bg-white/80 backdrop-blur text-gray-400 hover:text-red-500 flex items-center justify-center shadow-sm hover:shadow-md transition-all z-10 hover:scale-110 group/heart"
+                >
+                    <Heart
+                        className={`w-3.5 h-3.5 md:w-4 md:h-4 transition-colors ${isFavorite(product.id)
+                            ? 'fill-red-500 text-red-500'
+                            : 'fill-transparent group-hover/heart:fill-red-500'
+                            }`}
+                    />
+                </button>
+            </Link>
 
-                {/* Prices */}
-                <div className="mt-auto pt-2 space-y-0.5">
-                    {/* Original Price */}
-                    <div className="flex items-center gap-2">
-                        <span className="text-xs text-gray-400 line-through">
-                            {new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(originalPrice)}
-                        </span>
-                    </div>
-
-                    {/* PIX Price - Highlighted */}
-                    <div className="flex items-baseline gap-1">
-                        <span className="text-lg font-bold text-emerald-600">
-                            {new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(pixPrice)}
-                        </span>
-                        <span className="text-[10px] font-semibold text-emerald-600 bg-emerald-50 px-1.5 py-0.5 rounded">
-                            no PIX
-                        </span>
-                    </div>
-
-                    {/* Installment Price */}
-                    <p className="text-[11px] text-gray-500">
-                        ou {installments}x de{' '}
-                        <span className="font-medium">
-                            {new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(installmentValue)}
-                        </span>
+            <div className="px-1 md:px-2 pb-1 md:pb-2 flex flex-col flex-1">
+                <Link href={`/product/${product.slug}`}>
+                    <h3 className="text-sm font-semibold text-gray-700 line-clamp-2 md:line-clamp-1 mb-2 md:mb-1 group-hover:text-[#57BCA5] transition-colors h-[40px] md:h-auto">{product.title}</h3>
+                </Link>
+                <div className="mt-auto flex flex-row items-center justify-between gap-1 md:gap-2">
+                    <p className="text-sm md:text-xl font-bold text-[#1a1a1a]">
+                        {new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(product.price)}
                     </p>
-                </div>
-
-                {/* Buttons Row */}
-                <div className="flex gap-2 mt-2">
-                    {/* Add to Cart - Icon Only */}
-                    <Button
-                        onClick={handleAdd}
-                        variant="outline"
-                        size="icon"
-                        className="h-9 w-9 border-emerald-200 hover:bg-emerald-50"
-                        title="Adicionar ao Carrinho"
-                    >
-                        <ShoppingCart className="w-4 h-4 text-emerald-600" />
-                    </Button>
-
-                    {/* Buy Now - Goes to Checkout */}
-                    <Button
-                        onClick={handleBuyNow}
-                        className="flex-1 bg-amber-400 hover:bg-amber-500 text-emerald-900 font-semibold text-xs h-9 shadow-sm"
+                    <button
+                        onClick={(e) => {
+                            e.preventDefault()
+                            handleBuyNow(e)
+                        }}
+                        className="h-7 md:h-9 px-3 md:px-4 rounded-lg md:rounded-xl bg-[#57BCA5] text-white text-[10px] md:text-sm font-medium shadow-sm hover:bg-[#4aa892] transition-colors flex items-center justify-center gap-1.5 whitespace-nowrap"
                     >
                         Comprar
-                    </Button>
+                    </button>
                 </div>
             </div>
-        </Link>
+        </div>
     )
 }
+

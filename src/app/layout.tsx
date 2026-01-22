@@ -4,6 +4,7 @@ import "./globals.css";
 import { Toaster } from "sonner";
 
 import { CartProvider } from "@/context/CartContext";
+import { FavoritesProvider } from "@/context/FavoritesContext";
 import { PWAInstallPrompt } from "@/components/PWAInstallPrompt";
 
 const inter = Inter({ subsets: ["latin"] });
@@ -36,9 +37,11 @@ export default function RootLayout({
       </head>
       <body className={inter.className}>
         <CartProvider>
-          {children}
-          <Toaster position="top-right" />
-          <PWAInstallPrompt />
+          <FavoritesProvider>
+            {children}
+            <Toaster position="top-right" />
+            <PWAInstallPrompt />
+          </FavoritesProvider>
         </CartProvider>
       </body>
     </html>

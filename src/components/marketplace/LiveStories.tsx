@@ -29,7 +29,7 @@ export function LiveStories({ stores }: LiveStoriesProps) {
                 {stores.map((store) => (
                     <Link
                         key={store.id}
-                        href={`/live/${store.slug}`}
+                        href={`/loja/${store.slug}/live`}
                         className="flex flex-col items-center gap-2 group flex-shrink-0 cursor-pointer"
                     >
                         {/* Avatar Circle with Live Ring */}
@@ -51,8 +51,8 @@ export function LiveStories({ stores }: LiveStoriesProps) {
 
                             {/* Live Badge */}
                             {store.is_live && (
-                                <div className="absolute -bottom-1 left-1/2 -translate-x-1/2 bg-red-600 text-white text-[9px] font-bold px-2 py-0.5 rounded-sm shadow-sm border border-white flex items-center gap-1">
-                                    <Play className="w-2 h-2 fill-white" />
+                                <div className="absolute -bottom-2 left-1/2 -translate-x-1/2 bg-yellow-400 text-black text-[9px] font-bold px-3 py-1 rounded-full shadow-md border-2 border-white flex items-center gap-1 animate-pulse z-20">
+                                    <Play className="w-2 h-2 fill-black" />
                                     AO VIVO
                                 </div>
                             )}
