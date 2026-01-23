@@ -1,6 +1,7 @@
 import { getSession } from '@/lib/auth'
 import { redirect } from 'next/navigation'
 import Link from 'next/link'
+import Image from 'next/image'
 import {
   LayoutDashboard,
   Store,
@@ -64,8 +65,8 @@ export default async function AdminLayout({
           {/* Logo */}
           <div className="p-6 border-b border-[#2E4F3E]/50">
             <div className="flex items-center space-x-3">
-              <div className="w-10 h-10 bg-gradient-to-br from-emerald-500 to-emerald-700 rounded-xl flex items-center justify-center shadow-lg shadow-emerald-900/50">
-                <Store className="w-6 h-6 text-white" />
+              <div className="w-10 h-10 relative">
+                <Image src="/logo-pekyshop.png" alt="PekyShop" fill className="object-contain" />
               </div>
               <div>
                 <h1 className="text-lg font-bold text-white font-heading tracking-tight">PekyShop</h1>

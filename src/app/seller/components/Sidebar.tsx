@@ -1,6 +1,7 @@
 'use client'
 
 import Link from 'next/link'
+import Image from 'next/image'
 import { usePathname } from 'next/navigation'
 import {
     LayoutDashboard,
@@ -51,8 +52,8 @@ export default function SellerSidebar() {
         <aside className="w-64 bg-[#1B3326] border-r border-[#2E4F3E] h-screen fixed left-0 top-0 overflow-y-auto flex flex-col z-50 shadow-xl">
             <div className="p-6">
                 <div className="flex items-center gap-3 mb-8">
-                    <div className="w-10 h-10 bg-gradient-to-br from-emerald-500 to-emerald-700 rounded-xl flex items-center justify-center shadow-lg shadow-emerald-900/50">
-                        <Store className="w-6 h-6 text-white" />
+                    <div className="w-10 h-10 relative">
+                        <Image src="/logo-pekyshop.png" alt="PekyShop" fill className="object-contain" />
                     </div>
                     <div>
                         <h1 className="font-bold text-lg text-white font-heading leading-none tracking-tight">PekyShop</h1>
