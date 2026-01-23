@@ -11,7 +11,7 @@ const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
 const outfit = Outfit({ subsets: ["latin"], variable: "--font-outfit" });
 
 export const metadata: Metadata = {
-  title: "PekyShop - Sua Vitrine Digital",
+  title: "PekyShop - A Vitrine Digital do Centro-Oeste",
   description: "Conectando Histórias, Mudando Destinos. A melhor Vitrine Digital do Centro-Oeste brasileiro.",
   manifest: "/manifest.json",
   appleWebApp: {
