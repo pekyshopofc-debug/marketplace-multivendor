@@ -1,14 +1,13 @@
 "use client"
 
 import { useState, useMemo, useEffect } from "react"
-import Link from 'next/link'
-import Image from 'next/image'
 import { Search, Grid, Filter, X } from 'lucide-react'
 import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { cn } from "@/lib/utils"
+import { StoreProductCard } from './StoreProductCard'
 
 interface Product {
     id: string
@@ -22,6 +21,7 @@ interface Product {
         name: string
         slug: string
     }
+    store_id?: string
 }
 
 interface StoreProductListProps {
@@ -51,13 +51,6 @@ export function StoreProductList({ products }: StoreProductListProps) {
             return matchesSearch && matchesCategory
         })
     }, [products, searchQuery, selectedCategory])
-
-    const formatPrice = (price: number) => {
-        return new Intl.NumberFormat('pt-BR', {
-            style: 'currency',
-            currency: 'BRL'
-        }).format(price)
-    }
 
     // Check for hash in URL on mount to scroll to section
     useEffect(() => {
@@ -99,7 +92,10 @@ export function StoreProductList({ products }: StoreProductListProps) {
                             size="sm"
                             className={cn(
                                 "rounded-full whitespace-nowrap",
-                                selectedCategory === null ? "bg-[#1e293b]" : "border-gray-200 text-gray-600"
+                                "transition-colors",
+                                selectedCategory === null
+                                    ? "bg-[#1e293b]"
+                                    : "border-gray-200 text-gray-600 hover:bg-gray-100"
                             )}
                             onClick={() => setSelectedCategory(null)}
                         >
@@ -112,7 +108,10 @@ export function StoreProductList({ products }: StoreProductListProps) {
                                 size="sm"
                                 className={cn(
                                     "rounded-full whitespace-nowrap",
-                                    selectedCategory === cat.slug ? "bg-[#1e293b]" : "border-gray-200 text-gray-600"
+                                    "transition-colors",
+                                    selectedCategory === cat.slug
+                                        ? "bg-[#1e293b]"
+                                        : "border-gray-200 text-gray-600 hover:bg-gray-100"
                                 )}
                                 onClick={() => setSelectedCategory(cat.slug)}
                             >
@@ -156,63 +155,7 @@ export function StoreProductList({ products }: StoreProductListProps) {
             ) : (
                 <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
                     {filteredProducts.map((product) => (
-                        <Link href={`/produtos/${product.slug}`} key={product.id} className="group h-full">
-                            <Card className="border-none shadow-sm hover:shadow-md transition-shadow duration-300 bg-white overflow-hidden h-full flex flex-col rounded-xl">
-                                {/* Image Container */}
-                                <div className="aspect-square m-3 rounded-lg overflow-hidden bg-gray-50 relative">
-                                    {(product.images && product.images[0]) || product.image_url ? (
-                                        <Image
-                                            src={product.images?.[0] || product.image_url!}
-                                            alt={product.title}
-                                            fill
-                                            className="object-cover group-hover:scale-105 transition-transform duration-500"
-                                        />
-                                    ) : (
-                                        <div className="w-full h-full flex items-center justify-center text-gray-300">
-                                            <div className="text-3xl">📦</div>
-                                        </div>
-                                    )}
-                                    {product.promotional_price && (
-                                        <div className="absolute top-2 left-2 bg-red-500 text-white text-[10px] font-bold px-2 py-1 rounded-full">
-                                            OFERTA
-                                        </div>
-                                    )}
-                                </div>
-
-                                {/* Content */}
-                                <div className="px-4 pb-4 flex-1 flex flex-col">
-                                    <div className="text-xs text-gray-400 mb-1 font-medium bg-gray-50 inline-block self-start px-2 py-0.5 rounded">
-                                        {product.category?.name || 'Geral'}
-                                    </div>
-                                    <h3 className="text-sm font-medium text-gray-900 line-clamp-2 mb-3 h-10">
-                                        {product.title}
-                                    </h3>
-
-                                    <div className="mt-auto">
-                                        <div className="mb-3">
-                                            {product.promotional_price ? (
-                                                <div className="flex flex-col">
-                                                    <span className="text-xs text-gray-400 line-through">
-                                                        {formatPrice(product.price)}
-                                                    </span>
-                                                    <span className="text-lg font-bold text-[#1e293b]">
-                                                        {formatPrice(product.promotional_price)}
-                                                    </span>
-                                                </div>
-                                            ) : (
-                                                <span className="text-lg font-bold text-[#1e293b]">
-                                                    {formatPrice(product.price)}
-                                                </span>
-                                            )}
-                                        </div>
-
-                                        <Button className="w-full bg-[#1e293b] hover:bg-[#0f172a] text-white rounded-lg h-10 text-xs font-semibold tracking-wide uppercase">
-                                            Ver Detalhes
-                                        </Button>
-                                    </div>
-                                </div>
-                            </Card>
-                        </Link>
+                        <StoreProductCard key={product.id} product={product} />
                     ))}
                 </div>
             )}
