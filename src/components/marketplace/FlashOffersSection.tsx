@@ -82,11 +82,12 @@ export function FlashOffersSection({ products }: { products: FlashProduct[] }) {
                 className="flex gap-4 overflow-x-auto pb-4 px-4 snap-x hide-scrollbar"
                 style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
             >
-                {products.map((product) => (
+                {products.map((product, index) => (
                     <Link
                         href={`/product/${product.slug}`}
                         key={product.id}
-                        className="min-w-[200px] md:min-w-[240px] snap-start bg-white rounded-3xl p-3 border border-gray-100 shadow-sm hover:shadow-md transition-all group relative"
+                        className="min-w-[200px] md:min-w-[240px] snap-start bg-white rounded-3xl p-3 border border-gray-100 shadow-sm hover:shadow-md transition-all group relative animate-in fade-in slide-in-from-bottom-4 duration-700 fill-mode-both"
+                        style={{ animationDelay: `${index * 100}ms` }}
                     >
                         {/* Discount Badge */}
                         <div className="absolute top-3 left-3 z-10 bg-red-500 text-white text-xs font-bold px-2 py-1 rounded-lg shadow-sm">

@@ -1,6 +1,8 @@
 import { NextResponse } from 'next/server';
 import { supabase } from '@/lib/db';
 import { getSession } from '@/lib/auth';
+import { ProductSchema } from '@/lib/schemas';
+import { z } from 'zod';
 
 export async function GET() {
     const session = await getSession();
@@ -52,14 +54,15 @@ export async function POST(request: Request) {
         return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
-    const body = await request.json();
-
-    const { id, title, description, price, sku, code, barcode, category_id, stock_quantity, track_inventory, image_url } = body;
-
-    // Fallback: use 'code' if 'barcode' is missing, or vice-versa
-    const finalBarcode = barcode || code;
-
     try {
+        const body = await request.json();
+        const validatedData = ProductSchema.parse(body);
+
+        const { id, title, description, price, sku, code, barcode, category_id, stock_quantity, track_inventory, image_url } = validatedData;
+
+        // Fallback: use 'code' if 'barcode' is missing, or vice-versa
+        const finalBarcode = barcode || code;
+
         // Buscar a loja do usuário logado
         const { data: store } = await supabase
             .from('stores')
@@ -80,8 +83,8 @@ export async function POST(request: Request) {
             price: price || 0,
             sku: sku || null,
             barcode: finalBarcode || null,
-            category_id: category_id || null,
-            stock_quantity: stock_quantity || 0,
+            category_id: category_id || null, // Ensure string or null
+            stock_quantity: stock_quantity,
             track_inventory: track_inventory ? 1 : 0,
             image_url: image_url || null,
             updated_at: new Date().toISOString()
@@ -109,6 +112,9 @@ export async function POST(request: Request) {
 
         return NextResponse.json({ success: true });
     } catch (error) {
+        if (error instanceof z.ZodError) {
+            return NextResponse.json({ error: 'Erro de validação', details: error.errors }, { status: 400 });
+        }
         console.error('Error saving product:', error);
         return NextResponse.json({ error: 'Internal Server Error' }, { status: 500 });
     }

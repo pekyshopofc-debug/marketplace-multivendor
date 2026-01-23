@@ -56,8 +56,12 @@ export function SectionProductRow({ title, products }: SectionProductRowProps) {
                     className="flex gap-4 md:gap-6 overflow-x-auto pb-4 px-4 md:px-0 scrollbar-hide snap-x scroll-smooth"
                     style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
                 >
-                    {products.map((product) => (
-                        <div key={product.id} className="w-[150px] shrink-0 snap-center md:w-[240px] h-full">
+                    {products.map((product, index) => (
+                        <div
+                            key={product.id}
+                            className="w-[150px] shrink-0 snap-center md:w-[240px] h-full animate-in fade-in slide-in-from-bottom-8 duration-700 fill-mode-both"
+                            style={{ animationDelay: `${index * 50}ms` }}
+                        >
                             <ProductCard product={product} />
                         </div>
                     ))}

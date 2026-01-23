@@ -1,6 +1,5 @@
-import { MobileHero } from '@/components/marketplace/MobileHero'
 import { DesktopNavbar } from '@/components/marketplace/DesktopNavbar'
-import { DesktopHero } from '@/components/marketplace/DesktopHero'
+import { Hero } from '@/components/marketplace/Hero'
 import { DynamicHomeSections } from '@/components/marketplace/DynamicHomeSections'
 import { FlashOffersSection } from '@/components/marketplace/FlashOffersSection'
 import { supabase } from '@/lib/db'
@@ -79,32 +78,19 @@ export default async function Home() {
       {/* UNIFIED NAV (Floating Pill - Works on Mobile & Desktop) */}
       <DesktopNavbar categories={categories} />
 
-      {/* MOBILE DISPLAY (Clean Layout) */}
-      <div className="md:hidden">
-        <main className="container mx-auto space-y-4 relative z-10 pb-6 px-4">
-          {/* 1. Mobile Hero (Matches Desktop) */}
-          <MobileHero />
+      <main className="container mx-auto px-4 md:px-6 pt-4 space-y-8 md:space-y-16">
+        {/* Unified Hero Section */}
+        <Hero />
 
-          {/* 1.5 Flash Offers */}
-          <FlashOffersSection products={flashOffers} />
-
-          {/* 2. Dynamic Sections (Admin Configured - Replicated from Desktop) */}
-          <DynamicHomeSections />
-        </main>
-      </div>
-
-      {/* DESKTOP DISPLAY (Faithful Replica) */}
-      <div className="hidden md:block pb-20">
-        <DesktopHero />
-
+        {/* Sales & Offers */}
         <FlashOffersSection products={flashOffers} />
 
-        {/* Dynamic Sections (Flash, Best Sellers, etc) */}
+        {/* Dynamic Admin-Controlled Sections */}
         <DynamicHomeSections />
-      </div>
+      </main>
 
       {/* Footer Info */}
-      <footer className="container mx-auto px-6 py-10 border-t border-gray-200 mt-10 hidden md:block text-gray-500 text-sm text-center">
+      <footer className="container mx-auto px-6 py-10 border-t border-gray-200 mt-20 hidden md:block text-gray-500 text-sm text-center">
         <div className="flex justify-center gap-8 mb-4 font-medium">
           <Link href="/about" className="hover:text-[#2E7D32] transition-colors">Sobre Nós</Link>
           <Link href="/contact" className="hover:text-[#2E7D32] transition-colors">Contato</Link>
@@ -113,7 +99,6 @@ export default async function Home() {
         <p>&copy; 2024 PekyShop. Todos os direitos reservados.</p>
       </footer>
 
-      {/* Mobile Bottom Navigation Removed as requested */}
     </div>
   )
 }
