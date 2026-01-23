@@ -11,8 +11,9 @@ async function getOffers() {
     // Here we'll take random products and assume they are offers for the UI.
     const { data: products, error } = await supabase
         .from('products')
-        .select(`*, stores(name)`)
+        .select(`*, stores!inner(name, status)`)
         .eq('status', 'published')
+        .eq('stores.status', 'active')
         .limit(20)
         .order('price', { ascending: true }) // Cheapest first implies offers
 

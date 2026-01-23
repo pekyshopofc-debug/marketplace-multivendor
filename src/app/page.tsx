@@ -15,9 +15,10 @@ async function getData() {
     .from('live_shop_settings')
     .select(`
         is_active,
-        stores (id, name, logo_url, slug)
+        stores!inner (id, name, logo_url, slug, status)
     `)
     .eq('is_active', 1)
+    .eq('stores.status', 'active')
     .limit(10);
 
   const activeLives = activeLivesData?.map((item: any) => ({
@@ -27,8 +28,9 @@ async function getData() {
 
   const { data: products, error: productsError } = await supabase
     .from('products')
-    .select(`*, stores(name)`)
+    .select(`*, stores!inner(name, status)`)
     .eq('status', 'published')
+    .eq('stores.status', 'active')
     .order('created_at', { ascending: false })
     .limit(20);
 
@@ -46,7 +48,8 @@ async function getData() {
   // Fetch trending products (fallback if no sections)
   const { data: trendingProducts } = await supabase
     .from('products')
-    .select('*')
+    .select('*, stores!inner(id, status)')
+    .eq('stores.status', 'active')
     .order('views', { ascending: false })
     .limit(8);
 
@@ -58,8 +61,9 @@ async function getData() {
   // Fetch Flash Offers
   const { data: flashOffers } = await supabase
     .from('products')
-    .select(`*, stores(name, id)`) // Include store info for cart
+    .select(`*, stores!inner(name, id, status)`) // Include store info and status
     .eq('is_flash_sale_active', true)
+    .eq('stores.status', 'active')
     .gt('flash_sale_end_at', new Date().toISOString())
     .limit(10);
 

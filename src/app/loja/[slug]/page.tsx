@@ -16,6 +16,7 @@ async function getStore(slug: string) {
         .from('stores')
         .select('*')
         .eq('slug', slug)
+        .eq('status', 'active')
         .single()
     return store
 }

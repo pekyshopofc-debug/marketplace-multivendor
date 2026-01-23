@@ -19,9 +19,10 @@ async function getCategories() {
         (categories || []).map(async (cat: any) => {
             const { count } = await supabase
                 .from('products')
-                .select('*', { count: 'exact', head: true })
+                .select('*, stores!inner(status)', { count: 'exact', head: true })
                 .eq('category_id', cat.id)
                 .eq('status', 'published')
+                .eq('stores.status', 'active')
 
             return { ...cat, product_count: count || 0 }
         })

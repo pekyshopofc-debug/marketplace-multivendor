@@ -15,7 +15,9 @@ async function getSections() {
 }
 
 async function getProductsForSection(config: any) {
-    let query = supabase.from('products').select(`*, stores(*)`)
+    let query = supabase.from('products')
+        .select(`*, stores!inner(*)`)
+        .eq('stores.status', 'active')
 
     // Sort
     if (config.sort === 'price_asc') query = query.order('price', { ascending: true })

@@ -16,16 +16,18 @@ async function getProduct(slug: string) {
     // Try finding by slug first
     let { data: product, error } = await supabase
         .from('products')
-        .select(`*, stores(name, logo_url, slug, shipping_settings(free_shipping_threshold))`)
+        .select(`*, stores!inner(name, logo_url, slug, status, shipping_settings(free_shipping_threshold))`)
         .eq('slug', slug)
+        .eq('stores.status', 'active')
         .single()
 
     // If no slug match (maybe it's an ID passed as slug, or slug mismatch), try ID
     if (!product) {
         const { data: productById } = await supabase
             .from('products')
-            .select(`*, stores(name, logo_url, slug, shipping_settings(free_shipping_threshold))`)
+            .select(`*, stores!inner(name, logo_url, slug, status, shipping_settings(free_shipping_threshold))`)
             .eq('id', slug) // Try treating slug as ID
+            .eq('stores.status', 'active')
             .single()
         product = productById
     }

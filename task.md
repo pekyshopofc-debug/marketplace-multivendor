@@ -16,20 +16,20 @@ O objetivo é substituir as chamadas diretas de SQL (`pg` / `db.query`) pelo uso
 Substituir SQL Query por `supabase.from(...).select(...)` ou `insert/update/delete`.
 
 ### Autenticação (`src/lib/auth.ts`)
-- [ ] `signIn`: Buscar usuário por email
-- [ ] `signUp`: Criar usuário e loja (transação ou chamadas sequenciais)
+- [x] `signIn`: Buscar usuário por email
+- [x] `signUp`: Criar usuário e loja (transação ou chamadas sequenciais)
 
 ### Admin API
-- [ ] `api/admin/stores` (Listagem de lojas)
-- [ ] `api/admin/marketplace/settings` (Configurações)
-- [ ] `api/admin/marketplace/categories` (Categorias)
+- [x] `api/admin/stores` (Listagem de lojas)
+- [x] `api/admin/marketplace/settings` (Configurações)
+- [x] `api/admin/marketplace/categories` (Categorias)
 
 ### Seller API
-- [ ] `api/seller/products` (CRUD Produtos)
-- [ ] `api/seller/orders` (se houver)
+- [x] `api/seller/products` (CRUD Produtos)
+- [x] `api/seller/orders` (se houver)
 
 ### Checkout
-- [ ] `api/checkout` (Criação de pedidos e itens)
+- [x] `api/checkout` (Criação de pedidos e itens)
 
 ## Verificação
 - [ ] Testar Login/Cadastro
@@ -40,5 +40,5 @@ Substituir SQL Query por `supabase.from(...).select(...)` ou `insert/update/dele
 - [x] Analisar seções atuais
 - [x] Planejar novas seções
 - [x] Implementar Ofertas Relâmpago (Seller & Home)
-- [x] Gerar APK Android (Via GitHub Actions)
+- [x] Gerar APK Android (Configurado para Android Studio)
 - [ ] Implementar mudanças solicitadas

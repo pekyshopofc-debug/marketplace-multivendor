@@ -10,9 +10,10 @@ async function getLives() {
         .from('live_shop_settings')
         .select(`
         is_active,
-        stores (id, name, logo_url, slug)
+        stores!inner (id, name, logo_url, slug, status)
     `)
         .eq('is_active', 1)
+        .eq('stores.status', 'active')
 
     const activeLives = activeLivesData?.map((item: any) => ({
         ...item.stores,

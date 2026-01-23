@@ -14,8 +14,9 @@ interface SearchPageProps {
 async function searchProducts(query?: string, categoryId?: string, minPrice?: number, maxPrice?: number, sort?: string, minRating?: number) {
     let queryBuilder = supabase
         .from('products')
-        .select(`*, categories(name), stores(name)`)
+        .select(`*, categories(name), stores!inner(name, status)`)
         .eq('status', 'published')
+        .eq('stores.status', 'active')
 
     if (query) {
         queryBuilder = queryBuilder.ilike('title', `%${query}%`)
