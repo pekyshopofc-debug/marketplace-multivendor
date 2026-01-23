@@ -12,7 +12,7 @@ export default function SellerLayout({
         <div className="min-h-screen bg-[#FDFDFD]">
             <SellerSidebar />
 
-            <main className="ml-64 min-h-screen">
+            <main className="ml-72 min-h-screen">
                 {/* Header Global */}
                 <header className="h-16 bg-white border-b px-8 flex items-center justify-between sticky top-0 z-40">
                     <div className="w-96 relative">

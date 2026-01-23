@@ -148,91 +148,100 @@ export default function ProductsPage() {
     }
 
     return (
-        <div className="space-y-6">
+        <div className="space-y-8 max-w-[1400px] mx-auto pb-12">
             {/* Header */}
-            <div className="flex items-center justify-between">
+            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                 <div>
-                    <h1 className="text-3xl font-extrabold text-gray-900">Meus Produtos</h1>
-                    <p className="text-gray-500 mt-1">Gerencie o catálogo de produtos da sua loja</p>
+                    <h1 className="text-4xl font-extrabold text-[#1a1a1a] tracking-tight">Meus Produtos</h1>
+                    <p className="text-lg text-gray-500 mt-2">Gerencie o catálogo de produtos da sua loja</p>
                 </div>
 
                 <div className="flex items-center gap-3">
-                    <Button variant="outline" className="gap-2">
-                        <UploadCloud className="w-4 h-4" /> Importar Produtos
+                    <Button variant="outline" className="h-12 px-6 rounded-2xl border-gray-200 text-gray-700 hover:bg-gray-50 gap-2 font-medium">
+                        <UploadCloud className="w-5 h-5" /> Importar
                     </Button>
-                    <Button className="gap-2 bg-blue-600 hover:bg-blue-700" onClick={openCreate}>
-                        <Plus className="w-4 h-4" /> Novo Produto
+                    <Button className="h-12 px-6 rounded-2xl bg-[#57BCA5] hover:bg-[#4aa892] text-white shadow-lg hover:shadow-xl transition-all hover:-translate-y-0.5 gap-2 font-bold" onClick={openCreate}>
+                        <Plus className="w-5 h-5" /> Novo Produto
                     </Button>
                 </div>
             </div>
 
             {/* Search and Filters */}
-            <Card className="p-4">
-                <div className="flex flex-col gap-4">
+            <div className="bg-white rounded-[2.5rem] p-8 shadow-sm border border-gray-100">
+                <div className="flex flex-col gap-6">
                     {/* Search */}
-                    <div className="relative">
-                        <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+                    <div className="relative group">
+                        <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400 group-focus-within:text-[#57BCA5] transition-colors" />
                         <Input
                             placeholder="Buscar produtos por nome ou código..."
                             value={query}
                             onChange={e => setQuery(e.target.value)}
-                            className="pl-10"
+                            className="pl-12 h-14 rounded-2xl bg-gray-50 border-gray-200 focus:bg-white focus:border-[#57BCA5] focus:ring-4 focus:ring-[#57BCA5]/10 transition-all text-lg font-medium shadow-sm"
                         />
                     </div>
 
                     {/* Filters Row */}
                     <div className="flex items-center gap-4 flex-wrap">
                         <Select value={categoryFilter} onValueChange={setCategoryFilter}>
-                            <SelectTrigger className="w-[180px]">
+                            <SelectTrigger className="w-[200px] h-12 rounded-xl bg-gray-50 border-gray-200 text-gray-600 font-medium">
                                 <SelectValue placeholder="Todas as Categorias" />
                             </SelectTrigger>
-                            <SelectContent>
-                                <SelectItem value="all">Todas as Categorias</SelectItem>
+                            <SelectContent className="rounded-xl border-gray-100 shadow-xl">
+                                <SelectItem value="all" className="rounded-lg cursor-pointer">Todas as Categorias</SelectItem>
                                 {categories.map(cat => (
-                                    <SelectItem key={cat.id} value={cat.id.toString()}>{cat.name}</SelectItem>
+                                    <SelectItem key={cat.id} value={cat.id.toString()} className="rounded-lg cursor-pointer">{cat.name}</SelectItem>
                                 ))}
                             </SelectContent>
                         </Select>
 
                         <Select value={brandFilter} onValueChange={setBrandFilter}>
-                            <SelectTrigger className="w-[180px]">
+                            <SelectTrigger className="w-[200px] h-12 rounded-xl bg-gray-50 border-gray-200 text-gray-600 font-medium">
                                 <SelectValue placeholder="Todas as Marcas" />
                             </SelectTrigger>
-                            <SelectContent>
-                                <SelectItem value="all">Todas as Marcas</SelectItem>
+                            <SelectContent className="rounded-xl border-gray-100 shadow-xl">
+                                <SelectItem value="all" className="rounded-lg cursor-pointer">Todas as Marcas</SelectItem>
                             </SelectContent>
                         </Select>
 
                         <Select value={supplierFilter} onValueChange={setSupplierFilter}>
-                            <SelectTrigger className="w-[180px]">
+                            <SelectTrigger className="w-[200px] h-12 rounded-xl bg-gray-50 border-gray-200 text-gray-600 font-medium">
                                 <SelectValue placeholder="Todos os Fornecedores" />
                             </SelectTrigger>
-                            <SelectContent>
-                                <SelectItem value="all">Todos os Fornecedores</SelectItem>
+                            <SelectContent className="rounded-xl border-gray-100 shadow-xl">
+                                <SelectItem value="all" className="rounded-lg cursor-pointer">Todos os Fornecedores</SelectItem>
                             </SelectContent>
                         </Select>
                     </div>
                 </div>
-            </Card>
-
-            {/* Select All */}
-            <div className="flex items-center gap-2">
-                <Checkbox
-                    checked={selectedIds.size === filtered.length && filtered.length > 0}
-                    onCheckedChange={toggleSelectAll}
-                />
-                <span className="text-sm text-gray-600">Selecionar Todos ({filtered.length})</span>
             </div>
 
-            {/* Products Count */}
-            <p className="text-sm text-gray-500">Mostrando {filtered.length} de {products.length} produtos</p>
+            {/* Select All */}
+            <div className="flex items-center justify-between px-2">
+                <div className="flex items-center gap-3">
+                    <Checkbox
+                        checked={selectedIds.size === filtered.length && filtered.length > 0}
+                        onCheckedChange={toggleSelectAll}
+                        className="rounded-lg w-5 h-5 border-gray-300 data-[state=checked]:bg-[#57BCA5] data-[state=checked]:border-[#57BCA5]"
+                    />
+                    <span className="text-sm font-medium text-gray-600">Selecionar Todos ({filtered.length})</span>
+                </div>
+                <p className="text-sm text-gray-500 font-medium">Mostrando {filtered.length} de {products.length} produtos</p>
+            </div>
 
             {/* Products List - New Grid Layout */}
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">
                 {loading ? (
-                    <div className="col-span-full text-center py-12 text-gray-500">Carregando...</div>
+                    <div className="col-span-full flex justify-center py-20 opacity-50">
+                        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#57BCA5]"></div>
+                    </div>
                 ) : filtered.length === 0 ? (
-                    <div className="col-span-full text-center py-12 text-gray-500">Nenhum produto encontrado</div>
+                    <div className="col-span-full text-center py-20 bg-white rounded-[2.5rem] border border-dashed border-gray-200">
+                        <div className="w-16 h-16 bg-gray-50 rounded-full flex items-center justify-center mx-auto mb-4 text-gray-300">
+                            <Search className="w-8 h-8" />
+                        </div>
+                        <h3 className="text-xl font-bold text-gray-900">Nenhum produto encontrado</h3>
+                        <p className="text-gray-500">Tente ajustar seus filtros de busca.</p>
+                    </div>
                 ) : (
                     filtered.map(product => (
                         <SellerProductCard

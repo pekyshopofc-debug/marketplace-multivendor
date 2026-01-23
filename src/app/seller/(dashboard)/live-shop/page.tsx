@@ -144,20 +144,22 @@ export default function LiveShopPage() {
     }
 
     return (
-        <div className="space-y-6">
+        <div className="space-y-8 max-w-[1400px] mx-auto pb-12">
             {/* Header */}
-            <div className="flex items-center justify-between">
+            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                 <div>
-                    <h1 className="text-3xl font-extrabold text-gray-900 flex items-center gap-3">
-                        <Video className="w-8 h-8 text-red-500" />
+                    <h1 className="text-4xl font-extrabold text-[#1a1a1a] tracking-tight flex items-center gap-3">
+                        <div className="p-2 bg-red-50 rounded-2xl">
+                            <Video className="w-8 h-8 text-red-500" />
+                        </div>
                         Configuração da Live Shop
                     </h1>
-                    <p className="text-gray-500 mt-1">Configure sua transmissão ao vivo e produtos em destaque</p>
+                    <p className="text-lg text-gray-500 mt-2 ml-14">Configure sua transmissão ao vivo e produtos em destaque</p>
                 </div>
                 {storeSlug && (
                     <Link href={`/loja/${storeSlug}/live`} target="_blank">
-                        <Button variant="outline" className="gap-2 border-red-200 text-red-600 hover:bg-red-50">
-                            <Eye className="w-4 h-4" />
+                        <Button variant="outline" className="h-12 px-6 rounded-2xl border-red-200 text-red-600 hover:bg-red-50 gap-2 font-bold shadow-sm">
+                            <Eye className="w-5 h-5" />
                             Visualizar Live Shop
                         </Button>
                     </Link>

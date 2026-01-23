@@ -177,43 +177,43 @@ export default function StoreSettingsPage() {
     if (!store) return <div className="p-8 text-center">Loja não encontrada</div>
 
     return (
-        <div className="space-y-6">
-            <div className="flex items-center justify-between">
+        <div className="space-y-8 max-w-[1400px] mx-auto pb-12">
+            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                 <div>
-                    <h1 className="text-3xl font-extrabold text-gray-900 tracking-tight">Minha Loja</h1>
-                    <p className="text-sm text-gray-500 mt-1">Configure as informações da sua loja</p>
+                    <h1 className="text-4xl font-extrabold text-[#1a1a1a] tracking-tight">Minha Loja</h1>
+                    <p className="text-lg text-gray-500 mt-2">Configure as informações e visual da sua loja</p>
                 </div>
-                <div className="flex gap-2">
+                <div className="flex gap-3">
                     <Link href={`/loja/${store.slug}`} target="_blank">
-                        <Button variant="outline" className="gap-2">
-                            <Eye className="w-4 h-4" />
+                        <Button variant="outline" className="h-12 px-6 rounded-2xl border-gray-200 text-gray-700 font-medium hover:bg-gray-50 gap-2">
+                            <Eye className="w-5 h-5" />
                             Ver Loja
                         </Button>
                     </Link>
 
-                    <Button onClick={handleSave} disabled={saving} className="gap-2 bg-blue-600 hover:bg-blue-700">
-                        <Save className="w-4 h-4" />
-                        {saving ? 'Salvando...' : 'Salvar'}
+                    <Button onClick={handleSave} disabled={saving} className="h-12 px-8 rounded-2xl bg-[#57BCA5] hover:bg-[#4aa892] text-white shadow-md hover:shadow-lg transition-all hover:-translate-y-0.5 gap-2 font-bold text-base">
+                        <Save className="w-5 h-5" />
+                        {saving ? 'Salvando...' : 'Salvar Alterações'}
                     </Button>
                 </div>
             </div>
 
-            <Tabs defaultValue="dados" className="space-y-6">
-                <TabsList className="bg-white border p-1 rounded-xl h-auto w-full justify-start overflow-x-auto">
-                    <TabsTrigger value="dados" className="flex-1 data-[state=active]:bg-blue-50 data-[state=active]:text-blue-600 py-3 rounded-lg gap-2">
-                        <Store className="w-4 h-4" /> Dados da Loja
+            <Tabs defaultValue="dados" className="space-y-8">
+                <TabsList className="bg-white/80 backdrop-blur border border-gray-100 p-2 rounded-[2rem] h-auto w-full justify-start overflow-x-auto shadow-sm gap-2">
+                    <TabsTrigger value="dados" className="flex-1 data-[state=active]:bg-[#57BCA5] data-[state=active]:text-white data-[state=active]:shadow-md py-4 rounded-2xl gap-2 text-gray-600 font-bold transition-all text-base">
+                        <Store className="w-5 h-5" /> Dados da Loja
                     </TabsTrigger>
-                    <TabsTrigger value="horarios" className="flex-1 data-[state=active]:bg-blue-50 data-[state=active]:text-blue-600 py-3 rounded-lg gap-2">
-                        <Clock className="w-4 h-4" /> Horários
+                    <TabsTrigger value="horarios" className="flex-1 data-[state=active]:bg-[#57BCA5] data-[state=active]:text-white data-[state=active]:shadow-md py-4 rounded-2xl gap-2 text-gray-600 font-bold transition-all text-base">
+                        <Clock className="w-5 h-5" /> Horários
                     </TabsTrigger>
-                    <TabsTrigger value="pagamentos" className="flex-1 data-[state=active]:bg-blue-50 data-[state=active]:text-blue-600 py-3 rounded-lg gap-2">
-                        <CreditCard className="w-4 h-4" /> Pagamentos
+                    <TabsTrigger value="pagamentos" className="flex-1 data-[state=active]:bg-[#57BCA5] data-[state=active]:text-white data-[state=active]:shadow-md py-4 rounded-2xl gap-2 text-gray-600 font-bold transition-all text-base">
+                        <CreditCard className="w-5 h-5" /> Pagamentos
                     </TabsTrigger>
-                    <TabsTrigger value="visual" className="flex-1 data-[state=active]:bg-blue-50 data-[state=active]:text-blue-600 py-3 rounded-lg gap-2">
-                        <Palette className="w-4 h-4" /> Visual
+                    <TabsTrigger value="visual" className="flex-1 data-[state=active]:bg-[#57BCA5] data-[state=active]:text-white data-[state=active]:shadow-md py-4 rounded-2xl gap-2 text-gray-600 font-bold transition-all text-base">
+                        <Palette className="w-5 h-5" /> Visual
                     </TabsTrigger>
-                    <TabsTrigger value="social" className="flex-1 data-[state=active]:bg-blue-50 data-[state=active]:text-blue-600 py-3 rounded-lg gap-2">
-                        <Share2 className="w-4 h-4" /> Redes Sociais
+                    <TabsTrigger value="social" className="flex-1 data-[state=active]:bg-[#57BCA5] data-[state=active]:text-white data-[state=active]:shadow-md py-4 rounded-2xl gap-2 text-gray-600 font-bold transition-all text-base">
+                        <Share2 className="w-5 h-5" /> Redes Sociais
                     </TabsTrigger>
                 </TabsList>
 

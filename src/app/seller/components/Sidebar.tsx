@@ -47,19 +47,19 @@ export default function SellerSidebar() {
     const pathname = usePathname()
 
     return (
-        <aside className="w-64 bg-[#1B3326] border-r border-[#2E4F3E] h-screen fixed left-0 top-0 overflow-y-auto flex flex-col z-50 shadow-xl">
-            <div className="p-6">
-                <div className="flex items-center gap-3 mb-8">
-                    <div className="w-10 h-10 relative">
-                        <Image src="/logo-pekyshop.png" alt="PekyShop" fill className="object-contain" />
+        <aside className="w-72 bg-[#1B3326] h-screen fixed left-0 top-0 overflow-y-auto flex flex-col z-50 shadow-2xl rounded-r-[3rem] border-r border-[#2E4F3E]/50 transition-all duration-300">
+            <div className="p-8">
+                <div className="flex items-center gap-4 mb-10 pl-2">
+                    <div className="w-12 h-12 relative bg-white/10 rounded-2xl p-2 backdrop-blur-sm border border-white/10 shadow-lg">
+                        <Image src="/logo-pekyshop.png" alt="PekyShop" fill className="object-contain p-1" />
                     </div>
                     <div>
-                        <h1 className="font-bold text-lg text-white font-heading leading-none tracking-tight">PekyShop</h1>
-                        <p className="text-xs text-emerald-200/80 mt-1 font-medium tracking-wide">Painel Lojista</p>
+                        <h1 className="font-extrabold text-xl text-white font-heading leading-none tracking-tight">PekyShop</h1>
+                        <p className="text-xs text-[#57BCA5] mt-1.5 font-bold tracking-widest uppercase opacity-90">Painel Lojista</p>
                     </div>
                 </div>
 
-                <nav className="space-y-1">
+                <nav className="space-y-1.5">
                     {menuItems.map((item) => {
                         const isActive = pathname?.startsWith(item.href)
                         const Icon = item.icon
@@ -68,26 +68,24 @@ export default function SellerSidebar() {
                             <Link
                                 key={item.href}
                                 href={item.href}
-                                className={`flex items-center gap-3 px-4 py-3 rounded-xl transition-all text-sm font-medium relative overflow-hidden group ${isActive
-                                    ? 'bg-gradient-to-r from-emerald-600/20 to-emerald-600/5 text-white shadow-inner border border-emerald-500/20'
-                                    : 'text-emerald-100/70 hover:bg-white/5 hover:text-white'
+                                className={`flex items-center gap-4 px-5 py-3.5 rounded-2xl transition-all duration-300 text-sm font-bold relative overflow-hidden group ${isActive
+                                    ? 'bg-gradient-to-r from-[#57BCA5] to-[#4aa892] text-white shadow-lg shadow-emerald-900/20 translate-x-1'
+                                    : 'text-emerald-100/60 hover:bg-white/5 hover:text-white hover:pl-6'
                                     }`}
                             >
-                                {isActive && (
-                                    <div className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-8 bg-amber-400 rounded-r-full shadow-[0_0_10px_rgba(251,191,36,0.5)]" />
-                                )}
-                                <Icon className={`w-5 h-5 transition-colors ${isActive ? 'text-amber-400' : 'text-emerald-500/80 group-hover:text-amber-400'}`} />
-                                <span className={isActive ? 'translate-x-1' : 'group-hover:translate-x-1 transition-transform'}>{item.label}</span>
+                                <Icon className={`w-5 h-5 transition-transform duration-300 ${isActive ? 'scale-110' : 'group-hover:scale-110'}`} />
+                                <span>{item.label}</span>
+                                {isActive && <div className="absolute right-3 w-1.5 h-1.5 bg-white rounded-full animate-pulse" />}
                             </Link>
                         )
                     })}
                 </nav>
             </div>
 
-            <div className="mt-auto p-6 border-t border-[#2E4F3E]/50 space-y-2 bg-[#15291E]">
+            <div className="mt-auto p-6 m-4 bg-[#15291E]/80 backdrop-blur rounded-[2rem] border border-[#2E4F3E]/50 space-y-3">
                 <Link
                     href="/"
-                    className="flex items-center gap-3 px-4 py-3 text-emerald-200/70 hover:text-white hover:bg-white/5 w-full rounded-xl transition-colors text-sm font-medium"
+                    className="flex items-center gap-3 px-4 py-3 text-emerald-200/70 hover:text-white hover:bg-white/5 w-full rounded-xl transition-all font-medium group"
                 >
                     <ArrowLeft className="w-5 h-5 group-hover:-translate-x-1 transition-transform" />
                     Voltar à Vitrine
@@ -98,7 +96,7 @@ export default function SellerSidebar() {
                         await fetch('/api/auth/logout', { method: 'POST' })
                         window.location.href = '/login'
                     }}
-                    className="flex items-center gap-3 px-4 py-3 text-red-300/70 hover:text-red-200 hover:bg-red-500/10 w-full rounded-xl transition-colors text-sm font-medium"
+                    className="flex items-center gap-3 px-4 py-3 text-red-300/70 hover:text-red-100 hover:bg-red-500/20 w-full rounded-xl transition-all font-bold"
                 >
                     <LogOut className="w-5 h-5" />
                     Sair

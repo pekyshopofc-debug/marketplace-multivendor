@@ -10,7 +10,9 @@ import {
     ShoppingCart,
     TrendingUp,
     MoreHorizontal,
-    AlertTriangle
+    AlertTriangle,
+    ArrowUpRight,
+    ArrowDownRight
 } from 'lucide-react'
 import {
     AreaChart,
@@ -35,11 +37,11 @@ const data = [
 
 // Produtos Mais Vendidos Mock
 const topProducts = [
-    { name: 'Microfone de Capacete B08', sales: 0, revenue: 0, image: '🎧' },
-    { name: 'Garrafa BeerPint 600ml', sales: 0, revenue: 0, image: '🏺' },
-    { name: 'Copo 1200ml Tampa Branca', sales: 0, revenue: 0, image: '🥤' },
-    { name: 'Caixa de Ferramentas EL-1709', sales: 0, revenue: 0, image: '🧰' },
-    { name: 'Parafusadeira sem Fio 21V', sales: 0, revenue: 0, image: '🔩' },
+    { name: 'Microfone de Capacete B08', sales: 124, revenue: 1540.00, image: '🎧' },
+    { name: 'Garrafa BeerPint 600ml', sales: 98, revenue: 890.00, image: '🏺' },
+    { name: 'Copo 1200ml Tampa Branca', sales: 85, revenue: 765.00, image: '🥤' },
+    { name: 'Caixa de Ferramentas EL-1709', sales: 54, revenue: 1200.00, image: '🧰' },
+    { name: 'Parafusadeira sem Fio 21V', sales: 32, revenue: 980.00, image: '🔩' },
 ]
 
 export default function SellerDashboard() {
@@ -50,7 +52,6 @@ export default function SellerDashboard() {
             .then(res => res.json())
             .then(data => {
                 if (data.user?.full_name) {
-                    // Pegar apenas o primeiro nome
                     const firstName = data.user.full_name.split(' ')[0]
                     setUserName(firstName)
                 }
@@ -59,92 +60,93 @@ export default function SellerDashboard() {
     }, [])
 
     return (
-        <div className="space-y-8">
+        <div className="space-y-8 max-w-[1400px] mx-auto pb-12">
             {/* Header Texto */}
-            <div>
-                <h1 className="text-3xl font-extrabold text-gray-900 tracking-tight">Olá, {userName}!</h1>
-                <p className="text-gray-500 mt-1">Aqui está o que está acontecendo com sua loja hoje.</p>
+            <div className="flex flex-col gap-2">
+                <h1 className="text-4xl font-extrabold text-[#1a1a1a] tracking-tight">Olá, {userName}!</h1>
+                <p className="text-lg text-gray-500">Aqui está o que está acontecendo com sua loja hoje.</p>
             </div>
 
             {/* Top Cards Row */}
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
-                {/* Card 1 - Receita (Laranja) */}
-                <div className="bg-orange-500 rounded-2xl p-6 text-white shadow-lg relative overflow-hidden group hover:-translate-y-1 transition-all duration-300">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-6">
+
+                {/* Card 1 - Receita */}
+                <div className="bg-white rounded-[2rem] p-6 shadow-sm border border-gray-100 hover:shadow-md transition-all duration-300 group">
                     <div className="flex justify-between items-start mb-4">
-                        <div>
-                            <p className="text-orange-100 text-sm font-medium mb-1">Receita do E-commerce</p>
-                            <h3 className="text-2xl font-bold">R$ 0.0k</h3>
+                        <div className="w-12 h-12 bg-orange-50 rounded-2xl flex items-center justify-center group-hover:bg-orange-100 transition-colors">
+                            <DollarSign className="w-6 h-6 text-orange-600" />
                         </div>
-                        <div className="w-10 h-10 bg-white/20 rounded-lg flex items-center justify-center backdrop-blur-sm">
-                            <DollarSign className="w-5 h-5 text-white" />
-                        </div>
+                        <span className="flex items-center text-xs font-bold text-emerald-600 bg-emerald-50 px-2 py-1 rounded-full">
+                            <ArrowUpRight className="w-3 h-3 mr-1" /> 15.9%
+                        </span>
                     </div>
-                    <div className="flex items-center gap-1 text-sm font-medium text-orange-100">
-                        <span>↗ +15.9%</span>
+                    <div>
+                        <p className="text-gray-500 text-sm font-medium mb-1">Receita Total</p>
+                        <h3 className="text-2xl font-extrabold text-gray-900">R$ 12.4k</h3>
                     </div>
                 </div>
 
-                {/* Card 2 - Clientes (Verde) */}
-                <div className="bg-green-500 rounded-2xl p-6 text-white shadow-lg relative overflow-hidden group hover:-translate-y-1 transition-all duration-300">
+                {/* Card 2 - Clientes */}
+                <div className="bg-white rounded-[2rem] p-6 shadow-sm border border-gray-100 hover:shadow-md transition-all duration-300 group">
                     <div className="flex justify-between items-start mb-4">
-                        <div>
-                            <p className="text-green-100 text-sm font-medium mb-1">Novos Clientes</p>
-                            <h3 className="text-2xl font-bold">0</h3>
+                        <div className="w-12 h-12 bg-emerald-50 rounded-2xl flex items-center justify-center group-hover:bg-emerald-100 transition-colors">
+                            <Users className="w-6 h-6 text-emerald-600" />
                         </div>
-                        <div className="w-10 h-10 bg-white/20 rounded-lg flex items-center justify-center backdrop-blur-sm">
-                            <Users className="w-5 h-5 text-white" />
-                        </div>
+                        <span className="flex items-center text-xs font-bold text-red-500 bg-red-50 px-2 py-1 rounded-full">
+                            <ArrowDownRight className="w-3 h-3 mr-1" /> 2.4%
+                        </span>
                     </div>
-                    <div className="flex items-center gap-1 text-sm font-medium text-green-100">
-                        <span>↘ -28.4%</span>
+                    <div>
+                        <p className="text-gray-500 text-sm font-medium mb-1">Novos Clientes</p>
+                        <h3 className="text-2xl font-extrabold text-gray-900">84</h3>
                     </div>
                 </div>
 
-                {/* Card 3 - Recompra (Azul) */}
-                <div className="bg-blue-500 rounded-2xl p-6 text-white shadow-lg relative overflow-hidden group hover:-translate-y-1 transition-all duration-300">
+                {/* Card 3 - Recompra */}
+                <div className="bg-white rounded-[2rem] p-6 shadow-sm border border-gray-100 hover:shadow-md transition-all duration-300 group">
                     <div className="flex justify-between items-start mb-4">
-                        <div>
-                            <p className="text-blue-100 text-sm font-medium mb-1">Taxa de Recompra</p>
-                            <h3 className="text-2xl font-bold">0%</h3>
+                        <div className="w-12 h-12 bg-blue-50 rounded-2xl flex items-center justify-center group-hover:bg-blue-100 transition-colors">
+                            <TrendingUp className="w-6 h-6 text-blue-600" />
                         </div>
-                        <div className="w-10 h-10 bg-white/20 rounded-lg flex items-center justify-center backdrop-blur-sm">
-                            <TrendingUp className="w-5 h-5 text-white" />
-                        </div>
+                        <span className="flex items-center text-xs font-bold text-emerald-600 bg-emerald-50 px-2 py-1 rounded-full">
+                            <ArrowUpRight className="w-3 h-3 mr-1" /> 4.2%
+                        </span>
                     </div>
-                    <div className="flex items-center gap-1 text-sm font-medium text-blue-100">
-                        <span>↗ +23.6%</span>
+                    <div>
+                        <p className="text-gray-500 text-sm font-medium mb-1">Taxa de Recompra</p>
+                        <h3 className="text-2xl font-extrabold text-gray-900">42%</h3>
                     </div>
                 </div>
 
-                {/* Card 4 - Ticket Médio (Roxo) */}
-                <div className="bg-purple-500 rounded-2xl p-6 text-white shadow-lg relative overflow-hidden group hover:-translate-y-1 transition-all duration-300">
+                {/* Card 4 - Ticket Médio */}
+                <div className="bg-white rounded-[2rem] p-6 shadow-sm border border-gray-100 hover:shadow-md transition-all duration-300 group">
                     <div className="flex justify-between items-start mb-4">
-                        <div>
-                            <p className="text-purple-100 text-sm font-medium mb-1">Valor Médio do Pedido</p>
-                            <h3 className="text-2xl font-bold">R$ 0.00</h3>
+                        <div className="w-12 h-12 bg-purple-50 rounded-2xl flex items-center justify-center group-hover:bg-purple-100 transition-colors">
+                            <ShoppingCart className="w-6 h-6 text-purple-600" />
                         </div>
-                        <div className="w-10 h-10 bg-white/20 rounded-lg flex items-center justify-center backdrop-blur-sm">
-                            <ShoppingCart className="w-5 h-5 text-white" />
-                        </div>
+                        <span className="flex items-center text-xs font-bold text-emerald-600 bg-emerald-50 px-2 py-1 rounded-full">
+                            <ArrowUpRight className="w-3 h-3 mr-1" /> R$ 12
+                        </span>
                     </div>
-                    <div className="flex items-center gap-1 text-sm font-medium text-purple-100">
-                        <span>↗ (+ R$ 124)</span>
+                    <div>
+                        <p className="text-gray-500 text-sm font-medium mb-1">Ticket Médio</p>
+                        <h3 className="text-2xl font-extrabold text-gray-900">R$ 145</h3>
                     </div>
                 </div>
 
-                {/* Card 5 - Conversão (Rosa) */}
-                <div className="bg-pink-500 rounded-2xl p-6 text-white shadow-lg relative overflow-hidden group hover:-translate-y-1 transition-all duration-300">
+                {/* Card 5 - Conversão */}
+                <div className="bg-white rounded-[2rem] p-6 shadow-sm border border-gray-100 hover:shadow-md transition-all duration-300 group">
                     <div className="flex justify-between items-start mb-4">
-                        <div>
-                            <p className="text-pink-100 text-sm font-medium mb-1">Taxa de Conversão</p>
-                            <h3 className="text-2xl font-bold">0.00%</h3>
+                        <div className="w-12 h-12 bg-pink-50 rounded-2xl flex items-center justify-center group-hover:bg-pink-100 transition-colors">
+                            <RefreshCcw className="w-6 h-6 text-pink-600" />
                         </div>
-                        <div className="w-10 h-10 bg-white/20 rounded-lg flex items-center justify-center backdrop-blur-sm">
-                            <RefreshCcw className="w-5 h-5 text-white" />
-                        </div>
+                        <span className="flex items-center text-xs font-bold text-red-500 bg-red-50 px-2 py-1 rounded-full">
+                            <ArrowDownRight className="w-3 h-3 mr-1" /> 1.2%
+                        </span>
                     </div>
-                    <div className="flex items-center gap-1 text-sm font-medium text-pink-100">
-                        <span>↘ -15.82%</span>
+                    <div>
+                        <p className="text-gray-500 text-sm font-medium mb-1">Conversão</p>
+                        <h3 className="text-2xl font-extrabold text-gray-900">3.2%</h3>
                     </div>
                 </div>
             </div>
@@ -153,26 +155,26 @@ export default function SellerDashboard() {
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
                 {/* Chart Section - 2/3 width */}
                 <div className="lg:col-span-2 space-y-8">
-                    <Card className="p-6 rounded-3xl shadow-sm border-gray-100">
+                    <Card className="p-8 rounded-[2.5rem] shadow-sm border-gray-100 bg-white">
                         <div className="flex items-center justify-between mb-8">
-                            <h3 className="text-lg font-bold text-gray-900">Resumo</h3>
+                            <h3 className="text-xl font-bold text-gray-900">Resumo de Vendas</h3>
                             <div className="flex items-center gap-4">
                                 <div className="flex items-center gap-2 text-sm">
-                                    <span className="w-3 h-3 rounded-full bg-blue-500"></span>
-                                    <span className="text-gray-600">Pedidos</span>
+                                    <span className="w-3 h-3 rounded-full bg-emerald-500"></span>
+                                    <span className="text-gray-600 font-medium">Receita</span>
                                 </div>
                                 <div className="flex items-center gap-2 text-sm">
-                                    <span className="w-3 h-3 rounded-full bg-green-500"></span>
-                                    <span className="text-gray-600">Receita</span>
+                                    <span className="w-3 h-3 rounded-full bg-blue-500"></span>
+                                    <span className="text-gray-600 font-medium">Pedidos</span>
                                 </div>
-                                <select className="bg-gray-50 border border-gray-200 text-gray-700 text-sm rounded-lg p-2 outline-none focus:ring-2 focus:ring-blue-100">
+                                <select className="bg-gray-50 border-none text-gray-900 text-sm font-semibold rounded-xl px-4 py-2 outline-none focus:ring-2 focus:ring-emerald-100 cursor-pointer hover:bg-gray-100 transition-colors">
                                     <option>Últimos 7 dias</option>
                                     <option>Últimos 30 dias</option>
                                 </select>
                             </div>
                         </div>
 
-                        <div className="h-[300px] w-full">
+                        <div className="h-[350px] w-full">
                             <ResponsiveContainer width="100%" height="100%">
                                 <AreaChart data={data} margin={{ top: 10, right: 0, left: -20, bottom: 0 }}>
                                     <defs>
@@ -181,27 +183,28 @@ export default function SellerDashboard() {
                                             <stop offset="95%" stopColor="#10B981" stopOpacity={0} />
                                         </linearGradient>
                                     </defs>
-                                    <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E5E7EB" />
+                                    <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#F3F4F6" />
                                     <XAxis
                                         dataKey="name"
                                         axisLine={false}
                                         tickLine={false}
-                                        tick={{ fill: '#9CA3AF', fontSize: 12 }}
-                                        dy={10}
+                                        tick={{ fill: '#9CA3AF', fontSize: 12, fontWeight: 500 }}
+                                        dy={15}
                                     />
                                     <YAxis
                                         axisLine={false}
                                         tickLine={false}
-                                        tick={{ fill: '#9CA3AF', fontSize: 12 }}
+                                        tick={{ fill: '#9CA3AF', fontSize: 12, fontWeight: 500 }}
                                     />
                                     <Tooltip
-                                        contentStyle={{ backgroundColor: '#fff', borderRadius: '12px', border: 'none', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)' }}
+                                        contentStyle={{ backgroundColor: '#fff', borderRadius: '16px', border: 'none', boxShadow: '0 10px 15px -3px rgb(0 0 0 / 0.1)', padding: '12px' }}
+                                        itemStyle={{ color: '#111827', fontWeight: 600 }}
                                     />
                                     <Area
                                         type="monotone"
                                         dataKey="total"
                                         stroke="#10B981"
-                                        strokeWidth={3}
+                                        strokeWidth={4}
                                         fillOpacity={1}
                                         fill="url(#colorTotal)"
                                     />
@@ -211,25 +214,30 @@ export default function SellerDashboard() {
                     </Card>
 
                     {/* Low Stock Alert */}
-                    <Card className="p-6 rounded-3xl shadow-sm border-gray-100">
-                        <div className="flex items-center justify-between mb-4">
-                            <div className="flex items-center gap-2 text-orange-500">
-                                <AlertTriangle className="w-5 h-5" />
-                                <h3 className="font-bold text-gray-900">Produtos com Estoque Baixo</h3>
+                    <Card className="p-8 rounded-[2.5rem] shadow-sm border-gray-100 bg-white">
+                        <div className="flex items-center justify-between mb-6">
+                            <div className="flex items-center gap-3">
+                                <div className="w-10 h-10 rounded-xl bg-red-50 flex items-center justify-center">
+                                    <AlertTriangle className="w-5 h-5 text-red-500" />
+                                </div>
+                                <h3 className="text-xl font-bold text-gray-900">Estoque Crítico</h3>
                             </div>
-                            <button className="text-sm text-blue-600 hover:text-blue-700 font-medium">Ver Todos</button>
+                            <button className="text-sm text-emerald-600 hover:text-emerald-700 font-bold hover:underline">Ver Todos</button>
                         </div>
 
                         <div className="space-y-4">
-                            <div className="flex items-center gap-4 bg-gray-50 p-3 rounded-xl">
-                                <div className="w-10 h-10 rounded-lg bg-white flex items-center justify-center text-xl shadow-sm">
+                            <div className="flex items-center gap-4 bg-gray-50/50 p-4 rounded-2xl border border-gray-100 hover:border-gray-200 transition-colors">
+                                <div className="w-12 h-12 rounded-xl bg-white flex items-center justify-center text-2xl shadow-sm border border-gray-50">
                                     🔌
                                 </div>
                                 <div className="flex-1">
-                                    <h4 className="text-sm font-semibold text-gray-900">Cabo V8 5A OR-C024/M</h4>
-                                    <p className="text-xs text-gray-500">R$ 7,00</p>
+                                    <h4 className="text-base font-bold text-gray-900">Cabo V8 5A OR-C024/M</h4>
+                                    <p className="text-sm text-gray-500">SKU: CB-001</p>
                                 </div>
-                                <Badge className="bg-red-500 hover:bg-red-600 border-none">0 un.</Badge>
+                                <div className="text-right">
+                                    <p className="text-sm font-semibold text-gray-900">R$ 7,00</p>
+                                    <Badge className="bg-red-100 text-red-700 hover:bg-red-200 border-none px-3 py-1 rounded-lg mt-1">0 un.</Badge>
+                                </div>
                             </div>
                         </div>
                     </Card>
@@ -237,50 +245,53 @@ export default function SellerDashboard() {
 
                 {/* Right Column - Top Products */}
                 <div className="space-y-8">
-                    <Card className="p-6 rounded-3xl shadow-sm border-gray-100 h-full">
-                        <div className="flex items-center justify-between mb-6">
-                            <h3 className="text-lg font-bold text-gray-900">Produtos Mais Vendidos</h3>
-                            <MoreHorizontal className="w-5 h-5 text-gray-400 cursor-pointer" />
+                    <Card className="p-8 rounded-[2.5rem] shadow-lg border-none bg-[#1B3326] text-white overflow-hidden relative">
+                        <div className="absolute top-0 right-0 p-12 opacity-5 pointer-events-none">
+                            <ShoppingCart className="w-64 h-64" />
+                        </div>
+                        <div className="flex items-center justify-between mb-8 relative z-10">
+                            <h3 className="text-xl font-bold">Top Produtos</h3>
+                            <button className="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center hover:bg-white/20 transition-colors">
+                                <MoreHorizontal className="w-5 h-5" />
+                            </button>
                         </div>
 
-                        <div className="space-y-6">
+                        <div className="space-y-6 relative z-10">
                             {topProducts.map((product, i) => (
-                                <div key={i} className="flex items-center gap-4 group cursor-pointer">
-                                    <div className="w-12 h-12 rounded-xl bg-gray-50 flex items-center justify-center text-2xl group-hover:scale-105 transition-transform">
+                                <div key={i} className="flex items-center gap-4 group cursor-pointer hover:bg-white/5 p-2 rounded-xl transition-all -mx-2">
+                                    <div className="w-12 h-12 rounded-2xl bg-white/10 flex items-center justify-center text-2xl group-hover:bg-white/20 transition-colors text-white">
                                         {product.image}
                                     </div>
-                                    <div className="flex-1">
-                                        <h4 className="text-sm font-medium text-gray-900 line-clamp-1 group-hover:text-blue-600 transition-colors">
+                                    <div className="flex-1 min-w-0">
+                                        <h4 className="text-sm font-semibold text-white truncate">
                                             {product.name}
                                         </h4>
-                                        <p className="text-xs text-gray-500">{product.sales} unidades</p>
+                                        <p className="text-xs text-emerald-200/70">{product.sales} vendas</p>
                                     </div>
                                     <div className="text-right">
-                                        <p className="text-sm font-bold text-green-600">R$ {product.revenue.toFixed(2)}</p>
-                                        <p className="text-[10px] text-gray-400">faturamento</p>
+                                        <p className="text-sm font-bold text-emerald-400">R$ {product.revenue.toFixed(2)}</p>
                                     </div>
                                 </div>
                             ))}
                         </div>
+
+                        <div className="mt-8 pt-6 border-t border-white/10 relative z-10">
+                            <button className="w-full py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-white font-bold transition-colors shadow-lg shadow-emerald-900/20">
+                                Ver Relatório Completo
+                            </button>
+                        </div>
                     </Card>
 
-                    {/* Stats secundarios (Receita Frete) - Opcional baseado na imagem, mas vou por */}
-                    <Card className="p-6 rounded-3xl shadow-sm border-gray-100">
+                    {/* Status Card */}
+                    <Card className="p-6 rounded-[2.5rem] shadow-sm border border-gray-100 bg-white">
                         <div className="flex items-center justify-between">
-                            <div>
-                                <h3 className="text-lg font-bold text-gray-900">Receita de Frete</h3>
-                                <p className="text-sm text-green-600 font-bold mt-1">Total: R$ 0.00</p>
+                            <h3 className="font-bold text-gray-900">Status da Loja</h3>
+                            <div className="flex items-center gap-2">
+                                <span className="w-2 h-2 rounded-full bg-green-500 animate-pulse"></span>
+                                <span className="text-xs font-bold text-green-600">ONLINE</span>
                             </div>
-                            <select className="bg-gray-50 border border-gray-200 text-gray-700 text-xs rounded-lg p-1 outline-none">
-                                <option>7 dias</option>
-                            </select>
                         </div>
-                        <div className="h-20 mt-4 flex items-end gap-1">
-                            {/* Mock tiny chart bars */}
-                            {[40, 60, 30, 80, 50, 90, 40].map((h, i) => (
-                                <div key={i} className="flex-1 bg-green-100 rounded-t-sm hover:bg-green-200 transition-colors" style={{ height: `${h}%` }}></div>
-                            ))}
-                        </div>
+                        <p className="text-sm text-gray-500 mt-2">Sua loja está visível para clientes.</p>
                     </Card>
                 </div>
             </div>
