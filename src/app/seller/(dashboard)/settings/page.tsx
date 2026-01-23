@@ -466,57 +466,98 @@ export default function StoreSettingsPage() {
                                 </div>
                             </div>
 
-                            <Separator />
-
-                            <div className="space-y-2">
+                            <div className="space-y-4">
                                 <Label>Logo da Loja</Label>
-                                <div className="flex items-center gap-4">
-                                    <div className="relative w-24 h-24 border rounded-lg overflow-hidden bg-gray-50">
+                                <div className="flex items-center gap-6 p-4 border rounded-xl bg-gray-50/50">
+                                    <div className="relative w-24 h-24 border-2 border-dashed border-gray-300 rounded-xl overflow-hidden bg-white flex items-center justify-center group hover:border-blue-500 transition-colors">
                                         {store.logo_url ? (
                                             <Image src={store.logo_url} alt="Logo" fill className="object-cover" />
                                         ) : (
-                                            <div className="flex items-center justify-center w-full h-full text-gray-400">Sem Logo</div>
+                                            <Store className="w-8 h-8 text-gray-300" />
                                         )}
                                     </div>
-                                    <div className="flex-1">
-                                        <Input type="file" accept="image/*" onChange={(e) => handleImageUpload(e, 'logo_url')} />
-                                        <p className="text-xs text-gray-500 mt-1">Recomendado: 500x500px</p>
+                                    <div className="flex-1 space-y-2">
+                                        <div className="flex items-center gap-3">
+                                            <Label
+                                                htmlFor="upload-logo"
+                                                className="cursor-pointer inline-flex items-center gap-2 px-4 py-2 bg-white border border-gray-200 rounded-lg font-medium text-sm text-gray-700 hover:bg-gray-50 hover:text-blue-600 transition-all shadow-sm active:scale-95"
+                                            >
+                                                <Upload className="w-4 h-4" />
+                                                Escolher Logo
+                                            </Label>
+                                            <Input
+                                                id="upload-logo"
+                                                type="file"
+                                                accept="image/png, image/jpeg, image/jpg, image/webp"
+                                                className="hidden"
+                                                onChange={(e) => handleImageUpload(e, 'logo_url')}
+                                            />
+                                        </div>
+                                        <p className="text-xs text-gray-500">Recomendado: 500x500px (JPG, PNG)</p>
                                     </div>
                                 </div>
                             </div>
 
-                            <div className="space-y-2">
+                            <div className="space-y-4">
                                 <Label>Banner da Loja</Label>
-                                <div className="flex items-center gap-4">
-                                    <div className="relative w-48 h-24 border rounded-lg overflow-hidden bg-gray-50">
+                                <div className="flex items-center gap-6 p-4 border rounded-xl bg-gray-50/50">
+                                    <div className="relative w-48 h-24 border-2 border-dashed border-gray-300 rounded-xl overflow-hidden bg-white flex items-center justify-center group hover:border-blue-500 transition-colors">
                                         {store.banner_url ? (
                                             <Image src={store.banner_url} alt="Banner" fill className="object-cover" />
                                         ) : (
-                                            <div className="flex items-center justify-center w-full h-full text-gray-400">Sem Banner</div>
+                                            <div className="text-xs text-gray-400 font-medium">Sem Banner</div>
                                         )}
                                     </div>
-                                    <div className="flex-1">
-                                        <Input type="file" accept="image/*" onChange={(e) => handleImageUpload(e, 'banner_url')} />
-                                        <p className="text-xs text-gray-500 mt-1">Recomendado: 1200x400px</p>
+                                    <div className="flex-1 space-y-2">
+                                        <div className="flex items-center gap-3">
+                                            <Label
+                                                htmlFor="upload-banner"
+                                                className="cursor-pointer inline-flex items-center gap-2 px-4 py-2 bg-white border border-gray-200 rounded-lg font-medium text-sm text-gray-700 hover:bg-gray-50 hover:text-blue-600 transition-all shadow-sm active:scale-95"
+                                            >
+                                                <Upload className="w-4 h-4" />
+                                                Escolher Banner
+                                            </Label>
+                                            <Input
+                                                id="upload-banner"
+                                                type="file"
+                                                accept="image/png, image/jpeg, image/jpg, image/webp"
+                                                className="hidden"
+                                                onChange={(e) => handleImageUpload(e, 'banner_url')}
+                                            />
+                                        </div>
+                                        <p className="text-xs text-gray-500">Recomendado: 1200x400px (JPG, PNG)</p>
                                     </div>
                                 </div>
                             </div>
 
-                            <div className="space-y-2">
+                            <div className="space-y-4">
                                 <Label>Logo para Marketplace (Quadrada)</Label>
-                                <div className="bg-blue-50 p-4 rounded-lg border border-blue-100 space-y-4">
-                                    <div className="flex items-center gap-4">
-                                        <div className="relative w-16 h-16 border rounded-lg overflow-hidden bg-white">
-                                            {store.marketplace_logo_url ? (
-                                                <Image src={store.marketplace_logo_url} alt="Mkt Logo" fill className="object-cover" />
-                                            ) : (
-                                                <div className="flex items-center justify-center w-full h-full text-gray-400 text-xs text-center">Mkt Logo</div>
-                                            )}
+                                <div className="flex items-center gap-6 p-4 border rounded-xl bg-blue-50/50 border-blue-100">
+                                    <div className="relative w-20 h-20 border-2 border-dashed border-blue-200 rounded-xl overflow-hidden bg-white flex items-center justify-center">
+                                        {store.marketplace_logo_url ? (
+                                            <Image src={store.marketplace_logo_url} alt="Mkt Logo" fill className="object-cover" />
+                                        ) : (
+                                            <Store className="w-6 h-6 text-blue-200" />
+                                        )}
+                                    </div>
+                                    <div className="flex-1 space-y-2">
+                                        <div className="flex items-center gap-3">
+                                            <Label
+                                                htmlFor="upload-mkt"
+                                                className="cursor-pointer inline-flex items-center gap-2 px-4 py-2 bg-white border border-blue-200 rounded-lg font-medium text-sm text-blue-700 hover:bg-blue-50 transition-all shadow-sm active:scale-95"
+                                            >
+                                                <Upload className="w-4 h-4" />
+                                                Escolher Logo Mkt
+                                            </Label>
+                                            <Input
+                                                id="upload-mkt"
+                                                type="file"
+                                                accept="image/png, image/jpeg, image/jpg, image/webp"
+                                                className="hidden"
+                                                onChange={(e) => handleImageUpload(e, 'marketplace_logo_url')}
+                                            />
                                         </div>
-                                        <div className="flex-1">
-                                            <Input type="file" accept="image/*" onChange={(e) => handleImageUpload(e, 'marketplace_logo_url')} />
-                                            <p className="text-xs text-blue-600 mt-1">Essa logo será exibida nos cards de lojas do marketplace</p>
-                                        </div>
+                                        <p className="text-xs text-blue-600">Usada nos cards de listagem (Exclusivo Marketplace)</p>
                                     </div>
                                 </div>
                             </div>
