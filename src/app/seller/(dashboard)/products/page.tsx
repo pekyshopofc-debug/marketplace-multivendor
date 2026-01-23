@@ -109,8 +109,26 @@ export default function ProductsPage() {
         }
     }
 
-    const handleUpdate = async (id: number, data: any) => {
+    const handleUpdate = async (id: number, data: any): Promise<void> => {
         try {
+            // Check if it's a Live Shop toggle
+            if ('is_live_shop' in data) {
+                const res = await fetch('/api/seller/live-shop/products', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ productId: id, isLiveShop: data.is_live_shop })
+                })
+
+                if (res.ok) {
+                    setProducts(products.map(p => p.id === id ? { ...p, ...data } : p))
+                    return
+                } else {
+                    const err = await res.json()
+                    throw new Error(err.error || 'Erro ao atualizar Live Shop')
+                }
+            }
+
+            // Normal update
             const res = await fetch(`/api/seller/products/${id}`, {
                 method: 'PATCH',
                 headers: { 'Content-Type': 'application/json' },
@@ -120,11 +138,12 @@ export default function ProductsPage() {
                 // Optimistic update or refetch
                 setProducts(products.map(p => p.id === id ? { ...p, ...data } : p))
             } else {
-                toast.error('Erro ao atualizar produto')
+                throw new Error('Erro ao atualizar produto')
             }
-        } catch (e) {
+        } catch (e: any) {
             console.error(e)
-            toast.error('Erro de conexão')
+            toast.error(e.message || 'Erro de conexão')
+            throw e // Re-throw to let child know it failed
         }
     }
 
