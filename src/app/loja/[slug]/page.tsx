@@ -2,12 +2,9 @@
 import { supabase } from '@/lib/db'
 import { notFound } from 'next/navigation'
 import Image from 'next/image'
-import { Clock, MessageCircle, ChevronLeft, Heart, Package } from 'lucide-react'
-import { Button } from '@/components/ui/button'
 import Link from 'next/link'
 import { StoreMobileNav } from '@/components/store/StoreMobileNav'
 import { StoreProductList } from '@/components/store/StoreProductList'
-import { CartDrawer } from '@/components/CartDrawer'
 import { StoreBannerCarousel } from '@/components/store/StoreBannerCarousel'
 
 export const dynamic = 'force-dynamic'
@@ -76,26 +73,9 @@ export default async function StorePage({ params }: { params: { slug: string } }
                         </span>
                     </Link>
 
-                    {/* Right: Actions (Favorites, Orders, Cart) */}
+                    {/* Right: Actions (Favorites, Orders, Cart) - REMOVED */}
                     <div className="flex items-center gap-1 sm:gap-3">
-                        <Button variant="ghost" size="icon" className="rounded-full text-gray-500 hover:text-red-500 hover:bg-red-50" asChild>
-                            <Link href="/favorites">
-                                <Heart className="w-6 h-6" />
-                            </Link>
-                        </Button>
-
-                        <Button variant="ghost" size="icon" className="rounded-full text-gray-500 hover:text-emerald-600 hover:bg-emerald-50" asChild>
-                            <Link href="/orders">
-                                <Package className="w-6 h-6" />
-                            </Link>
-                        </Button>
-
-                        <div className="w-px h-6 bg-gray-200 mx-1" />
-
-                        {/* Cart Drawer Trigger */}
-                        <div className="relative">
-                            <CartDrawer />
-                        </div>
+                        {/* Actions removed as per request */}
                     </div>
                 </div>
             </div>
