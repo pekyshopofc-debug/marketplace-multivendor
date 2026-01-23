@@ -16,6 +16,7 @@ import {
     SelectTrigger,
     SelectValue,
 } from "@/components/ui/select"
+import { SellerProductCard } from './SellerProductCard'
 
 export default function ProductsPage() {
     const [query, setQuery] = useState('')
@@ -108,9 +109,23 @@ export default function ProductsPage() {
         }
     }
 
-    const getCategoryName = (categoryId: number) => {
-        const cat = categories.find(c => c.id === categoryId)
-        return cat?.name || 'Sem categoria'
+    const handleUpdate = async (id: number, data: any) => {
+        try {
+            const res = await fetch(`/api/seller/products/${id}`, {
+                method: 'PATCH',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(data)
+            })
+            if (res.ok) {
+                // Optimistic update or refetch
+                setProducts(products.map(p => p.id === id ? { ...p, ...data } : p))
+            } else {
+                toast.error('Erro ao atualizar produto')
+            }
+        } catch (e) {
+            console.error(e)
+            toast.error('Erro de conexão')
+        }
     }
 
     return (
@@ -193,159 +208,22 @@ export default function ProductsPage() {
             {/* Products Count */}
             <p className="text-sm text-gray-500">Mostrando {filtered.length} de {products.length} produtos</p>
 
-            {/* Products List */}
-            <div className="space-y-3">
+            {/* Products List - New Grid Layout */}
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
                 {loading ? (
-                    <Card className="p-12 text-center text-gray-500">Carregando...</Card>
+                    <div className="col-span-full text-center py-12 text-gray-500">Carregando...</div>
                 ) : filtered.length === 0 ? (
-                    <Card className="p-12 text-center text-gray-500">Nenhum produto encontrado</Card>
+                    <div className="col-span-full text-center py-12 text-gray-500">Nenhum produto encontrado</div>
                 ) : (
                     filtered.map(product => (
-                        <Card key={product.id} className="p-4 hover:shadow-md transition-shadow">
-                            <div className="flex items-center gap-4">
-                                {/* Checkbox */}
-                                <Checkbox
-                                    checked={selectedIds.has(product.id)}
-                                    onCheckedChange={() => toggleSelect(product.id)}
-                                />
-
-                                {/* Product Image */}
-                                <div className="w-20 h-20 bg-gray-100 rounded-lg overflow-hidden flex-shrink-0 relative">
-                                    {(product.image || product.image_url) ? (
-                                        <Image
-                                            src={product.image || product.image_url}
-                                            alt={product.title || product.name}
-                                            fill
-                                            className="object-cover"
-                                        />
-                                    ) : (
-                                        <div className="w-full h-full flex items-center justify-center text-gray-400 text-xs">
-                                            Sem imagem
-                                        </div>
-                                    )}
-                                    {/* Badge */}
-                                    <div className="absolute top-1 left-1 bg-red-500 text-white text-[8px] px-1 rounded font-bold">
-                                        PIX2 MIDSECTION | PIX
-                                    </div>
-                                </div>
-
-                                {/* Product Info */}
-                                <div className="flex-1 min-w-0">
-                                    <h3 className="font-semibold text-gray-900 truncate">{product.title || product.name}</h3>
-                                    <div className="flex items-center gap-4 mt-2 text-sm text-gray-500">
-                                        <span className="flex items-center gap-1">
-                                            <Eye className="w-3 h-3" /> {product.views || 0} views
-                                        </span>
-                                        <span className="flex items-center gap-1">
-                                            <Clock className="w-3 h-3" /> {product.orders || 0} orders
-                                        </span>
-                                    </div>
-                                </div>
-
-                                {/* Price */}
-                                <div className="flex flex-col items-center px-3 border-l">
-                                    <span className="text-xs text-gray-400">Preço R$</span>
-                                    <Input
-                                        type="number"
-                                        value={product.price || 0}
-                                        className="w-20 h-8 text-center text-sm"
-                                        readOnly
-                                    />
-                                </div>
-
-                                {/* Discount PIX */}
-                                <div className="flex flex-col items-center px-3 border-l">
-                                    <span className="text-xs text-gray-400">Desconto PIX</span>
-                                    <div className="flex items-center gap-1">
-                                        <Input
-                                            type="number"
-                                            value={product.pix_discount || 0}
-                                            className="w-14 h-8 text-center text-sm"
-                                            readOnly
-                                        />
-                                        <span className="text-gray-400">%</span>
-                                    </div>
-                                </div>
-
-                                {/* Stock */}
-                                <div className="flex flex-col items-center px-3 border-l">
-                                    <span className="text-xs text-gray-400">Estoque</span>
-                                    <Input
-                                        type="number"
-                                        value={product.stock || 0}
-                                        className="w-16 h-8 text-center text-sm"
-                                        readOnly
-                                    />
-                                </div>
-
-                                {/* Category */}
-                                <div className="flex flex-col items-center px-3 border-l min-w-[120px]">
-                                    <span className="text-xs text-gray-400">Categoria</span>
-                                    <Select defaultValue={product.category_id?.toString() || ''}>
-                                        <SelectTrigger className="w-full h-8 text-sm">
-                                            <SelectValue placeholder="Selecione..." />
-                                        </SelectTrigger>
-                                        <SelectContent>
-                                            {categories.map(cat => (
-                                                <SelectItem key={cat.id} value={cat.id.toString()}>{cat.name}</SelectItem>
-                                            ))}
-                                        </SelectContent>
-                                    </Select>
-                                </div>
-
-                                {/* Actions */}
-                                <div className="flex items-center gap-2 pl-4 border-l">
-                                    <Button
-                                        size="sm"
-                                        className={`text-xs px-3 ${product.is_live_shop ? 'bg-green-600 hover:bg-green-700' : 'bg-gray-200 hover:bg-gray-300 text-gray-800'}`}
-                                        onClick={async () => {
-                                            try {
-                                                const res = await fetch('/api/seller/live-shop/products', {
-                                                    method: 'POST',
-                                                    headers: { 'Content-Type': 'application/json' },
-                                                    body: JSON.stringify({ productId: product.id, isLiveShop: !product.is_live_shop })
-                                                })
-                                                if (res.ok) {
-                                                    toast.success(product.is_live_shop ? 'Removido da Live' : 'Adicionado à Live')
-                                                    fetchProducts()
-                                                }
-                                            } catch (e) {
-                                                toast.error('Erro ao atualizar')
-                                            }
-                                        }}
-                                    >
-                                        <Radio className={`w-3 h-3 mr-1 ${product.is_live_shop ? 'animate-pulse' : ''}`} />
-                                        Live Shop
-                                    </Button>
-                                    <Button
-                                        size="sm"
-                                        variant="secondary"
-                                        className="text-xs px-3"
-                                    >
-                                        <X className="w-3 h-3 mr-1" />
-                                        Cancelar
-                                    </Button>
-                                    <Button
-                                        size="sm"
-                                        variant="outline"
-                                        className="text-xs px-3"
-                                        onClick={() => handleEdit(product)}
-                                    >
-                                        <Settings className="w-3 h-3 mr-1" />
-                                        Configurar
-                                    </Button>
-                                    <Button
-                                        size="sm"
-                                        variant="destructive"
-                                        className="text-xs px-3"
-                                        onClick={() => handleDelete(product.id)}
-                                    >
-                                        <Trash2 className="w-3 h-3 mr-1" />
-                                        Excluir
-                                    </Button>
-                                </div>
-                            </div>
-                        </Card>
+                        <SellerProductCard
+                            key={product.id}
+                            product={product}
+                            categories={categories}
+                            onEdit={handleEdit}
+                            onDelete={handleDelete}
+                            onUpdate={handleUpdate}
+                        />
                     ))
                 )}
             </div>
