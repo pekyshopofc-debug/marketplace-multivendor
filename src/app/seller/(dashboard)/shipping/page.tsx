@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useEffect } from 'react'
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
+import { Card, CardContent } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -9,7 +9,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Switch } from '@/components/ui/switch'
 import { Separator } from '@/components/ui/separator'
 import { toast } from 'sonner'
-import { Truck, MapPin, Box, Save, Info } from 'lucide-react'
+import { Truck, MapPin, Box, Save, Info, Package, ArrowRight } from 'lucide-react'
 
 interface ShippingSettings {
     local_delivery_active: boolean
@@ -86,133 +86,146 @@ export default function ShippingPage() {
         }
     }
 
-    if (loading) return <div className="p-8 text-center">Carregando...</div>
+    if (loading) return (
+        <div className="flex items-center justify-center min-h-[60vh] text-gray-400 animate-pulse">
+            <Truck className="w-8 h-8 mr-2" /> Carregando...
+        </div>
+    )
 
     return (
-        <div className="space-y-6">
-            <div className="flex items-center justify-between">
+        <div className="space-y-8 max-w-[1400px] mx-auto pb-12">
+            {/* Header */}
+            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                 <div>
-                    <h1 className="text-3xl font-extrabold text-gray-900 tracking-tight">Entregas</h1>
-                    <p className="text-sm text-gray-500 mt-1">Gerencie como seus produtos chegam aos clientes</p>
+                    <h1 className="text-4xl font-extrabold text-[#1a1a1a] tracking-tight">Entregas</h1>
+                    <p className="text-lg text-gray-500 mt-2">Gerencie a logística e o alcance dos seus produtos</p>
                 </div>
-                <Button onClick={handleSave} disabled={saving} className="gap-2 bg-blue-600 hover:bg-blue-700">
-                    <Save className="w-4 h-4" />
-                    {saving ? 'Salvando...' : 'Salvar Configurações'}
+                <Button
+                    onClick={handleSave}
+                    disabled={saving}
+                    className="h-12 px-8 rounded-2xl bg-[#57BCA5] hover:bg-[#4aa892] text-white shadow-lg hover:shadow-xl transition-all hover:-translate-y-0.5 font-bold"
+                >
+                    {saving ? 'Salvando...' : 'Salvar Alterações'}
                 </Button>
             </div>
 
-            <Tabs defaultValue="local" className="space-y-6">
-                <TabsList className="bg-white border p-1 rounded-xl h-auto w-full justify-start">
-                    <TabsTrigger value="local" className="flex-1 data-[state=active]:bg-blue-50 data-[state=active]:text-blue-600 py-3 rounded-lg gap-2">
-                        <MapPin className="w-4 h-4" /> Entrega Local (Motoboy/Uber)
+            <Tabs defaultValue="local" className="space-y-8">
+                <TabsList className="bg-transparent p-0 gap-4 flex-wrap justify-start h-auto w-full">
+                    <TabsTrigger
+                        value="local"
+                        className="flex-1 max-w-[200px] bg-white data-[state=active]:bg-[#1a1a1a] data-[state=active]:text-white text-gray-500 py-4 rounded-2xl shadow-sm border border-gray-100 transition-all data-[state=active]:scale-105 data-[state=active]:shadow-lg gap-2"
+                    >
+                        <MapPin className="w-5 h-5" /> Entrega Local
                     </TabsTrigger>
-                    <TabsTrigger value="nacional" className="flex-1 data-[state=active]:bg-blue-50 data-[state=active]:text-blue-600 py-3 rounded-lg gap-2">
-                        <Box className="w-4 h-4" /> Entrega Nacional (Correios/Transp.)
+                    <TabsTrigger
+                        value="nacional"
+                        className="flex-1 max-w-[200px] bg-white data-[state=active]:bg-[#1a1a1a] data-[state=active]:text-white text-gray-500 py-4 rounded-2xl shadow-sm border border-gray-100 transition-all data-[state=active]:scale-105 data-[state=active]:shadow-lg gap-2"
+                    >
+                        <Truck className="w-5 h-5" /> Entrega Nacional
                     </TabsTrigger>
                 </TabsList>
 
                 {/* Tab: Entrega Local */}
                 <TabsContent value="local">
-                    <Card>
-                        <CardHeader>
-                            <CardTitle className="flex items-center gap-2">
-                                <Truck className="w-5 h-5 text-blue-600" />
-                                Configuração de Entrega Local (Por KM)
-                            </CardTitle>
-                            <CardDescription>
-                                Configure o valor base e o adicional por quilômetro para cobrir custos de Motoboy ou Uber Flash.
-                            </CardDescription>
-                        </CardHeader>
-                        <CardContent className="space-y-6">
-                            <div className="flex items-center justify-between p-4 bg-gray-50 rounded-lg border">
-                                <div>
-                                    <h3 className="font-semibold text-gray-900">Ativar Entrega Local</h3>
-                                    <p className="text-sm text-gray-500">Habilitar cálculo por distância (KM) para clientes da mesma cidade.</p>
+                    <Card className="border-none shadow-xl bg-white/50 backdrop-blur rounded-[2.5rem] overflow-hidden">
+                        <div className="bg-gradient-to-r from-blue-50 to-indigo-50 p-8 md:p-10 border-b border-blue-100/50">
+                            <div className="flex items-start gap-4">
+                                <div className="p-4 bg-white rounded-2xl shadow-sm text-blue-600">
+                                    <MapPin className="w-8 h-8" />
+                                </div>
+                                <div className="space-y-1">
+                                    <h2 className="text-2xl font-bold text-blue-900">Entrega Local (Raio X)</h2>
+                                    <p className="text-blue-700/80 max-w-2xl text-lg">
+                                        Configure entregas rápidas via Motoboy ou motorista próprio para clientes na sua cidade ou região próxima.
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <CardContent className="p-8 md:p-10 space-y-10 bg-white">
+                            {/* Activation Toggle */}
+                            <div className="flex items-center justify-between p-6 bg-gray-50 rounded-[1.5rem] border border-gray-100">
+                                <div className="space-y-1">
+                                    <h3 className="font-bold text-lg text-gray-900">Ativar Entrega Local</h3>
+                                    <p className="text-gray-500">Habilitar cálculo automático baseado na distância (Google Maps)</p>
                                 </div>
                                 <Switch
                                     checked={settings.local_delivery_active}
                                     onCheckedChange={(checked) => setSettings({ ...settings, local_delivery_active: checked })}
+                                    className="data-[state=checked]:bg-[#57BCA5] scale-125"
                                 />
                             </div>
 
-                            <div className={`space-y-6 transition-opacity ${settings.local_delivery_active ? 'opacity-100' : 'opacity-40 pointer-events-none'}`}>
+                            <div className={`space-y-10 transition-all duration-500 ${settings.local_delivery_active ? 'opacity-100 translate-y-0' : 'opacity-40 translate-y-2 pointer-events-none grayscale'}`}>
 
-                                <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                                    <div className="space-y-2">
-                                        <Label>Taxa Mínima (R$)</Label>
-                                        <div className="relative">
-                                            <span className="absolute left-3 top-2.5 text-gray-500">R$</span>
+                                <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+                                    <div className="space-y-3">
+                                        <Label className="text-base font-semibold text-gray-700 pl-1">Taxa Mínima</Label>
+                                        <div className="relative group">
+                                            <span className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 font-medium group-focus-within:text-[#57BCA5] transition-colors">R$</span>
                                             <Input
                                                 type="number"
                                                 step="0.01"
-                                                className="pl-10"
+                                                className="pl-12 h-14 rounded-2xl bg-gray-50 border-gray-200 focus:bg-white focus:border-[#57BCA5] focus:ring-4 focus:ring-[#57BCA5]/10 transition-all text-lg font-medium shadow-sm"
                                                 value={settings.local_base_price || ''}
                                                 onChange={(e) => setSettings({ ...settings, local_base_price: Number(e.target.value) })}
+                                                placeholder="0.00"
                                             />
                                         </div>
-                                        <p className="text-xs text-gray-500">Valor inicial da corrida.</p>
+                                        <p className="text-sm text-gray-500 pl-1">Valor fixo de partida da entrega</p>
                                     </div>
 
-                                    <div className="space-y-2">
-                                        <Label>KM Incluso (Raio Base)</Label>
-                                        <div className="relative">
+                                    <div className="space-y-3">
+                                        <Label className="text-base font-semibold text-gray-700 pl-1">Raio Base</Label>
+                                        <div className="relative group">
                                             <Input
                                                 type="number"
                                                 step="0.1"
-                                                className="pr-10"
+                                                className="pr-12 h-14 rounded-2xl bg-gray-50 border-gray-200 focus:bg-white focus:border-[#57BCA5] focus:ring-4 focus:ring-[#57BCA5]/10 transition-all text-lg font-medium shadow-sm"
                                                 value={settings.local_base_km || ''}
                                                 onChange={(e) => setSettings({ ...settings, local_base_km: Number(e.target.value) })}
+                                                placeholder="0"
                                             />
-                                            <span className="absolute right-3 top-2.5 text-gray-500">KM</span>
+                                            <span className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 font-medium group-focus-within:text-[#57BCA5] transition-colors">KM</span>
                                         </div>
-                                        <p className="text-xs text-gray-500">Distância coberta pela taxa mínima.</p>
+                                        <p className="text-sm text-gray-500 pl-1">Distância inclusa na taxa mínima</p>
                                     </div>
 
-                                    <div className="space-y-2">
-                                        <Label>Preço por KM Extra (R$)</Label>
-                                        <div className="relative">
-                                            <span className="absolute left-3 top-2.5 text-gray-500">R$</span>
+                                    <div className="space-y-3">
+                                        <Label className="text-base font-semibold text-gray-700 pl-1">Preço por KM Extra</Label>
+                                        <div className="relative group">
+                                            <span className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 font-medium group-focus-within:text-[#57BCA5] transition-colors">R$</span>
                                             <Input
                                                 type="number"
                                                 step="0.01"
-                                                className="pl-10"
+                                                className="pl-12 h-14 rounded-2xl bg-gray-50 border-gray-200 focus:bg-white focus:border-[#57BCA5] focus:ring-4 focus:ring-[#57BCA5]/10 transition-all text-lg font-medium shadow-sm"
                                                 value={settings.local_price_per_km || ''}
                                                 onChange={(e) => setSettings({ ...settings, local_price_per_km: Number(e.target.value) })}
+                                                placeholder="0.00"
                                             />
                                         </div>
-                                        <p className="text-xs text-gray-500">Valor cobrado por KM excedente.</p>
+                                        <p className="text-sm text-gray-500 pl-1">Valor somado a cada novo KM</p>
                                     </div>
                                 </div>
 
-                                <Separator />
+                                <Separator className="bg-gray-100" />
 
-                                <div className="space-y-2">
-                                    <Label>Frete Grátis acima de (R$)</Label>
-                                    <div className="relative">
-                                        <span className="absolute left-3 top-2.5 text-gray-500">R$</span>
-                                        <Input
-                                            type="number"
-                                            step="0.01"
-                                            className="pl-10"
-                                            value={settings.free_shipping_threshold || ''}
-                                            onChange={(e) => setSettings({ ...settings, free_shipping_threshold: e.target.value ? Number(e.target.value) : null })}
-                                            placeholder="Opcional"
-                                        />
+                                <div className="bg-gradient-to-br from-blue-50 to-indigo-50 p-8 rounded-[2rem] border border-blue-100 relative overflow-hidden">
+                                    <div className="absolute top-0 right-0 p-8 opacity-10">
+                                        <Truck className="w-32 h-32 text-blue-600" />
                                     </div>
-                                    <p className="text-xs text-gray-500">Deixe em branco para cobrar frete sempre.</p>
-                                </div>
-
-                                <div className="bg-blue-50 p-4 rounded-lg flex gap-3 text-blue-700 text-sm">
-                                    <Info className="w-5 h-5 flex-shrink-0" />
-                                    <div>
-                                        <p className="font-semibold mb-1">Simulação:</p>
-                                        <p>
-                                            Se a Taxa Mínima for <strong>R$ {settings.local_base_price}</strong> até <strong>{settings.local_base_km} KM</strong> e KM Extra for <strong>R$ {settings.local_price_per_km}</strong>:
-                                        </p>
-                                        <ul className="list-disc ml-4 mt-1">
-                                            <li>Uma entrega de {settings.local_base_km}km custará R$ {settings.local_base_price.toFixed(2)}.</li>
-                                            <li>Uma entrega de {settings.local_base_km + 5}km custará R$ {(settings.local_base_price + (5 * settings.local_price_per_km)).toFixed(2)}.</li>
-                                        </ul>
+                                    <div className="relative z-10 flex gap-6">
+                                        <div className="hidden md:flex bg-white w-12 h-12 rounded-full items-center justify-center text-blue-600 shadow-sm flex-shrink-0">
+                                            <Info className="w-6 h-6" />
+                                        </div>
+                                        <div className="space-y-3">
+                                            <h4 className="text-xl font-bold text-blue-900">Como funciona o cálculo?</h4>
+                                            <p className="text-blue-800/80 leading-relaxed max-w-2xl">
+                                                O sistema calcula a distância entre sua loja e o cliente. Se for até <strong>{settings.local_base_km || 0} km</strong>, cobra <strong>R$ {settings.local_base_price?.toFixed(2) || '0.00'}</strong>.
+                                                <br />
+                                                Se passar disso, cobraremos a taxa mínima + <strong>R$ {settings.local_price_per_km?.toFixed(2) || '0.00'}</strong> por cada quilômetro adicional.
+                                            </p>
+                                        </div>
                                     </div>
                                 </div>
                             </div>
@@ -222,73 +235,86 @@ export default function ShippingPage() {
 
                 {/* Tab: Entrega Nacional */}
                 <TabsContent value="nacional">
-                    <Card>
-                        <CardHeader>
-                            <CardTitle className="flex items-center gap-2">
-                                <Box className="w-5 h-5 text-purple-600" />
-                                Integração com Melhor Envio
-                            </CardTitle>
-                            <CardDescription>
-                                Conecte sua conta do Melhor Envio para oferecer frete calculado (Correios, Jadlog, Azul Cargo, etc).
-                            </CardDescription>
-                        </CardHeader>
-                        <CardContent className="space-y-6">
-                            <div className="flex items-center justify-between p-4 bg-gray-50 rounded-lg border">
-                                <div>
-                                    <h3 className="font-semibold text-gray-900">Ativar Integração Nacional</h3>
-                                    <p className="text-sm text-gray-500">Permitir cálculo de frete para todo o Brasil.</p>
+                    <Card className="border-none shadow-xl bg-white/50 backdrop-blur rounded-[2.5rem] overflow-hidden">
+                        <div className="bg-gradient-to-r from-purple-50 to-fuchsia-50 p-8 md:p-10 border-b border-purple-100/50">
+                            <div className="flex items-start gap-4">
+                                <div className="p-4 bg-white rounded-2xl shadow-sm text-purple-600">
+                                    <Box className="w-8 h-8" />
+                                </div>
+                                <div className="space-y-1">
+                                    <h2 className="text-2xl font-bold text-purple-900">Integração Melhor Envio</h2>
+                                    <p className="text-purple-700/80 max-w-2xl text-lg">
+                                        Conecte-se com Correios, Jadlog, Azul Cargo e Latam Cargo para enviar seus produtos para todo o Brasil.
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <CardContent className="p-8 md:p-10 space-y-10 bg-white">
+                            {/* Activation Toggle */}
+                            <div className="flex items-center justify-between p-6 bg-gray-50 rounded-[1.5rem] border border-gray-100">
+                                <div className="space-y-1">
+                                    <h3 className="font-bold text-lg text-gray-900">Ativar Integração Nacional</h3>
+                                    <p className="text-gray-500">Permitir envios via transportadoras parceiras</p>
                                 </div>
                                 <Switch
                                     checked={settings.national_delivery_active}
                                     onCheckedChange={(checked) => setSettings({ ...settings, national_delivery_active: checked })}
+                                    className="data-[state=checked]:bg-[#57BCA5] scale-125"
                                 />
                             </div>
 
-                            <div className={`space-y-6 transition-opacity ${settings.national_delivery_active ? 'opacity-100' : 'opacity-40 pointer-events-none'}`}>
-                                <div className="space-y-2">
-                                    <Label>Token de API (Melhor Envio)</Label>
-                                    <Input
-                                        type="password"
-                                        value={settings.melhor_envio_token || ''}
-                                        onChange={(e) => setSettings({ ...settings, melhor_envio_token: e.target.value })}
-                                        placeholder="Cole seu token aqui"
-                                    />
-                                    <p className="text-xs text-gray-500">
-                                        Você pode gerar este token no painel do Melhor Envio em "Integrações".
+                            <div className={`space-y-8 transition-all duration-500 ${settings.national_delivery_active ? 'opacity-100 translate-y-0' : 'opacity-40 translate-y-2 pointer-events-none grayscale'}`}>
+                                <div className="space-y-3">
+                                    <Label className="text-base font-semibold text-gray-700 pl-1">Token de Integração</Label>
+                                    <div className="relative group">
+                                        <Input
+                                            type="password"
+                                            className="pr-4 pl-4 h-14 rounded-2xl bg-gray-50 border-gray-200 focus:bg-white focus:border-[#57BCA5] focus:ring-4 focus:ring-[#57BCA5]/10 transition-all text-lg font-medium shadow-sm font-mono"
+                                            value={settings.melhor_envio_token || ''}
+                                            onChange={(e) => setSettings({ ...settings, melhor_envio_token: e.target.value })}
+                                            placeholder="eyJ0eXAiOiJKV1QiLCJhbGciOiJSUzI1NiJ9..."
+                                        />
+                                    </div>
+                                    <p className="text-sm text-gray-500 pl-1 flex items-center gap-1">
+                                        Gerado no painel do Melhor Envio em <span className="font-mono bg-gray-100 px-1 rounded text-xs">Integrações API</span>
                                     </p>
                                 </div>
 
-                                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                                    <div className="space-y-2">
-                                        <Label>E-mail de Cadastro</Label>
+                                <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                                    <div className="space-y-3">
+                                        <Label className="text-base font-semibold text-gray-700 pl-1">E-mail da Conta</Label>
                                         <Input
+                                            className="h-14 rounded-2xl bg-gray-50 border-gray-200 focus:bg-white focus:border-[#57BCA5] focus:ring-4 focus:ring-[#57BCA5]/10 transition-all text-lg font-medium shadow-sm"
                                             value={settings.melhor_envio_email || ''}
                                             onChange={(e) => setSettings({ ...settings, melhor_envio_email: e.target.value })}
-                                            placeholder="seu@email.com"
+                                            placeholder="seuemail@loja.com"
                                         />
                                     </div>
-                                    <div className="space-y-2">
-                                        <Label>Nome da Aplicação (Opcional)</Label>
+                                    <div className="space-y-3">
+                                        <Label className="text-base font-semibold text-gray-700 pl-1">Nome da Aplicação</Label>
                                         <Input
+                                            className="h-14 rounded-2xl bg-gray-50 border-gray-200 focus:bg-white focus:border-[#57BCA5] focus:ring-4 focus:ring-[#57BCA5]/10 transition-all text-lg font-medium shadow-sm"
                                             value={settings.melhor_envio_app_name || ''}
                                             onChange={(e) => setSettings({ ...settings, melhor_envio_app_name: e.target.value })}
-                                            placeholder="Minha Loja App"
+                                            placeholder="Ex: Minha Loja 01"
                                         />
                                     </div>
                                 </div>
 
-                                <div className="flex items-center justify-between pt-4 border-t">
-                                    <div className="flex items-center gap-2">
-                                        <Label>Modo Sandbox (Testes)</Label>
+                                <div className="flex items-center justify-between p-6 bg-amber-50 rounded-[1.5rem] border border-amber-100/50">
+                                    <div className="space-y-1">
+                                        <h3 className="font-bold text-lg text-amber-900">Modo Sandbox (Testes)</h3>
+                                        <p className="text-amber-700/80">
+                                            Ative para simular fretes sem gerar etiquetas reais ou cobranças.
+                                        </p>
                                     </div>
                                     <Switch
                                         checked={settings.melhor_envio_sandbox}
                                         onCheckedChange={(checked) => setSettings({ ...settings, melhor_envio_sandbox: checked })}
+                                        className="data-[state=checked]:bg-amber-500"
                                     />
                                 </div>
-                                <p className="text-xs text-gray-500 -mt-2">
-                                    Ative o modo Sandbox para testar sem cobrar fretes reais. Desative quando for para produção.
-                                </p>
                             </div>
                         </CardContent>
                     </Card>
