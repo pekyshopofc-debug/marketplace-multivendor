@@ -34,7 +34,7 @@ export function SellerProductCard({ product, categories, onEdit, onDelete, onUpd
     const [price, setPrice] = useState(product.price)
     const [stock, setStock] = useState(product.stock)
     const [pixDiscount, setPixDiscount] = useState(product.pix_discount || 0)
-    const [categoryId, setCategoryId] = useState(product.category_id?.toString())
+    const [categoryId, setCategoryId] = useState(product.category_id?.toString() || '')
     const [loading, setLoading] = useState(false)
 
     // Helper to handle updates on blur/change
@@ -165,7 +165,7 @@ export function SellerProductCard({ product, categories, onEdit, onDelete, onUpd
                         "flex-1 h-8 text-[10px] px-0 font-medium rounded-lg transition-all",
                         product.is_live_shop
                             ? "bg-emerald-500 hover:bg-emerald-600 text-white"
-                            : "bg-emerald-500/90 hover:bg-emerald-600 text-white"
+                            : "bg-gray-100 hover:bg-gray-200 text-gray-600 hover:text-gray-900"
                     )}
                     onClick={toggleLiveShop}
                     disabled={loading}

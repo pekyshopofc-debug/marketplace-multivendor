@@ -123,7 +123,7 @@ export function StoreProductCard({ product }: StoreProductCardProps) {
                             slug: product.slug,
                             price: product.price,
                             image_url: imageUrl || '',
-                            store_name: product.store_id ? 'Loja' : undefined
+                            store_name: product.store_id ? 'Loja' : ''
                         })
                     }}
                     className="absolute top-2 right-2 md:top-3 md:right-3 w-7 h-7 md:w-8 md:h-8 rounded-full bg-white/80 backdrop-blur text-gray-400 hover:text-red-500 flex items-center justify-center shadow-sm hover:shadow-md transition-all z-10 hover:scale-110 group/heart"
