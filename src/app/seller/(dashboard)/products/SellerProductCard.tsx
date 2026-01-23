@@ -174,14 +174,7 @@ export function SellerProductCard({ product, categories, onEdit, onDelete, onUpd
                     Live Shop
                 </Button>
 
-                <Button
-                    size="sm"
-                    className="flex-1 h-8 text-[10px] px-0 font-medium rounded-lg bg-[#EAB308] hover:bg-[#CA8A04] text-white border-none"
-                    disabled={loading}
-                >
-                    <X className="w-3 h-3 mr-1" />
-                    Cancelar
-                </Button>
+
 
                 <Button
                     size="sm"
