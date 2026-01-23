@@ -9,7 +9,7 @@ export default function SellerLayout({
     children: React.ReactNode
 }) {
     return (
-        <div className="min-h-screen bg-gray-50/50">
+        <div className="min-h-screen bg-[#FDFDFD]">
             <SellerSidebar />
 
             <main className="ml-64 min-h-screen">

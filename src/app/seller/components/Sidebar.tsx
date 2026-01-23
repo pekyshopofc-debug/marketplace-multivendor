@@ -48,15 +48,15 @@ export default function SellerSidebar() {
     const pathname = usePathname()
 
     return (
-        <aside className="w-64 bg-white border-r h-screen fixed left-0 top-0 overflow-y-auto flex flex-col z-50">
+        <aside className="w-64 bg-[#1B3326] border-r border-[#2E4F3E] h-screen fixed left-0 top-0 overflow-y-auto flex flex-col z-50 shadow-xl">
             <div className="p-6">
-                <div className="flex items-center gap-2 mb-8">
-                    <div className="w-10 h-10 bg-primary/10 rounded-xl flex items-center justify-center">
-                        <Store className="w-6 h-6 text-primary" />
+                <div className="flex items-center gap-3 mb-8">
+                    <div className="w-10 h-10 bg-gradient-to-br from-emerald-500 to-emerald-700 rounded-xl flex items-center justify-center shadow-lg shadow-emerald-900/50">
+                        <Store className="w-6 h-6 text-white" />
                     </div>
                     <div>
-                        <h1 className="font-bold text-lg text-gray-900 leading-none">SaaS Store</h1>
-                        <p className="text-xs text-gray-500 mt-1">Painel Lojista</p>
+                        <h1 className="font-bold text-lg text-white font-heading leading-none tracking-tight">PekyShop</h1>
+                        <p className="text-xs text-emerald-200/80 mt-1 font-medium tracking-wide">Painel Lojista</p>
                     </div>
                 </div>
 
@@ -69,25 +69,28 @@ export default function SellerSidebar() {
                             <Link
                                 key={item.href}
                                 href={item.href}
-                                className={`flex items-center gap-3 px-4 py-3 rounded-xl transition-all text-sm font-medium ${isActive
-                                    ? 'bg-blue-600 text-white shadow-lg shadow-blue-200'
-                                    : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900'
+                                className={`flex items-center gap-3 px-4 py-3 rounded-xl transition-all text-sm font-medium relative overflow-hidden group ${isActive
+                                    ? 'bg-gradient-to-r from-emerald-600/20 to-emerald-600/5 text-white shadow-inner border border-emerald-500/20'
+                                    : 'text-emerald-100/70 hover:bg-white/5 hover:text-white'
                                     }`}
                             >
-                                <Icon className={`w-5 h-5 ${isActive ? 'text-white' : 'text-gray-500'}`} />
-                                {item.label}
+                                {isActive && (
+                                    <div className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-8 bg-amber-400 rounded-r-full shadow-[0_0_10px_rgba(251,191,36,0.5)]" />
+                                )}
+                                <Icon className={`w-5 h-5 transition-colors ${isActive ? 'text-amber-400' : 'text-emerald-500/80 group-hover:text-amber-400'}`} />
+                                <span className={isActive ? 'translate-x-1' : 'group-hover:translate-x-1 transition-transform'}>{item.label}</span>
                             </Link>
                         )
                     })}
                 </nav>
             </div>
 
-            <div className="mt-auto p-6 border-t space-y-2">
+            <div className="mt-auto p-6 border-t border-[#2E4F3E]/50 space-y-2 bg-[#15291E]">
                 <Link
                     href="/"
-                    className="flex items-center gap-3 px-4 py-3 text-gray-600 hover:text-blue-600 hover:bg-blue-50 w-full rounded-xl transition-colors text-sm font-medium"
+                    className="flex items-center gap-3 px-4 py-3 text-emerald-200/70 hover:text-white hover:bg-white/5 w-full rounded-xl transition-colors text-sm font-medium"
                 >
-                    <ArrowLeft className="w-5 h-5" />
+                    <ArrowLeft className="w-5 h-5 group-hover:-translate-x-1 transition-transform" />
                     Voltar à Vitrine
                 </Link>
 
@@ -96,7 +99,7 @@ export default function SellerSidebar() {
                         await fetch('/api/auth/logout', { method: 'POST' })
                         window.location.href = '/login'
                     }}
-                    className="flex items-center gap-3 px-4 py-3 text-gray-600 hover:text-red-600 hover:bg-red-50 w-full rounded-xl transition-colors text-sm font-medium"
+                    className="flex items-center gap-3 px-4 py-3 text-red-300/70 hover:text-red-200 hover:bg-red-500/10 w-full rounded-xl transition-colors text-sm font-medium"
                 >
                     <LogOut className="w-5 h-5" />
                     Sair

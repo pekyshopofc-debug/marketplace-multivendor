@@ -56,54 +56,56 @@ export default async function AdminLayout({
   }
 
   return (
-    <div className="flex h-screen bg-gray-50">
+    <div className="flex h-screen bg-[#FDFDFD]">
       {/* Sidebar */}
-      <aside className="w-64 bg-white border-r border-gray-200 flex flex-col">
+      {/* Sidebar - Dark Forest Theme */}
+      <aside className="w-64 bg-[#1B3326] border-r border-[#2E4F3E] flex flex-col shadow-xl z-20">
         <div className="flex flex-col h-full">
           {/* Logo */}
-          <div className="p-6 border-b border-gray-200">
-            <div className="flex items-center space-x-2">
-              <div className="w-8 h-8 bg-primary rounded-lg flex items-center justify-center">
-                <Store className="w-5 h-5 text-primary-foreground" />
+          <div className="p-6 border-b border-[#2E4F3E]/50">
+            <div className="flex items-center space-x-3">
+              <div className="w-10 h-10 bg-gradient-to-br from-emerald-500 to-emerald-700 rounded-xl flex items-center justify-center shadow-lg shadow-emerald-900/50">
+                <Store className="w-6 h-6 text-white" />
               </div>
               <div>
-                <h1 className="text-lg font-bold text-gray-900">SaaS Store</h1>
-                <p className="text-xs text-gray-500">Painel Admin</p>
+                <h1 className="text-lg font-bold text-white font-heading tracking-tight">PekyShop</h1>
+                <p className="text-xs text-emerald-200/80 font-medium tracking-wide">Command Center</p>
               </div>
             </div>
           </div>
 
           {/* Menu */}
-          <nav className="flex-1 p-4 space-y-1 overflow-y-auto">
+          <nav className="flex-1 p-4 space-y-1.5 overflow-y-auto custom-scrollbar">
             {menuItems.map((item) => (
               <Link
                 key={item.href}
                 href={item.href}
-                className="flex items-center space-x-3 px-3 py-2.5 text-gray-700 rounded-lg hover:bg-secondary/20 hover:text-primary transition-all duration-200 text-sm"
+                className="group flex items-center space-x-3 px-3 py-3 text-emerald-100/70 rounded-xl hover:bg-white/5 hover:text-white transition-all duration-200 text-sm font-medium relative overflow-hidden"
               >
-                <item.icon className="w-5 h-5" />
-                <span className="font-medium">{item.label}</span>
+                <div className="absolute left-0 top-0 bottom-0 w-1 bg-amber-400 opacity-0 group-hover:opacity-100 transition-opacity rounded-r-full" />
+                <item.icon className="w-5 h-5 group-hover:text-amber-400 transition-colors" />
+                <span className="group-hover:translate-x-1 transition-transform">{item.label}</span>
               </Link>
             ))}
           </nav>
 
           {/* Footer */}
-          <div className="p-4 border-t border-gray-200 space-y-1">
+          <div className="p-4 border-t border-[#2E4F3E]/50 space-y-2 bg-[#15291E]">
             <Link
               href="/admin/faq"
-              className="flex items-center space-x-3 px-3 py-2.5 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors text-sm"
+              className="flex items-center space-x-3 px-3 py-2.5 text-emerald-200/60 rounded-lg hover:bg-white/5 hover:text-white transition-colors text-sm"
             >
               <HelpCircle className="w-5 h-5" />
-              <span className="font-medium">Mosow SaaS FAQ</span>
+              <span className="font-medium">Ajuda & Suporte</span>
             </Link>
 
             <form action={handleLogout}>
               <button
                 type="submit"
-                className="w-full flex items-center space-x-3 px-3 py-2.5 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors text-sm"
+                className="w-full flex items-center space-x-3 px-3 py-2.5 text-red-300/80 rounded-lg hover:bg-red-500/10 hover:text-red-200 transition-colors text-sm"
               >
                 <LogOut className="w-5 h-5" />
-                <span className="font-medium">Sair</span>
+                <span className="font-medium">Desconectar</span>
               </button>
             </form>
           </div>

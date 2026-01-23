@@ -1,7 +1,7 @@
 {
     "name": "PekyShop",
     "short_name": "PekyShop",
-    "description": "O Marketplace do Centro-Oeste - Conectando Histórias, Mudando Destinos",
+    "description": "A Vitrine Digital do Centro-Oeste - Conectando Histórias, Mudando Destinos",
     "start_url": "/",
     "display": "standalone",
     "background_color": "#F5F0E6",

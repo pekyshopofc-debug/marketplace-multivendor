@@ -61,9 +61,9 @@ export default async function AdminDashboardPage() {
       change: '+12% este mês',
       changePositive: true,
       icon: Users,
-      color: 'bg-primary',
-      lightColor: 'bg-primary/10',
-      iconColor: 'text-primary',
+      color: 'bg-emerald-600',
+      lightColor: 'bg-emerald-50',
+      iconColor: 'text-emerald-700',
     },
     {
       title: 'Lojas Ativas',
@@ -71,9 +71,9 @@ export default async function AdminDashboardPage() {
       change: '+8% este mês',
       changePositive: true,
       icon: Store,
-      color: 'bg-purple-500',
-      lightColor: 'bg-purple-50',
-      iconColor: 'text-purple-600',
+      color: 'bg-teal-600',
+      lightColor: 'bg-teal-50',
+      iconColor: 'text-teal-700',
     },
     {
       title: 'Total de Pedidos',
@@ -81,9 +81,9 @@ export default async function AdminDashboardPage() {
       change: '+15% este mês',
       changePositive: true,
       icon: ShoppingCart,
-      color: 'bg-green-500',
-      lightColor: 'bg-green-50',
-      iconColor: 'text-green-600',
+      color: 'bg-slate-600',
+      lightColor: 'bg-slate-50',
+      iconColor: 'text-slate-700',
     },
     {
       title: 'Receita Total',
@@ -91,9 +91,9 @@ export default async function AdminDashboardPage() {
       change: '+23% este mês',
       changePositive: true,
       icon: DollarSign,
-      color: 'bg-orange-500',
-      lightColor: 'bg-orange-50',
-      iconColor: 'text-orange-600',
+      color: 'bg-amber-500',
+      lightColor: 'bg-amber-50',
+      iconColor: 'text-amber-700',
     },
     {
       title: 'MRR (Receita Mensal)',
@@ -101,9 +101,9 @@ export default async function AdminDashboardPage() {
       change: '4 assinaturas ativas',
       changePositive: true,
       icon: TrendingUp,
-      color: 'bg-orange-500',
-      lightColor: 'bg-orange-50',
-      iconColor: 'text-orange-600',
+      color: 'bg-amber-600',
+      lightColor: 'bg-amber-50',
+      iconColor: 'text-amber-800',
     },
     {
       title: 'Novos Cadastros (30d)',
@@ -111,9 +111,9 @@ export default async function AdminDashboardPage() {
       change: '',
       changePositive: true,
       icon: Activity,
-      color: 'bg-cyan-500',
-      lightColor: 'bg-cyan-50',
-      iconColor: 'text-cyan-600',
+      color: 'bg-emerald-500',
+      lightColor: 'bg-emerald-50',
+      iconColor: 'text-emerald-600',
     },
     {
       title: 'Ticket Médio',
@@ -121,9 +121,9 @@ export default async function AdminDashboardPage() {
       change: '',
       changePositive: true,
       icon: Receipt,
-      color: 'bg-pink-500',
-      lightColor: 'bg-pink-50',
-      iconColor: 'text-pink-600',
+      color: 'bg-slate-500',
+      lightColor: 'bg-slate-50',
+      iconColor: 'text-slate-600',
     },
     {
       title: 'Total de Produtos',
@@ -131,9 +131,9 @@ export default async function AdminDashboardPage() {
       change: '',
       changePositive: true,
       icon: Package,
-      color: 'bg-indigo-500',
-      lightColor: 'bg-indigo-50',
-      iconColor: 'text-indigo-600',
+      color: 'bg-teal-500',
+      lightColor: 'bg-teal-50',
+      iconColor: 'text-teal-600',
     },
   ]
 
@@ -142,7 +142,7 @@ export default async function AdminDashboardPage() {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-bold text-gray-900">Dashboard Administrativo</h1>
+          <h1 className="text-3xl font-bold text-gray-900 font-heading">Dashboard Administrativo</h1>
           <p className="text-gray-500 mt-1">Visão geral da plataforma e métricas principais</p>
         </div>
         <div className="flex items-center space-x-2">
