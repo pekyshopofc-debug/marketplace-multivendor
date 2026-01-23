@@ -28,7 +28,7 @@ test.describe('Smoke Test - Seller Dashboard', () => {
             throw new Error('Login falhou: Email ou senha incorretos');
         } catch (e) {
             // Ignore timeout error (means no error message appeared)
-            if (e.message.includes('Login falhou')) throw e;
+            if ((e as Error).message?.includes('Login falhou')) throw e;
         }
 
         // 4. Validar redirecionamento e Dashboard

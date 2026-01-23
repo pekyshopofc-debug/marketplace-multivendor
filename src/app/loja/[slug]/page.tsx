@@ -2,11 +2,13 @@
 import { supabase } from '@/lib/db'
 import { notFound } from 'next/navigation'
 import Image from 'next/image'
-import { Clock, MessageCircle, ChevronLeft } from 'lucide-react'
+import { Clock, MessageCircle, ChevronLeft, Heart, Package } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import Link from 'next/link'
 import { StoreMobileNav } from '@/components/store/StoreMobileNav'
 import { StoreProductList } from '@/components/store/StoreProductList'
+import { CartDrawer } from '@/components/CartDrawer'
+import { StoreBannerCarousel } from '@/components/store/StoreBannerCarousel'
 
 export const dynamic = 'force-dynamic'
 export const revalidate = 0
@@ -61,55 +63,46 @@ export default async function StorePage({ params }: { params: { slug: string } }
         <div className="min-h-screen bg-[#F8F9FA] pb-24 md:pb-0">
             {/* Header Section - Minimalist */}
             {/* Header Section - Slim & Minimalist */}
-            <div className="bg-white/80 backdrop-blur-md sticky top-0 z-30 border-b border-gray-100 shadow-sm transition-all">
-                <div className="container mx-auto px-4 h-16 flex items-center justify-between">
-                    {/* Back to PekyShop (Pulsing Logo) */}
-                    <Link href="/" className="group flex items-center gap-2 px-3 py-1.5 rounded-full hover:bg-gray-50 transition-colors">
-                        <div className="relative w-8 h-8">
-                            <span className="absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-20 animate-ping duration-[3000ms]"></span>
-                            <div className="relative w-8 h-8 rounded-full bg-white shadow-sm border border-gray-100 flex items-center justify-center overflow-hidden">
-                                <Image src="/logo-pekyshop.png" alt="PekyShop" fill className="object-contain p-1" />
-                            </div>
+            {/* Header Section - Action Rich */}
+            <div className="bg-white/90 backdrop-blur-md sticky top-0 z-30 border-b border-gray-100 shadow-sm transition-all">
+                <div className="container mx-auto px-4 h-20 flex items-center justify-between">
+                    {/* Left: Big PekyShop Logo (Back to Home) */}
+                    <Link href="/" className="group flex items-center gap-2 hover:opacity-80 transition-opacity">
+                        <div className="relative w-12 h-12">
+                            <Image src="/logo-pekyshop.png" alt="PekyShop" fill className="object-contain" />
                         </div>
-                        <span className="font-medium text-sm text-gray-500 group-hover:text-emerald-700 transition-colors hidden sm:block">
-                            Voltar para PekyShop
+                        <span className="font-heading font-bold text-xl text-[#1B3326] tracking-tight hidden sm:block">
+                            PekyShop
                         </span>
                     </Link>
 
-                    {/* Store Name (Center/Left) */}
-                    <div className="flex items-center gap-3">
-                        <div className="relative w-10 h-10 rounded-full border border-gray-100 overflow-hidden shadow-sm">
-                            {store.logo_url ? (
-                                <Image src={store.logo_url} alt={store.name} fill className="object-cover" />
-                            ) : (
-                                <div className="w-full h-full bg-gray-100 flex items-center justify-center text-gray-400 font-bold">
-                                    {store.name.charAt(0)}
-                                </div>
-                            )}
-                        </div>
-                        <div className="flex flex-col">
-                            <h1 className="text-sm font-bold text-gray-900 leading-tight">{store.name}</h1>
-                            <div className="flex items-center gap-1 text-[10px] text-green-600 font-medium bg-green-50 px-1.5 py-0.5 rounded-full w-fit">
-                                <Clock className="w-3 h-3" />
-                                <span>{store.delivery_estimate || '30-45 min'}</span>
-                            </div>
-                        </div>
-                    </div>
+                    {/* Right: Actions (Favorites, Orders, Cart) */}
+                    <div className="flex items-center gap-1 sm:gap-3">
+                        <Button variant="ghost" size="icon" className="rounded-full text-gray-500 hover:text-red-500 hover:bg-red-50" asChild>
+                            <Link href="/favorites">
+                                <Heart className="w-6 h-6" />
+                            </Link>
+                        </Button>
 
-                    {/* Social/Actions */}
-                    <div className="flex items-center gap-2">
-                        {store.whatsapp && (
-                            <a
-                                href={`https://wa.me/55${store.whatsapp.replace(/\D/g, '')}`}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="w-9 h-9 flex items-center justify-center bg-emerald-50 text-emerald-600 rounded-full hover:bg-emerald-100 transition-colors"
-                            >
-                                <MessageCircle className="w-5 h-5" />
-                            </a>
-                        )}
+                        <Button variant="ghost" size="icon" className="rounded-full text-gray-500 hover:text-emerald-600 hover:bg-emerald-50" asChild>
+                            <Link href="/orders">
+                                <Package className="w-6 h-6" />
+                            </Link>
+                        </Button>
+
+                        <div className="w-px h-6 bg-gray-200 mx-1" />
+
+                        {/* Cart Drawer Trigger */}
+                        <div className="relative">
+                            <CartDrawer />
+                        </div>
                     </div>
                 </div>
+            </div>
+
+            {/* Banner Carousel Section */}
+            <div className="container mx-auto px-4 mt-6 mb-8">
+                <StoreBannerCarousel storeId={store.id} />
             </div>
 
             {/* Products Section */}
