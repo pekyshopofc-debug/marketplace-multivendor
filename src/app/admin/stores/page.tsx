@@ -83,221 +83,173 @@ export default function StoresPage() {
     }
 
     return (
-        <div className="space-y-6">
+        <div className="space-y-8 animate-in fade-in duration-700">
             {/* Header */}
-            <div>
-                <h1 className="text-3xl font-bold text-gray-900">Gerenciar Lojistas</h1>
-                <p className="text-gray-500 mt-1">Controle e administre todos os lojistas da plataforma</p>
-            </div>
-
-            {/* Search Bar */}
-            <div className="relative">
-                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
-                <Input
-                    placeholder="Buscar por nome ou email..."
-                    value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
-                    className="pl-10 h-12"
-                />
+            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div>
+                    <h1 className="text-4xl font-extrabold tracking-tight text-[#1a1a1a]">
+                        Gerenciar <span className="text-[#57BCA5]">Lojistas</span>
+                    </h1>
+                    <p className="text-gray-500 mt-2 text-lg">Controle e administração central de toda a base de vendedores</p>
+                </div>
+                <div className="flex items-center gap-3">
+                    <div className="relative group">
+                        <Search className="absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5 group-focus-within:text-[#57BCA5] transition-colors" />
+                        <Input
+                            placeholder="Buscar lojista ou email..."
+                            value={searchQuery}
+                            onChange={(e) => setSearchQuery(e.target.value)}
+                            className="pl-12 h-14 w-[300px] rounded-2xl bg-white border-gray-100 shadow-sm focus:ring-[#57BCA5] transition-all"
+                        />
+                    </div>
+                </div>
             </div>
 
             {/* Stats Cards */}
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <Card className="p-6">
-                    <div className="flex items-center justify-between">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                {[
+                    { title: 'Total de Lojistas', value: stats.total, icon: Users, color: 'text-blue-600', bg: 'bg-blue-50' },
+                    { title: 'Lojistas Ativos', value: stats.active, icon: CheckCircle2, color: 'text-[#57BCA5]', bg: 'bg-emerald-50' },
+                    { title: 'Suspensos', value: stats.suspended, icon: Ban, color: 'text-red-600', bg: 'bg-red-50' },
+                ].map((stat, i) => (
+                    <div key={i} className="bg-white p-8 rounded-[2rem] shadow-sm border border-gray-100 flex items-center justify-between hover:shadow-md transition-all">
                         <div>
-                            <p className="text-sm text-gray-600">Total de Lojistas</p>
-                            <p className="text-3xl font-bold mt-1">{stats.total}</p>
+                            <p className="text-sm font-bold text-gray-500 uppercase tracking-widest">{stat.title}</p>
+                            <p className={`text-4xl font-black mt-2 ${stat.color}`}>{stat.value}</p>
                         </div>
-                        <div className="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center">
-                            <Users className="w-6 h-6 text-blue-600" />
+                        <div className={`w-16 h-16 ${stat.bg} rounded-2xl flex items-center justify-center`}>
+                            <stat.icon className={`w-8 h-8 ${stat.color}`} />
                         </div>
                     </div>
-                </Card>
-
-                <Card className="p-6">
-                    <div className="flex items-center justify-between">
-                        <div>
-                            <p className="text-sm text-gray-600">Lojistas Ativos</p>
-                            <p className="text-3xl font-bold mt-1 text-green-600">{stats.active}</p>
-                        </div>
-                        <div className="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center">
-                            <CheckCircle2 className="w-6 h-6 text-green-600" />
-                        </div>
-                    </div>
-                </Card>
-
-                <Card className="p-6">
-                    <div className="flex items-center justify-between">
-                        <div>
-                            <p className="text-sm text-gray-600">Suspensos</p>
-                            <p className="text-3xl font-bold mt-1 text-red-600">{stats.suspended}</p>
-                        </div>
-                        <div className="w-12 h-12 bg-red-100 rounded-full flex items-center justify-center">
-                            <Ban className="w-6 h-6 text-red-600" />
-                        </div>
-                    </div>
-                </Card>
+                ))}
             </div>
 
-            {/* Stores List */}
-            <Card className="overflow-hidden">
-                <div className="p-6 border-b">
-                    <h2 className="text-xl font-semibold">Lista de Lojistas</h2>
+            {/* Stores List Container */}
+            <div className="bg-white/70 backdrop-blur-xl rounded-[2.5rem] p-8 shadow-xl border border-white/20">
+                <div className="flex items-center justify-between mb-8">
+                    <h2 className="text-2xl font-bold text-gray-900 flex items-center gap-3">
+                        <div className="w-2 h-8 bg-[#57BCA5] rounded-full" />
+                        Lista de Parceiros
+                    </h2>
                 </div>
-                <div className="overflow-x-auto">
-                    <table className="w-full">
-                        <thead className="bg-gray-50">
-                            <tr>
-                                <th className="text-left py-3 px-6 text-xs font-medium text-gray-500 uppercase tracking-wider">
-                                    Lojista
-                                </th>
-                                <th className="text-left py-3 px-6 text-xs font-medium text-gray-500 uppercase tracking-wider">
-                                    Contato
-                                </th>
-                                <th className="text-left py-3 px-6 text-xs font-medium text-gray-500 uppercase tracking-wider">
-                                    WhatsApp Loja
-                                </th>
-                                <th className="text-left py-3 px-6 text-xs font-medium text-gray-500 uppercase tracking-wider">
-                                    Plano Ativo
-                                </th>
-                                <th className="text-left py-3 px-6 text-xs font-medium text-gray-500 uppercase tracking-wider">
-                                    Status
-                                </th>
-                                <th className="text-left py-3 px-6 text-xs font-medium text-gray-500 uppercase tracking-wider">
-                                    Entregas
-                                </th>
-                                <th className="text-left py-3 px-6 text-xs font-medium text-gray-500 uppercase tracking-wider">
-                                    Cadastro
-                                </th>
-                                <th className="text-left py-3 px-6 text-xs font-medium text-gray-500 uppercase tracking-wider">
-                                    Ações
-                                </th>
-                            </tr>
-                        </thead>
-                        <tbody className="bg-white divide-y divide-gray-200">
-                            {filteredStores.map((store) => (
-                                <tr key={store.id} className="hover:bg-gray-50">
-                                    <td className="py-4 px-6">
-                                        <div className="flex items-center space-x-3">
-                                            <div className={`w-10 h-10 rounded-full ${getAvatarColor(store.owner_name || 'U')} flex items-center justify-center text-white font-semibold`}>
-                                                {getInitials(store.owner_name || 'Usuario')}
-                                            </div>
-                                            <div>
-                                                <div className="font-medium text-gray-900">{store.owner_name}</div>
-                                                <div className="text-sm text-gray-500">Loja: {store.name}</div>
-                                            </div>
-                                        </div>
-                                    </td>
-                                    <td className="py-4 px-6">
-                                        <div className="flex items-center text-gray-600 text-sm">
-                                            <svg className="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
-                                            </svg>
-                                            {store.owner_email}
-                                        </div>
-                                    </td>
-                                    <td className="py-4 px-6">
-                                        {store.phone ? (
-                                            <div className="flex items-center text-gray-600 text-sm">
-                                                <svg className="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
-                                                </svg>
-                                                {store.phone}
-                                            </div>
-                                        ) : (
-                                            <span className="text-sm text-gray-400">Não cadastrado</span>
-                                        )}
-                                    </td>
-                                    <td className="py-4 px-6">
-                                        <div className="space-y-1">
-                                            <Badge className={
-                                                store.plan_name === 'Anual' ? 'bg-green-100 text-green-800' :
-                                                    store.plan_name === 'Mensal' ? 'bg-yellow-100 text-yellow-800' :
-                                                        'bg-blue-100 text-blue-800'
-                                            }>
-                                                {store.plan_name || 'ANUAL'}
-                                            </Badge>
-                                            {store.plan_expires && (
-                                                <div className="text-xs text-gray-500">
-                                                    Expira: {new Date(store.plan_expires).toLocaleDateString('pt-BR')}
-                                                </div>
-                                            )}
-                                        </div>
-                                    </td>
-                                    <td className="py-4 px-6">
-                                        <Badge className={
-                                            store.status === 'active' ? 'bg-green-100 text-green-800 border-green-200' :
-                                                store.status === 'suspended' ? 'bg-red-100 text-red-800 border-red-200' :
-                                                    'bg-gray-100 text-gray-800 border-gray-200'
-                                        }>
-                                            <div className="w-2 h-2 rounded-full bg-current mr-1.5" />
-                                            {store.status === 'active' ? 'Ativo' : store.status === 'suspended' ? 'Suspenso' : 'Pendente'}
-                                        </Badge>
-                                    </td>
-                                    <td className="py-4 px-6">
-                                        <Badge className="bg-green-100 text-green-700 border-green-200">
-                                            <CheckCircle2 className="w-3 h-3 mr-1" />
-                                            Ativo
-                                        </Badge>
-                                    </td>
-                                    <td className="py-4 px-6 text-sm text-gray-600">
-                                        {new Date(store.created_at).toLocaleDateString('pt-BR')}
-                                    </td>
-                                    <td className="py-4 px-6">
-                                        {store.status === 'pending_approval' ? (
-                                            <Button
-                                                size="sm"
-                                                className="bg-green-600 hover:bg-green-700"
-                                                onClick={() => {
-                                                    setSelectedStore({ id: store.id, name: store.name })
-                                                    setActivateDialogOpen(true)
-                                                }}
-                                            >
-                                                <PlayCircle className="w-4 h-4 mr-2" />
-                                                Ativar Loja
-                                            </Button>
-                                        ) : (
-                                            <DropdownMenu>
-                                                <DropdownMenuTrigger asChild>
-                                                    <Button variant="outline" size="sm" className="h-8">
-                                                        Ações
-                                                        <ChevronDown className="w-3 h-3 ml-1" />
-                                                    </Button>
-                                                </DropdownMenuTrigger>
-                                                <DropdownMenuContent align="end">
-                                                    <DropdownMenuItem>
-                                                        <ExternalLink className="w-4 h-4 mr-2" />
-                                                        Acessar Loja
-                                                    </DropdownMenuItem>
-                                                    <DropdownMenuItem>
-                                                        Editar
-                                                    </DropdownMenuItem>
-                                                    {store.status === 'active' ? (
-                                                        <DropdownMenuItem className="text-red-600">
-                                                            Suspender
-                                                        </DropdownMenuItem>
-                                                    ) : (
-                                                        <DropdownMenuItem className="text-green-600">
-                                                            Reativar
-                                                        </DropdownMenuItem>
-                                                    )}
-                                                </DropdownMenuContent>
-                                            </DropdownMenu>
-                                        )}
-                                    </td>
-                                </tr>
-                            ))}
-                        </tbody>
-                    </table>
 
-                    {filteredStores.length === 0 && (
-                        <div className="text-center py-12 text-gray-500">
-                            {searchQuery ? 'Nenhum lojista encontrado para a busca' : 'Nenhum lojista cadastrado ainda'}
-                        </div>
-                    )}
+                <div className="overflow-hidden rounded-[1.5rem] border border-gray-50">
+                    <div className="overflow-x-auto">
+                        <table className="w-full">
+                            <thead>
+                                <tr className="bg-gray-50/50">
+                                    <th className="text-left py-5 px-6 text-xs font-black text-gray-400 uppercase tracking-widest">Loja / Proprietário</th>
+                                    <th className="text-left py-5 px-6 text-xs font-black text-gray-400 uppercase tracking-widest">E-mail</th>
+                                    <th className="text-left py-5 px-6 text-xs font-black text-gray-400 uppercase tracking-widest">Plano</th>
+                                    <th className="text-left py-5 px-6 text-xs font-black text-gray-400 uppercase tracking-widest">Status</th>
+                                    <th className="text-left py-5 px-6 text-xs font-black text-gray-400 uppercase tracking-widest text-right">Ações</th>
+                                </tr>
+                            </thead>
+                            <tbody className="divide-y divide-gray-50">
+                                {filteredStores.map((store) => (
+                                    <tr key={store.id} className="hover:bg-gray-50/50 transition-colors group">
+                                        <td className="py-5 px-6">
+                                            <div className="flex items-center gap-4">
+                                                <div className={`w-12 h-12 rounded-2xl ${getAvatarColor(store.owner_name || 'U')} flex items-center justify-center text-white text-lg font-black shadow-lg`}>
+                                                    {getInitials(store.owner_name || 'Usuario')}
+                                                </div>
+                                                <div>
+                                                    <div className="font-bold text-gray-900">{store.owner_name}</div>
+                                                    <div className="text-sm text-[#57BCA5] font-semibold">{store.name}</div>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td className="py-5 px-6">
+                                            <div className="text-sm font-medium text-gray-600">{store.owner_email}</div>
+                                            <div className="text-[10px] text-gray-400 mt-1 uppercase tracking-tighter">Desde {new Date(store.created_at).toLocaleDateString('pt-BR')}</div>
+                                        </td>
+                                        <td className="py-5 px-6">
+                                            <div className="flex flex-col gap-1">
+                                                <span className={`inline-flex items-center px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-widest ${store.plan_name === 'Anual' ? 'bg-indigo-50 text-indigo-600' :
+                                                    store.plan_name === 'Mensal' ? 'bg-amber-50 text-amber-600' :
+                                                        'bg-slate-50 text-slate-600'
+                                                    }`}>
+                                                    {store.plan_name || 'GRATUITO'}
+                                                </span>
+                                                {store.plan_expires && (
+                                                    <span className="text-[10px] text-gray-400 font-medium ml-1">
+                                                        Exp: {new Date(store.plan_expires).toLocaleDateString('pt-BR')}
+                                                    </span>
+                                                )}
+                                            </div>
+                                        </td>
+                                        <td className="py-5 px-6">
+                                            <span className={`inline-flex items-center px-4 py-1.5 rounded-xl text-xs font-bold ${store.status === 'active' ? 'bg-emerald-50 text-emerald-600' :
+                                                store.status === 'suspended' ? 'bg-red-50 text-red-600' :
+                                                    'bg-amber-50 text-amber-600'
+                                                }`}>
+                                                <div className={`w-2 h-2 rounded-full mr-2 ${store.status === 'active' ? 'bg-emerald-500' :
+                                                    store.status === 'suspended' ? 'bg-red-500' :
+                                                        'bg-amber-500'
+                                                    }`} />
+                                                {store.status === 'active' ? 'Ativo' : store.status === 'suspended' ? 'Suspenso' : 'Pendente'}
+                                            </span>
+                                        </td>
+                                        <td className="py-5 px-6 text-right">
+                                            {store.status === 'pending_approval' ? (
+                                                <Button
+                                                    size="sm"
+                                                    className="bg-[#57BCA5] hover:bg-[#45a48e] text-white rounded-xl font-bold shadow-lg shadow-[#57BCA5]/20 px-6"
+                                                    onClick={() => {
+                                                        setSelectedStore({ id: store.id, name: store.name })
+                                                        setActivateDialogOpen(true)
+                                                    }}
+                                                >
+                                                    <PlayCircle className="w-4 h-4 mr-2" />
+                                                    Ativar
+                                                </Button>
+                                            ) : (
+                                                <DropdownMenu>
+                                                    <DropdownMenuTrigger asChild>
+                                                        <Button variant="ghost" size="icon" className="h-10 w-10 rounded-xl hover:bg-gray-100">
+                                                            <ChevronDown className="w-5 h-5 text-gray-400" />
+                                                        </Button>
+                                                    </DropdownMenuTrigger>
+                                                    <DropdownMenuContent align="end" className="rounded-2xl border-gray-100 shadow-xl p-2 w-48">
+                                                        <DropdownMenuItem className="rounded-xl font-semibold gap-3 text-gray-600 focus:text-[#57BCA5] focus:bg-emerald-50">
+                                                            <ExternalLink className="w-4 h-4" />
+                                                            Acessar Loja
+                                                        </DropdownMenuItem>
+                                                        <DropdownMenuItem className="rounded-xl font-semibold gap-3 text-gray-600">
+                                                            Editar Perfil
+                                                        </DropdownMenuItem>
+                                                        {store.status === 'active' ? (
+                                                            <DropdownMenuItem className="rounded-xl font-semibold gap-3 text-red-600 focus:bg-red-50 focus:text-red-700">
+                                                                Suspender Acesso
+                                                            </DropdownMenuItem>
+                                                        ) : (
+                                                            <DropdownMenuItem className="rounded-xl font-semibold gap-3 text-emerald-600 focus:bg-emerald-50 focus:text-emerald-700">
+                                                                Reativar Loja
+                                                            </DropdownMenuItem>
+                                                        )}
+                                                    </DropdownMenuContent>
+                                                </DropdownMenu>
+                                            )}
+                                        </td>
+                                    </tr>
+                                ))}
+                            </tbody>
+                        </table>
+
+                        {filteredStores.length === 0 && (
+                            <div className="text-center py-20">
+                                <div className="bg-gray-50 w-20 h-20 rounded-full flex items-center justify-center mx-auto mb-6">
+                                    <Search className="w-10 h-10 text-gray-300" />
+                                </div>
+                                <h3 className="text-xl font-bold text-gray-900">Nenhum resultado</h3>
+                                <p className="text-gray-500 mt-2">
+                                    {searchQuery ? `Não encontramos lojistas para "${searchQuery}"` : 'A base de lojistas está vazia no momento.'}
+                                </p>
+                            </div>
+                        )}
+                    </div>
                 </div>
-            </Card>
+            </div>
 
             {/* Activation Dialog */}
             {selectedStore && (

@@ -14,17 +14,39 @@ CREATE TABLE IF NOT EXISTS product_reviews (
 ALTER TABLE product_reviews ENABLE ROW LEVEL SECURITY;
 
 -- Policies
-CREATE POLICY "Public reviews are viewable by everyone" 
-ON product_reviews FOR SELECT 
-USING (true);
+DO $$
+BEGIN
+    IF NOT EXISTS (
+        SELECT 1 FROM pg_policies 
+        WHERE tablename = 'product_reviews' 
+        AND policyname = 'Public reviews are viewable by everyone'
+    ) THEN
+        CREATE POLICY "Public reviews are viewable by everyone" 
+        ON product_reviews FOR SELECT 
+        USING (true);
+    END IF;
 
-CREATE POLICY "Users can create reviews" 
-ON product_reviews FOR INSERT 
-WITH CHECK (auth.uid()::text = user_id);
+    IF NOT EXISTS (
+        SELECT 1 FROM pg_policies 
+        WHERE tablename = 'product_reviews' 
+        AND policyname = 'Users can create reviews'
+    ) THEN
+        CREATE POLICY "Users can create reviews" 
+        ON product_reviews FOR INSERT 
+        WITH CHECK (auth.uid()::text = user_id);
+    END IF;
 
-CREATE POLICY "Users can delete their own reviews" 
-ON product_reviews FOR DELETE 
-USING (auth.uid()::text = user_id);
+    IF NOT EXISTS (
+        SELECT 1 FROM pg_policies 
+        WHERE tablename = 'product_reviews' 
+        AND policyname = 'Users can delete their own reviews'
+    ) THEN
+        CREATE POLICY "Users can delete their own reviews" 
+        ON product_reviews FOR DELETE 
+        USING (auth.uid()::text = user_id);
+    END IF;
+END
+$$;
 
 -- Add average_rating to products for easier filtering
 ALTER TABLE products ADD COLUMN IF NOT EXISTS average_rating DECIMAL(3,2) DEFAULT 0;

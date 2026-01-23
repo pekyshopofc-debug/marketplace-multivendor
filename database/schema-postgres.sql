@@ -299,8 +299,32 @@ INSERT INTO system_settings (key, value, description, type) VALUES
 ('enable_registration', 'true', 'Permitir novos cadastros de lojas', 'boolean')
 ON CONFLICT (key) DO NOTHING;
 
+-- TABELA: shipping_settings (Adicionada)
+CREATE TABLE IF NOT EXISTS shipping_settings (
+    id TEXT PRIMARY KEY DEFAULT gen_random_uuid(),
+    store_id TEXT NOT NULL REFERENCES stores(id) ON DELETE CASCADE,
+    local_delivery_active BOOLEAN DEFAULT false,
+    local_fixed_price DECIMAL(10,2) DEFAULT 0,
+    local_base_price DECIMAL(10,2) DEFAULT 10.00,
+    local_base_km INTEGER DEFAULT 5,
+    local_price_per_km DECIMAL(10,2) DEFAULT 2.00,
+    free_shipping_threshold DECIMAL(10,2),
+    national_delivery_active BOOLEAN DEFAULT false,
+    melhor_envio_token TEXT,
+    melhor_envio_app_name TEXT,
+    melhor_envio_email TEXT,
+    melhor_envio_sandbox BOOLEAN DEFAULT true,
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+    updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+    UNIQUE(store_id)
+);
+
+-- Índices
+CREATE INDEX IF NOT EXISTS idx_shipping_settings_store_id ON shipping_settings(store_id);
+
 -- Índices (Se ainda não existirem, Postgres cria duplicado a menos que use IF NOT EXISTS que não tem em todas versões, mas ok rodar)
 CREATE INDEX IF NOT EXISTS idx_users_email ON users(email);
+-- ... rest of indices
 CREATE INDEX IF NOT EXISTS idx_users_role ON users(role);
 CREATE INDEX IF NOT EXISTS idx_stores_owner_id ON stores(owner_id);
 CREATE INDEX IF NOT EXISTS idx_stores_status ON stores(status);
