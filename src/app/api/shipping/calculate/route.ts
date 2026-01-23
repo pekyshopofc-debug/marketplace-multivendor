@@ -79,12 +79,20 @@ export async function POST(request: Request) {
 
         // Calculate for each store
         for (const storeId of Object.keys(itemsByStore)) {
-            // Fetch Shipping Settings
+            // Fetch Shipping Settings and Store Data (CEP)
             const { data: storeSettings } = await supabase
                 .from('shipping_settings')
                 .select('*')
                 .eq('store_id', storeId)
                 .single();
+
+            const { data: store } = await supabase
+                .from('stores')
+                .select('address_zipcode')
+                .eq('id', storeId)
+                .single();
+
+            const originCep = store?.address_zipcode || "74000000"
 
             // Default response structure
             shippingResults[storeId] = {
@@ -96,15 +104,6 @@ export async function POST(request: Request) {
 
             // 1. LOCAL DELIVERY CALCULATION
             if (storeSettings.local_delivery_active) {
-                // Fetch Store CEP
-                const { data: store } = await supabase
-                    .from('stores')
-                    .select('address_zipcode')
-                    .eq('id', storeId)
-                    .single();
-
-                const originCep = store?.address_zipcode || "74000000" // Fallback to Goiania Central if not set
-
                 // Get Store Coordinates
                 const originCoords = await getCoordinatesFromCEP(originCep)
 
@@ -147,23 +146,75 @@ export async function POST(request: Request) {
 
             // 2. NATIONAL DELIVERY (Melhor Envio)
             if (storeSettings.national_delivery_active && storeSettings.melhor_envio_token) {
-                // Mocking response
-                shippingResults[storeId].options.push({
-                    type: 'national',
-                    name: 'SEDEX (Correios)',
-                    service_name: 'SEDEX',
-                    price: 25.50,
-                    days: 3,
-                    description: 'Entrega rápida'
-                })
-                shippingResults[storeId].options.push({
-                    type: 'national',
-                    name: 'PAC (Correios)',
-                    service_name: 'PAC',
-                    price: 18.90,
-                    days: 7,
-                    description: 'Econômica'
-                })
+                try {
+                    const isSandbox = !!storeSettings.melhor_envio_sandbox;
+                    const baseUrl = isSandbox
+                        ? 'https://sandbox.melhorenvio.com.br'
+                        : 'https://www.melhorenvio.com.br';
+
+                    // Prepare items for calculation
+                    // We need dimensions. If not present in product, we use defaults for a standard box.
+                    const products = itemsByStore[storeId].map((item: any) => ({
+                        id: item.id || item.product_id,
+                        width: item.width || 11,
+                        height: item.height || 11,
+                        length: item.length || 11,
+                        weight: item.weight || 0.3,
+                        insurance_value: item.price || 50,
+                        quantity: item.quantity || 1
+                    }));
+
+                    const payload = {
+                        from: {
+                            postal_code: originCep.replace(/\D/g, '')
+                        },
+                        to: {
+                            postal_code: destination_cep.replace(/\D/g, '')
+                        },
+                        products: products
+                    };
+
+                    console.log(`[Shipping] Calling Melhor Envio for store ${storeId} (${isSandbox ? 'Sandbox' : 'Prod'})`);
+
+                    const res = await fetch(`${baseUrl}/api/v2/me/shipment/calculate`, {
+                        method: 'POST',
+                        headers: {
+                            'Accept': 'application/json',
+                            'Content-Type': 'application/json',
+                            'Authorization': `Bearer ${storeSettings.melhor_envio_token}`,
+                            'User-Agent': 'Marketplace App'
+                        },
+                        body: JSON.stringify(payload)
+                    });
+
+                    if (res.ok) {
+                        const options = await res.json();
+
+                        // Parse options into our standard format
+                        if (Array.isArray(options)) {
+                            options.forEach((opt: any) => {
+                                if (!opt.error) {
+                                    shippingResults[storeId].options.push({
+                                        type: 'national',
+                                        name: opt.name,
+                                        service_name: opt.company.name,
+                                        service_id: opt.id,
+                                        price: parseFloat(opt.price),
+                                        days: opt.delivery_range.max,
+                                        description: `Entrega via ${opt.company.name}`
+                                    });
+                                }
+                            });
+                        }
+                    } else {
+                        const errData = await res.json().catch(() => ({}));
+                        console.error(`[Shipping] Melhor Envio API Error:`, res.status, errData);
+                        shippingResults[storeId].error = 'Falha ao conectar com Melhor Envio';
+                    }
+                } catch (err) {
+                    console.error(`[Shipping] Melhor Envio integration error:`, err);
+                    shippingResults[storeId].error = 'Erro na integração de frete nacional';
+                }
             }
         }
 

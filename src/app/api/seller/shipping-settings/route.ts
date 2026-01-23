@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server'
 import { supabase } from '@/lib/db'
 import { getSession } from '@/lib/auth'
+import { v4 as uuidv4 } from 'uuid'
 
 // GET - Fetch shipping settings
 export async function GET() {
@@ -26,11 +27,13 @@ export async function GET() {
             .from('shipping_settings')
             .select('*')
             .eq('store_id', store.id)
-            .single();
+            .maybeSingle();
 
         // Create default if not exists
         if (!settings) {
+            console.log(`[Shipping] Creating default settings for store ${store.id}`)
             const newSettings = {
+                id: uuidv4(),
                 store_id: store.id,
                 local_delivery_active: false,
                 local_fixed_price: 0,
@@ -51,7 +54,10 @@ export async function GET() {
                 .select()
                 .single();
 
-            if (error) throw error;
+            if (error) {
+                console.error('[Shipping] Error inserting settings:', error)
+                throw error
+            }
             settings = createdSettings;
         }
 
@@ -83,6 +89,8 @@ export async function POST(request: Request) {
             return NextResponse.json({ error: 'Store not found' }, { status: 404 })
         }
 
+        console.log(`[Shipping] Updating settings for store ${store.id}`, body)
+
         // Update settings
         const { error } = await supabase
             .from('shipping_settings')
@@ -102,11 +110,18 @@ export async function POST(request: Request) {
             })
             .eq('store_id', store.id);
 
-        if (error) throw error;
+        if (error) {
+            console.error('[Shipping] Supabase Update Error:', error)
+            return NextResponse.json({
+                error: error.message,
+                details: error.hint || 'Check if columns exist in shipping_settings table'
+            }, { status: 400 })
+        }
 
         return NextResponse.json({ success: true })
-    } catch (error) {
+    } catch (error: any) {
         console.error('Error updating shipping settings:', error)
-        return NextResponse.json({ error: 'Internal Server Error' }, { status: 500 })
+        return NextResponse.json({ error: error.message || 'Internal Server Error' }, { status: 500 })
     }
 }
+
