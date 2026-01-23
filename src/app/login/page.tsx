@@ -265,7 +265,7 @@ export default function LoginPage() {
               </div>
               <div className="flex-1">
                 <h3 className="font-bold text-gray-900">Sou Lojista</h3>
-                <p className="text-xs text-gray-500">Quero vender no marketplace</p>
+                <p className="text-xs text-gray-500">Quero criar minha Vitrine</p>
               </div>
               <ArrowRight className="w-5 h-5 text-gray-300 group-hover:text-[#2E7D32] group-hover:translate-x-1 transition-all" />
             </button>

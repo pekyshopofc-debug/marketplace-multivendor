@@ -65,7 +65,7 @@ export default async function StorePage({ params }: { params: { slug: string } }
                     <Button variant="ghost" size="sm" asChild className="gap-2 text-gray-500 hover:text-[#2E7D32]">
                         <a href="/">
                             <ChevronLeft className="w-4 h-4" />
-                            <span className="hidden md:inline">Voltar para Marketplace</span>
+                            <span className="hidden md:inline">Voltar para Início</span>
                             <span className="md:hidden">Voltar</span>
                         </a>
                     </Button>

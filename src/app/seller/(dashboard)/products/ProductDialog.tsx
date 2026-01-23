@@ -529,7 +529,7 @@ export default function ProductDialog({ open, onOpenChange, product, onSaved }: 
                                                 <span className="font-medium">Produto Dropshipping / Afiliado</span>
                                             </div>
                                             <p className="text-sm text-muted-foreground mt-1">
-                                                Ative se este produto está em outro marketplace. O cliente será redirecionado para o link externo ao clicar em comprar.
+                                                Ative se este produto está em outro site/vitrine. O cliente será redirecionado para o link externo ao clicar em comprar.
                                             </p>
                                         </div>
                                     </div>

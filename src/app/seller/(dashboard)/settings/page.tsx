@@ -240,7 +240,7 @@ export default function StoreSettingsPage() {
                                     />
                                 </div>
                                 <div className="space-y-2">
-                                    <Label>Categoria do Marketplace</Label>
+                                    <Label>Categoria Principal</Label>
                                     <Select value={store.category_id || ''} onValueChange={v => setStore({ ...store, category_id: v })}>
                                         <SelectTrigger>
                                             <SelectValue placeholder="Selecione uma categoria" />
@@ -531,7 +531,7 @@ export default function StoreSettingsPage() {
                             </div>
 
                             <div className="space-y-4">
-                                <Label>Logo para Marketplace (Quadrada)</Label>
+                                <Label>Logo para Vitrine (Quadrada)</Label>
                                 <div className="flex items-center gap-6 p-4 border rounded-xl bg-blue-50/50 border-blue-100">
                                     <div className="relative w-20 h-20 border-2 border-dashed border-blue-200 rounded-xl overflow-hidden bg-white flex items-center justify-center">
                                         {store.marketplace_logo_url ? (
@@ -547,7 +547,7 @@ export default function StoreSettingsPage() {
                                                 className="cursor-pointer inline-flex items-center gap-2 px-4 py-2 bg-white border border-blue-200 rounded-lg font-medium text-sm text-blue-700 hover:bg-blue-50 transition-all shadow-sm active:scale-95"
                                             >
                                                 <Upload className="w-4 h-4" />
-                                                Escolher Logo Mkt
+                                                Escolher Logo Vitrine
                                             </Label>
                                             <Input
                                                 id="upload-mkt"
@@ -557,7 +557,7 @@ export default function StoreSettingsPage() {
                                                 onChange={(e) => handleImageUpload(e, 'marketplace_logo_url')}
                                             />
                                         </div>
-                                        <p className="text-xs text-blue-600">Usada nos cards de listagem (Exclusivo Marketplace)</p>
+                                        <p className="text-xs text-blue-600">Usada nos cards de listagem (Exclusivo Vitrine)</p>
                                     </div>
                                 </div>
                             </div>

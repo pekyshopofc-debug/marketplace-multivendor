@@ -134,7 +134,7 @@ export default function SellerCampaignsPage() {
         <div className="space-y-6">
             <div>
                 <h1 className="text-2xl font-bold text-slate-900">Central de Promoções</h1>
-                <p className="text-slate-500">Gerencie seus cupons e participe de campanhas do marketplace.</p>
+                <p className="text-slate-500">Gerencie seus cupons e participe de campanhas da plataforma.</p>
             </div>
 
             <Tabs defaultValue="marketplace" className="w-full">
@@ -143,7 +143,7 @@ export default function SellerCampaignsPage() {
                         value="marketplace"
                         className="rounded-lg data-[state=active]:bg-white data-[state=active]:text-emerald-700 data-[state=active]:shadow-sm py-2.5 font-medium"
                     >
-                        Campanhas do Marketplace
+                        Campanhas Gerais
                     </TabsTrigger>
                     <TabsTrigger
                         value="store"

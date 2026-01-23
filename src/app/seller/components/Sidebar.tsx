@@ -88,7 +88,7 @@ export default function SellerSidebar() {
                     className="flex items-center gap-3 px-4 py-3 text-gray-600 hover:text-blue-600 hover:bg-blue-50 w-full rounded-xl transition-colors text-sm font-medium"
                 >
                     <ArrowLeft className="w-5 h-5" />
-                    Voltar ao Marketplace
+                    Voltar à Vitrine
                 </Link>
 
                 <button
