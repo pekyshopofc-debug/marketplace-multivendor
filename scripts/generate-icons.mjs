@@ -1,15 +1,21 @@
 import sharp from 'sharp'
 
 const logo = 'C:/marketplace-sqlite/public/logo-pekyshop.png'
+const GREEN = { r: 45, g: 106, b: 79, alpha: 1 } // verde escuro da logo
 
 async function generate(size, output, padding = 0.15) {
   const pad = Math.round(size * padding)
   const inner = size - pad * 2
 
-  await sharp(logo)
-    .resize(inner, inner, { fit: 'contain', background: { r: 255, g: 255, b: 255, alpha: 0 } })
-    .extend({ top: pad, bottom: pad, left: pad, right: pad, background: { r: 255, g: 255, b: 255, alpha: 1 } })
-    .flatten({ background: { r: 255, g: 255, b: 255 } })
+  const resized = await sharp(logo)
+    .resize(inner, inner, { fit: 'contain', background: { r: 0, g: 0, b: 0, alpha: 0 } })
+    .png()
+    .toBuffer()
+
+  await sharp({
+    create: { width: size, height: size, channels: 4, background: GREEN }
+  })
+    .composite([{ input: resized, top: pad, left: pad }])
     .png()
     .toFile(output)
 
