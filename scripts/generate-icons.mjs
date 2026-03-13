@@ -5,7 +5,8 @@ const GREEN = { r: 45, g: 106, b: 79, alpha: 1 } // verde escuro da logo
 
 async function generate(size, output) {
   await sharp(logo)
-    .resize(size, size, { fit: 'contain', background: { r: 0, g: 0, b: 0, alpha: 0 } })
+    .trim({ background: '#ffffff', threshold: 10 })
+    .resize(size, size, { fit: 'cover' })
     .png()
     .toFile(output)
 
