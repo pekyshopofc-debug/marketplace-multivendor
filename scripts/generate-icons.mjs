@@ -18,7 +18,7 @@ async function generate(size, output, padding = 0.15) {
 
 await generate(192, 'C:/marketplace-sqlite/public/icons/icon-192x192.png')
 await generate(512, 'C:/marketplace-sqlite/public/icons/icon-512x512.png')
-await generate(32, 'C:/marketplace-sqlite/public/favicon.png', 0.1)
+await generate(32, 'C:/marketplace-sqlite/public/favicon.png', 0.02)
 await generate(180, 'C:/marketplace-sqlite/public/apple-touch-icon.png')
 
 console.log('Done!')
