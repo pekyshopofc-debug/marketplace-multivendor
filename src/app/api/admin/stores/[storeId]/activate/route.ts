@@ -83,26 +83,22 @@ export async function POST(
         }
 
         let voucherId = null
-        let trialEndsAt = null
-        let status = 'active'
         let voucherToUpdate = null
 
-        // Se um voucher foi fornecido, validar e aplicar
+        // Sempre inicia como trial sem data de expiração.
+        // Quando for lançar a plataforma, um JOB definirá trial_ends_at em massa.
+        const status = 'trial'
+        const trialEndsAt = null
+
+        // Se um voucher foi fornecido, validar e registrar (sem alterar o trial)
         if (voucherCode) {
-            // Check voucher validity
             const { data: voucher } = await supabase
                 .from('vouchers')
                 .select('*')
                 .eq('code', voucherCode)
                 .eq('is_active', 1)
-                // .gt('valid_until', new Date().toISOString()) // Can't easily mix OR NULL in one filter string for GT. 
-                // We'll filter date in JS or complex query.
-                // Supabase filter: valid_until is null OR valid_until > now.
-                // .or(`valid_until.is.null,valid_until.gt.${new Date().toISOString()}`)
                 .single() as { data: Voucher | null, error: any };
 
-            // Re-check date logic carefully
-            // if voucher valid_until is set check it.
             let isValidDate = true;
             if (voucher && (voucher as any).valid_until) {
                 if (new Date((voucher as any).valid_until) < new Date()) {
@@ -114,20 +110,12 @@ export async function POST(
                 return NextResponse.json({ error: 'Invalid or expired voucher' }, { status: 400 })
             }
 
-            // Verificar número de usos
             if (voucher.max_uses && voucher.current_uses >= voucher.max_uses) {
                 return NextResponse.json({ error: 'Voucher usage limit reached' }, { status: 400 })
             }
 
             voucherId = voucher.id
-            status = 'trial'
             voucherToUpdate = voucher
-
-            // Calcular trial_ends_at
-            const trialDays = voucher.trial_days || 7
-            const trialEnd = new Date()
-            trialEnd.setDate(trialEnd.getDate() + trialDays)
-            trialEndsAt = trialEnd.toISOString()
         }
 
         // Calcular período de assinatura

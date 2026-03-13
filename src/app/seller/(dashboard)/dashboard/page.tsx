@@ -12,7 +12,8 @@ import {
     MoreHorizontal,
     AlertTriangle,
     ArrowUpRight,
-    ArrowDownRight
+    ArrowDownRight,
+    Sparkles
 } from 'lucide-react'
 import {
     AreaChart,
@@ -46,6 +47,7 @@ const topProducts = [
 
 export default function SellerDashboard() {
     const [userName, setUserName] = useState<string>('Lojista')
+    const [subscriptionStatus, setSubscriptionStatus] = useState<string | null>(null)
 
     useEffect(() => {
         fetch('/api/auth/me')
@@ -54,6 +56,15 @@ export default function SellerDashboard() {
                 if (data.user?.full_name) {
                     const firstName = data.user.full_name.split(' ')[0]
                     setUserName(firstName)
+                }
+            })
+            .catch(console.error)
+
+        fetch('/api/seller/subscription')
+            .then(res => res.json())
+            .then(data => {
+                if (data.subscription?.status) {
+                    setSubscriptionStatus(data.subscription.status)
                 }
             })
             .catch(console.error)
@@ -292,6 +303,16 @@ export default function SellerDashboard() {
                             </div>
                         </div>
                         <p className="text-sm text-gray-500 mt-2">Sua loja está visível para clientes.</p>
+
+                        {subscriptionStatus === 'trial' && (
+                            <div className="mt-4 flex items-center gap-3 bg-amber-50 border border-amber-200 rounded-2xl px-4 py-3">
+                                <Sparkles className="w-4 h-4 text-amber-500 shrink-0" />
+                                <div>
+                                    <p className="text-xs font-bold text-amber-700">Período de Teste Gratuito</p>
+                                    <p className="text-xs text-amber-600 mt-0.5">Aproveite todos os recursos sem custo.</p>
+                                </div>
+                            </div>
+                        )}
                     </Card>
                 </div>
             </div>

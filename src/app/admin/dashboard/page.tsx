@@ -58,7 +58,7 @@ export default async function AdminDashboardPage() {
     {
       title: 'Total de Lojistas',
       value: stats.totalUsers.count,
-      change: '+12% este mês',
+      change: '',
       changePositive: true,
       icon: Users,
       color: 'bg-emerald-600',
@@ -68,7 +68,7 @@ export default async function AdminDashboardPage() {
     {
       title: 'Lojas Ativas',
       value: stats.activeStores.count,
-      change: '+8% este mês',
+      change: '',
       changePositive: true,
       icon: Store,
       color: 'bg-teal-600',
@@ -76,29 +76,9 @@ export default async function AdminDashboardPage() {
       iconColor: 'text-teal-700',
     },
     {
-      title: 'Total de Pedidos',
-      value: 0,
-      change: '+15% este mês',
-      changePositive: true,
-      icon: ShoppingCart,
-      color: 'bg-slate-600',
-      lightColor: 'bg-slate-50',
-      iconColor: 'text-slate-700',
-    },
-    {
-      title: 'Receita Total',
-      value: formatCurrency(0),
-      change: '+23% este mês',
-      changePositive: true,
-      icon: DollarSign,
-      color: 'bg-amber-500',
-      lightColor: 'bg-amber-50',
-      iconColor: 'text-amber-700',
-    },
-    {
-      title: 'MRR (Receita Mensal)',
-      value: formatCurrency(mrr),
-      change: '4 assinaturas ativas',
+      title: 'Assinaturas Ativas',
+      value: stats.activeSubscriptions.count,
+      change: '',
       changePositive: true,
       icon: TrendingUp,
       color: 'bg-amber-600',
@@ -106,24 +86,14 @@ export default async function AdminDashboardPage() {
       iconColor: 'text-amber-800',
     },
     {
-      title: 'Novos Cadastros (30d)',
-      value: stats.totalStores.count,
+      title: 'MRR',
+      value: formatCurrency(mrr),
       change: '',
       changePositive: true,
-      icon: Activity,
-      color: 'bg-emerald-500',
-      lightColor: 'bg-emerald-50',
-      iconColor: 'text-emerald-600',
-    },
-    {
-      title: 'Ticket Médio',
-      value: formatCurrency(0),
-      change: '',
-      changePositive: true,
-      icon: Receipt,
-      color: 'bg-slate-500',
-      lightColor: 'bg-slate-50',
-      iconColor: 'text-slate-600',
+      icon: DollarSign,
+      color: 'bg-amber-500',
+      lightColor: 'bg-amber-50',
+      iconColor: 'text-amber-700',
     },
     {
       title: 'Total de Produtos',
@@ -134,6 +104,16 @@ export default async function AdminDashboardPage() {
       color: 'bg-teal-500',
       lightColor: 'bg-teal-50',
       iconColor: 'text-teal-600',
+    },
+    {
+      title: 'Usuários Cadastrados',
+      value: stats.totalUsers.count,
+      change: '',
+      changePositive: true,
+      icon: Activity,
+      color: 'bg-emerald-500',
+      lightColor: 'bg-emerald-50',
+      iconColor: 'text-emerald-600',
     },
   ]
 
@@ -244,28 +224,6 @@ export default async function AdminDashboardPage() {
           </div>
         </div>
 
-        {/* Bottom Platform Info */}
-        <div className="mt-12 p-6 bg-slate-900 rounded-[2rem] text-white flex flex-col md:flex-row items-center justify-between gap-6">
-          <div className="flex items-center gap-4">
-            <div className="p-3 bg-white/10 rounded-2xl">
-              <Activity className="w-6 h-6 text-[#57BCA5]" />
-            </div>
-            <div>
-              <p className="font-bold text-lg">Status do Sistema</p>
-              <p className="text-slate-400 text-sm">Todos os módulos operando com baixa latência.</p>
-            </div>
-          </div>
-          <div className="flex gap-8">
-            <div className="text-center">
-              <p className="text-2xl font-black text-[#57BCA5]">99.9%</p>
-              <p className="text-xs text-slate-400 uppercase tracking-widest font-bold">Uptime</p>
-            </div>
-            <div className="text-center">
-              <p className="text-2xl font-black text-[#57BCA5]">~12ms</p>
-              <p className="text-xs text-slate-400 uppercase tracking-widest font-bold">Latency</p>
-            </div>
-          </div>
-        </div>
       </div>
     </div>
   )

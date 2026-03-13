@@ -5,7 +5,7 @@ import { Card } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { Search, Users, CheckCircle2, Ban, ExternalLink, ChevronDown, PlayCircle } from 'lucide-react'
+import { Search, Users, CheckCircle2, Ban, ExternalLink, ChevronDown, PlayCircle, Clock } from 'lucide-react'
 import {
     DropdownMenu,
     DropdownMenuContent,
@@ -58,6 +58,7 @@ export default function StoresPage() {
     const stats = {
         total: stores.length,
         active: stores.filter(s => s.status === 'active').length,
+        pending: stores.filter(s => s.status === 'pending_approval').length,
         suspended: stores.filter(s => s.status === 'suspended').length,
     }
 
@@ -106,10 +107,11 @@ export default function StoresPage() {
             </div>
 
             {/* Stats Cards */}
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
                 {[
                     { title: 'Total de Lojistas', value: stats.total, icon: Users, color: 'text-blue-600', bg: 'bg-blue-50' },
-                    { title: 'Lojistas Ativos', value: stats.active, icon: CheckCircle2, color: 'text-[#57BCA5]', bg: 'bg-emerald-50' },
+                    { title: 'Ativos', value: stats.active, icon: CheckCircle2, color: 'text-[#57BCA5]', bg: 'bg-emerald-50' },
+                    { title: 'Aguardando Aprovação', value: stats.pending, icon: Clock, color: 'text-amber-600', bg: 'bg-amber-50' },
                     { title: 'Suspensos', value: stats.suspended, icon: Ban, color: 'text-red-600', bg: 'bg-red-50' },
                 ].map((stat, i) => (
                     <div key={i} className="bg-white p-8 rounded-[2rem] shadow-sm border border-gray-100 flex items-center justify-between hover:shadow-md transition-all">
@@ -179,16 +181,21 @@ export default function StoresPage() {
                                             </div>
                                         </td>
                                         <td className="py-5 px-6">
-                                            <span className={`inline-flex items-center px-4 py-1.5 rounded-xl text-xs font-bold ${store.status === 'active' ? 'bg-emerald-50 text-emerald-600' :
-                                                store.status === 'suspended' ? 'bg-red-50 text-red-600' :
-                                                    'bg-amber-50 text-amber-600'
-                                                }`}>
-                                                <div className={`w-2 h-2 rounded-full mr-2 ${store.status === 'active' ? 'bg-emerald-500' :
-                                                    store.status === 'suspended' ? 'bg-red-500' :
-                                                        'bg-amber-500'
-                                                    }`} />
-                                                {store.status === 'active' ? 'Ativo' : store.status === 'suspended' ? 'Suspenso' : 'Pendente'}
-                                            </span>
+                                            {(() => {
+                                                const statusMap: Record<string, { label: string, dot: string, badge: string }> = {
+                                                    active: { label: 'Ativo', dot: 'bg-emerald-500', badge: 'bg-emerald-50 text-emerald-600' },
+                                                    trial: { label: 'Trial', dot: 'bg-blue-400', badge: 'bg-blue-50 text-blue-600' },
+                                                    suspended: { label: 'Suspenso', dot: 'bg-red-500', badge: 'bg-red-50 text-red-600' },
+                                                    pending_approval: { label: 'Pendente', dot: 'bg-amber-400', badge: 'bg-amber-50 text-amber-600' },
+                                                }
+                                                const s = statusMap[store.status] ?? statusMap['pending_approval']
+                                                return (
+                                                    <span className={`inline-flex items-center px-4 py-1.5 rounded-xl text-xs font-bold ${s.badge}`}>
+                                                        <div className={`w-2 h-2 rounded-full mr-2 ${s.dot}`} />
+                                                        {s.label}
+                                                    </span>
+                                                )
+                                            })()}
                                         </td>
                                         <td className="py-5 px-6 text-right">
                                             {store.status === 'pending_approval' ? (
