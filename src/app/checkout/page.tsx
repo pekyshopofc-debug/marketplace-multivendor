@@ -30,6 +30,7 @@ export default function CheckoutPage() {
     })
     const [paymentMethod, setPaymentMethod] = useState<'whatsapp' | 'online_card'>('whatsapp')
     const [shippingInfo, setShippingInfo] = useState<Record<string, any>>({})
+    const [allShippingOptions, setAllShippingOptions] = useState<Record<string, any[]>>({})
     const [isCalculatingShip, setIsCalculatingShip] = useState(false)
     const [addressLoaded, setAddressLoaded] = useState(false)
 
@@ -39,6 +40,51 @@ export default function CheckoutPage() {
             router.push('/')
         }
     }, [items, router, isLoaded])
+
+    // Auto-fill from Profile
+    useEffect(() => {
+        async function fetchProfile() {
+            try {
+                const res = await fetch('/api/auth/me')
+                const data = await res.json()
+                if (data.user) {
+                    setCustomer(prev => ({
+                        ...prev,
+                        name: data.user.full_name || '',
+                        phone: data.user.phone || '',
+                        zipcode: data.user.zip_code ? data.user.zip_code.replace(/\D/g, '').replace(/^(\d{5})(\d)/, '$1-$2') : '',
+                        street: data.user.address || '',
+                        // If we have address/number split in DB, use it. Usually address field has it all or split.
+                        // Our schema has 'address' (street) and 'complement' (often used for number/apt).
+                        // Wait, schema has 'complement' but what about Number? 
+                        // The UserProfile interface in PerfilPage doesn't explicit 'number' field? 
+                        // Checking PerfilPage again: Address Details -> Complemento / Número. 
+                        // So 'complement' likely serves as Number/Details.
+                        // But Checkout has separate 'number' and 'complement'.
+                        // Let's assume 'address' = Street, and we might need to parse or just leave number empty.
+                        // Let's try to map what we have.
+                        city: data.user.city || '',
+                        state: data.user.state || '',
+                        complement: data.user.complement || ''
+                    }))
+
+                    // If we have a zipcode, trigger load
+                    if (data.user.zip_code) {
+                        // We don't want to re-trigger if already loaded?
+                        // loadAddressFromCep will be called by effect below if we set 'savedCep' in context? 
+                        // No, let's call it directly or let the user confirm.
+                        // Better: call it to calculate shipping immediately
+                        loadAddressFromCep(data.user.zip_code)
+                    }
+                }
+            } catch (e) {
+                console.error("Error fetching profile for checkout", e)
+            }
+        }
+        if (isLoaded) {
+            fetchProfile()
+        }
+    }, [isLoaded])
 
     const loadAddressFromCep = useCallback(async (cep: string) => {
         if (cep.length < 8) return
@@ -70,13 +116,22 @@ export default function CheckoutPage() {
                 if (shipRes.ok) {
                     const shipData = await shipRes.json()
                     const selected: Record<string, any> = {}
+                    const allOptions: Record<string, any[]> = {}
+
                     Object.keys(shipData).forEach(storeId => {
                         const options = shipData[storeId].options
                         if (options && options.length > 0) {
-                            options.sort((a: any, b: any) => a.price - b.price)
+                            // Sort: Local first, then by price
+                            options.sort((a: any, b: any) => {
+                                if (a.type === 'local' && b.type !== 'local') return -1
+                                if (a.type !== 'local' && b.type === 'local') return 1
+                                return a.price - b.price
+                            })
+                            allOptions[storeId] = options
                             selected[storeId] = options[0]
                         }
                     })
+                    setAllShippingOptions(allOptions)
                     setShippingInfo(selected)
                 }
             }
@@ -218,23 +273,9 @@ Pedido #${data.orderIds[0]?.substring(0, 8) || 'novo'}`
             </div>
 
             {/* Checkout Title Banner (retained but styled to match) */}
-            <div className="bg-gradient-to-r from-emerald-600 to-teal-700 text-white shadow-lg relative overflow-hidden">
-                <div className="absolute inset-0 bg-black/5 pattern-grid-lg opacity-10" />
-                <div className="max-w-[1400px] mx-auto px-6 py-10 relative z-10 flex flex-col md:flex-row items-center justify-between gap-4">
-                    <div className="flex items-center gap-4">
-                        <div className="w-14 h-14 rounded-2xl bg-white/20 backdrop-blur-md flex items-center justify-center shadow-inner border border-white/20">
-                            <ShoppingBag className="w-7 h-7 text-emerald-50" />
-                        </div>
-                        <div>
-                            <h1 className="text-3xl font-bold tracking-tight">Checkout Seguro</h1>
-                            <p className="text-emerald-100 font-medium opacity-90">Finalize sua compra com tranquilidade e rapidez.</p>
-                        </div>
-                    </div>
-                    <div className="flex items-center gap-2 bg-white/10 px-4 py-2 rounded-full border border-white/20 backdrop-blur-sm">
-                        <ShoppingBag className="w-4 h-4 text-emerald-200" />
-                        <span className="font-bold">{items.length} itens</span>
-                    </div>
-                </div>
+            {/* Simple Header */}
+            <div className="max-w-6xl mx-auto px-4 py-8 pb-0">
+                <h1 className="text-3xl font-bold text-slate-800">Finalizar Pedido</h1>
             </div>
 
             <div className="max-w-6xl mx-auto px-4 py-8">
@@ -444,11 +485,59 @@ Pedido #${data.orderIds[0]?.substring(0, 8) || 'novo'}`
                                         <div className="w-4 h-4 border-2 border-slate-200 border-t-emerald-500 rounded-full animate-spin" />
                                         Calculando frete...
                                     </div>
-                                ) : Object.keys(shippingInfo).length > 0 ? (
-                                    Object.entries(shippingInfo).map(([storeId, info]: [string, any]) => (
-                                        <div key={storeId} className="flex justify-between text-sm">
-                                            <span className="text-slate-600">{info.service_name || 'Frete'}</span>
-                                            <span className="font-semibold text-slate-900">{formatCurrency(info.price)}</span>
+                                ) : Object.keys(allShippingOptions).length > 0 ? (
+                                    Object.entries(allShippingOptions).map(([storeId, options]) => (
+                                        <div key={storeId} className="mb-4 last:mb-0">
+                                            {Object.keys(itemsByStore).length > 1 && (
+                                                <p className="text-xs font-semibold text-slate-500 mb-2 uppercase">
+                                                    Loja: {(itemsByStore[storeId]?.[0] as any)?.store_name || 'Loja'}
+                                                </p>
+                                            )}
+                                            <div className="space-y-2">
+                                                {options.map((option: any, idx: number) => {
+                                                    const isSelected = shippingInfo[storeId]?.service_id
+                                                        ? shippingInfo[storeId].service_id === option.service_id
+                                                        : shippingInfo[storeId]?.name === option.name;
+
+                                                    const isMotoboy = option.type === 'local';
+                                                    const isCombine = option.type === 'combine';
+
+                                                    return (
+                                                        <div
+                                                            key={`${storeId}-${idx}`}
+                                                            onClick={() => setShippingInfo(prev => ({ ...prev, [storeId]: option }))}
+                                                            className={`
+                                                                relative flex justify-between items-center p-3 rounded-lg border cursor-pointer transition-all
+                                                                ${isSelected
+                                                                    ? 'border-emerald-500 ring-1 ring-emerald-500/20'
+                                                                    : 'border-slate-200 hover:border-slate-300'
+                                                                }
+                                                                ${isMotoboy && isSelected ? 'bg-yellow-100' : isSelected ? 'bg-emerald-50/50' : isMotoboy ? 'bg-yellow-50' : 'hover:bg-slate-50'}
+                                                            `}
+                                                        >
+                                                            <div className="flex items-start gap-3">
+                                                                <div className={`
+                                                                    mt-0.5 w-4 h-4 rounded-full border flex items-center justify-center
+                                                                    ${isSelected ? 'border-emerald-500' : 'border-slate-300'}
+                                                                `}>
+                                                                    {isSelected && <div className="w-2 h-2 rounded-full bg-emerald-500" />}
+                                                                </div>
+                                                                <div>
+                                                                    <p className="text-sm font-bold text-slate-900 flex items-center gap-2">
+                                                                        {option.service_name || option.name}
+                                                                        {isMotoboy && <span className="text-[10px] bg-yellow-400 text-yellow-900 px-1.5 py-0.5 rounded font-extrabold uppercase tracking-wide">Rápido</span>}
+                                                                    </p>
+                                                                    {!isCombine && <p className="text-xs text-slate-500">Chega em até {option.days} dias úteis</p>}
+                                                                    {isCombine && <p className="text-xs text-slate-500">{option.description}</p>}
+                                                                </div>
+                                                            </div>
+                                                            <span className="font-semibold text-sm text-slate-900">
+                                                                {isCombine ? '' : formatCurrency(option.price)}
+                                                            </span>
+                                                        </div>
+                                                    )
+                                                })}
+                                            </div>
                                         </div>
                                     ))
                                 ) : (

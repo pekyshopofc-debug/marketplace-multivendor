@@ -12,7 +12,7 @@ import { Switch } from '@/components/ui/switch'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Separator } from '@/components/ui/separator'
 import { toast } from 'sonner'
-import { Store, Clock, CreditCard, Palette, Share2, Save, Upload, Eye } from 'lucide-react'
+import { Store, Clock, CreditCard, Palette, Share2, Save, Upload, Eye, MapPin } from 'lucide-react'
 import Image from 'next/image'
 import Link from 'next/link'
 
@@ -52,6 +52,13 @@ interface StoreData {
     payment_mercadopago_active: boolean
 
     slug: string
+    address_zipcode?: string
+    address_street?: string
+    address_number?: string
+    address_complement?: string
+    address_neighborhood?: string
+    address_city?: string
+    address_state?: string
 }
 
 interface StoreHour {
@@ -173,6 +180,37 @@ export default function StoreSettingsPage() {
         }
     }
 
+    const handleCepBlur = async (e: React.FocusEvent<HTMLInputElement>) => {
+        const cep = e.target.value.replace(/\D/g, '')
+        if (cep.length !== 8 || !store) return
+
+        try {
+            const loadingToast = toast.loading('Buscando endereço...')
+            const res = await fetch(`https://viacep.com.br/ws/${cep}/json/`)
+            const data = await res.json()
+
+            if (data.erro) {
+                toast.dismiss(loadingToast)
+                toast.error('CEP não encontrado')
+                return
+            }
+
+            setStore(prev => prev ? {
+                ...prev,
+                address_zipcode: cep,
+                address_street: data.logradouro,
+                address_neighborhood: data.bairro,
+                address_city: data.localidade,
+                address_state: data.uf
+            } : null)
+
+            toast.dismiss(loadingToast)
+            toast.success('Endereço encontrado!')
+        } catch (error) {
+            toast.error('Erro ao buscar CEP')
+        }
+    }
+
     if (loading) return <div className="p-8 text-center">Carregando...</div>
     if (!store) return <div className="p-8 text-center">Loja não encontrada</div>
 
@@ -202,6 +240,9 @@ export default function StoreSettingsPage() {
                 <TabsList className="bg-white/80 backdrop-blur border border-gray-100 p-2 rounded-[2rem] h-auto w-full justify-start overflow-x-auto shadow-sm gap-2">
                     <TabsTrigger value="dados" className="flex-1 data-[state=active]:bg-[#57BCA5] data-[state=active]:text-white data-[state=active]:shadow-md py-4 rounded-2xl gap-2 text-gray-600 font-bold transition-all text-base">
                         <Store className="w-5 h-5" /> Dados da Loja
+                    </TabsTrigger>
+                    <TabsTrigger value="endereco" className="flex-1 data-[state=active]:bg-[#57BCA5] data-[state=active]:text-white data-[state=active]:shadow-md py-4 rounded-2xl gap-2 text-gray-600 font-bold transition-all text-base">
+                        <MapPin className="w-5 h-5" /> Endereço
                     </TabsTrigger>
                     <TabsTrigger value="horarios" className="flex-1 data-[state=active]:bg-[#57BCA5] data-[state=active]:text-white data-[state=active]:shadow-md py-4 rounded-2xl gap-2 text-gray-600 font-bold transition-all text-base">
                         <Clock className="w-5 h-5" /> Horários
@@ -308,6 +349,77 @@ export default function StoreSettingsPage() {
                             </div>
                         </div>
                     </div>
+                </TabsContent>
+
+
+
+                {/* Tab: Endereço */}
+                <TabsContent value="endereco">
+                    <Card>
+                        <CardHeader>
+                            <CardTitle>Endereço da Loja</CardTitle>
+                            <CardDescription>Endereço utilizado para calcular o frete</CardDescription>
+                        </CardHeader>
+                        <CardContent className="space-y-6">
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                <div className="space-y-2">
+                                    <Label>CEP</Label>
+                                    <Input
+                                        value={store.address_zipcode || ''}
+                                        onChange={e => setStore({ ...store, address_zipcode: e.target.value })}
+                                        onBlur={handleCepBlur}
+                                        placeholder="00000-000"
+                                        maxLength={9}
+                                    />
+                                    <p className="text-xs text-muted-foreground">Digite para buscar automaticamente</p>
+                                </div>
+                                <div className="space-y-2">
+                                    <Label>Estado (UF)</Label>
+                                    <Input
+                                        value={store.address_state || ''}
+                                        onChange={e => setStore({ ...store, address_state: e.target.value })}
+                                        maxLength={2}
+                                    />
+                                </div>
+                                <div className="space-y-2 md:col-span-2">
+                                    <Label>Cidade</Label>
+                                    <Input
+                                        value={store.address_city || ''}
+                                        onChange={e => setStore({ ...store, address_city: e.target.value })}
+                                    />
+                                </div>
+                                <div className="space-y-2 md:col-span-2">
+                                    <Label>Logradouro (Rua, Av...)</Label>
+                                    <Input
+                                        value={store.address_street || ''}
+                                        onChange={e => setStore({ ...store, address_street: e.target.value })}
+                                    />
+                                </div>
+                                <div className="space-y-2">
+                                    <Label>Número</Label>
+                                    <Input
+                                        value={store.address_number || ''}
+                                        onChange={e => setStore({ ...store, address_number: e.target.value })}
+                                    />
+                                </div>
+                                <div className="space-y-2">
+                                    <Label>Bairro</Label>
+                                    <Input
+                                        value={store.address_neighborhood || ''}
+                                        onChange={e => setStore({ ...store, address_neighborhood: e.target.value })}
+                                    />
+                                </div>
+                                <div className="space-y-2 md:col-span-2">
+                                    <Label>Complemento</Label>
+                                    <Input
+                                        value={store.address_complement || ''}
+                                        onChange={e => setStore({ ...store, address_complement: e.target.value })}
+                                        placeholder="Ex: Sala 101, Ao lado do mercado..."
+                                    />
+                                </div>
+                            </div>
+                        </CardContent>
+                    </Card>
                 </TabsContent>
 
                 {/* Tab: Horários */}
@@ -553,6 +665,6 @@ export default function StoreSettingsPage() {
                     </Card>
                 </TabsContent>
             </Tabs>
-        </div>
+        </div >
     )
 }

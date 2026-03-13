@@ -57,8 +57,15 @@ export default async function StorePage({ params }: { params: { slug: string } }
     const products = await getStoreProducts(store.id)
     const isLive = await getLiveStatus(store.id)
 
+    const primaryColor = store.primary_color || '#10B981' // Default to Emerald-500
+
     return (
-        <div className="min-h-screen bg-[#F8F9FA] pb-24 md:pb-0">
+        <div
+            className="min-h-screen bg-[#F8F9FA] pb-24 md:pb-0"
+            style={{
+                '--store-primary': primaryColor,
+            } as React.CSSProperties}
+        >
             {/* Header Section - Minimalist */}
             <div className="bg-white/90 backdrop-blur-md sticky top-0 z-30 border-b border-gray-100 shadow-sm transition-all">
                 <div className="container mx-auto px-4 h-20 flex items-center justify-between">

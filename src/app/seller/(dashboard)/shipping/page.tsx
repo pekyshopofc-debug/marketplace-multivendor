@@ -17,8 +17,14 @@ interface ShippingSettings {
     local_base_price: number
     local_base_km: number
     local_price_per_km: number
-    free_shipping_threshold: number | null
+    max_delivery_radius?: number
+    local_free_shipping_threshold: number | null
+    local_free_shipping_active: boolean
+    national_free_shipping_threshold: number | null
+    national_free_shipping_active: boolean
+    free_shipping_threshold: number | null // Keep for legacy
     national_delivery_active: boolean
+    combine_delivery_active: boolean // New Option
     melhor_envio_token: string
     melhor_envio_app_name: string
     melhor_envio_email: string
@@ -34,8 +40,14 @@ export default function ShippingPage() {
         local_base_price: 0,
         local_base_km: 0,
         local_price_per_km: 0,
+        max_delivery_radius: 50,
+        local_free_shipping_threshold: null,
+        local_free_shipping_active: false,
+        national_free_shipping_threshold: null,
+        national_free_shipping_active: false,
         free_shipping_threshold: null,
         national_delivery_active: false,
+        combine_delivery_active: false,
         melhor_envio_token: '',
         melhor_envio_app_name: '',
         melhor_envio_email: '',
@@ -55,7 +67,13 @@ export default function ShippingPage() {
                     ...data,
                     local_delivery_active: !!data.local_delivery_active,
                     national_delivery_active: !!data.national_delivery_active,
-                    melhor_envio_sandbox: !!data.melhor_envio_sandbox
+                    combine_delivery_active: !!data.combine_delivery_active,
+                    local_free_shipping_active: !!data.local_free_shipping_active,
+                    national_free_shipping_active: !!data.national_free_shipping_active,
+                    melhor_envio_sandbox: !!data.melhor_envio_sandbox,
+                    // Ensure threshold fields are present (fallback to old threshold if new ones are empty, optional)
+                    local_free_shipping_threshold: data.local_free_shipping_threshold || data.free_shipping_threshold || null,
+                    national_free_shipping_threshold: data.national_free_shipping_threshold || null
                 })
             }
         } catch (error) {
@@ -77,10 +95,11 @@ export default function ShippingPage() {
             if (res.ok) {
                 toast.success('Configurações salvas com sucesso!')
             } else {
-                toast.error('Erro ao salvar configurações')
+                const data = await res.json().catch(() => ({}))
+                toast.error(`Erro: ${data.details || data.error || 'Falha ao salvar'}`)
             }
         } catch (error) {
-            toast.error('Erro ao salvar')
+            toast.error('Erro de conexão ao salvar')
         } finally {
             setSaving(false)
         }
@@ -122,6 +141,12 @@ export default function ShippingPage() {
                         className="flex-1 max-w-[200px] bg-white data-[state=active]:bg-[#1a1a1a] data-[state=active]:text-white text-gray-500 py-4 rounded-2xl shadow-sm border border-gray-100 transition-all data-[state=active]:scale-105 data-[state=active]:shadow-lg gap-2"
                     >
                         <Truck className="w-5 h-5" /> Entrega Nacional
+                    </TabsTrigger>
+                    <TabsTrigger
+                        value="outras"
+                        className="flex-1 max-w-[200px] bg-white data-[state=active]:bg-[#1a1a1a] data-[state=active]:text-white text-gray-500 py-4 rounded-2xl shadow-sm border border-gray-100 transition-all data-[state=active]:scale-105 data-[state=active]:shadow-lg gap-2"
+                    >
+                        <Package className="w-5 h-5" /> Outras Opções
                     </TabsTrigger>
                 </TabsList>
 
@@ -208,6 +233,54 @@ export default function ShippingPage() {
                                     </div>
                                 </div>
 
+                                <div className="space-y-3">
+                                    <Label className="text-base font-semibold text-gray-700 pl-1">Raio Máximo de Entrega (km)</Label>
+                                    <div className="relative group max-w-md">
+                                        <Input
+                                            type="number"
+                                            step="1"
+                                            className="pr-12 h-14 rounded-2xl bg-gray-50 border-gray-200 focus:bg-white focus:border-[#57BCA5] focus:ring-4 focus:ring-[#57BCA5]/10 transition-all text-lg font-medium shadow-sm"
+                                            value={settings.max_delivery_radius || ''}
+                                            onChange={(e) => setSettings({ ...settings, max_delivery_radius: Number(e.target.value) })}
+                                            placeholder="Ex: 35"
+                                        />
+                                        <span className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 font-medium group-focus-within:text-[#57BCA5] transition-colors">KM</span>
+                                    </div>
+                                    <p className="text-sm text-gray-500 pl-1">Distância máxima que seu motoboy atende. Acima disso, a opção não aparecerá.</p>
+                                </div>
+
+                                <div className="p-6 bg-green-50 rounded-[1.5rem] border border-green-100 space-y-4">
+                                    <div className="flex items-center justify-between">
+                                        <div className="space-y-1">
+                                            <Label className="text-base font-bold text-green-800">Frete Grátis Local</Label>
+                                            <p className="text-sm text-green-700/80">Oferecer entrega gratuita para pedidos acima de um valor.</p>
+                                        </div>
+                                        <Switch
+                                            checked={settings.local_free_shipping_active}
+                                            onCheckedChange={(checked) => setSettings({ ...settings, local_free_shipping_active: checked })}
+                                            className="data-[state=checked]:bg-green-600"
+                                        />
+                                    </div>
+
+                                    {settings.local_free_shipping_active && (
+                                        <div className="pt-2 animate-in slide-in-from-top-2 fade-in duration-300">
+                                            <Label className="text-sm font-semibold text-green-700 pl-1 mb-2 block">Valor Mínimo do Pedido</Label>
+                                            <div className="relative group max-w-md">
+                                                <span className="absolute left-4 top-1/2 -translate-y-1/2 text-green-600 font-medium group-focus-within:text-green-700 transition-colors">R$</span>
+                                                <Input
+                                                    type="number"
+                                                    step="0.01"
+                                                    className="pl-12 h-14 rounded-2xl bg-white border-green-200 focus:bg-white focus:border-green-500 focus:ring-4 focus:ring-green-500/10 transition-all text-lg font-medium shadow-sm text-green-900"
+                                                    value={settings.local_free_shipping_threshold || ''}
+                                                    onChange={(e) => setSettings({ ...settings, local_free_shipping_threshold: Number(e.target.value) })}
+                                                    placeholder="Ex: 100.00"
+                                                />
+                                            </div>
+                                        </div>
+                                    )}
+                                </div>
+
+
                                 <Separator className="bg-gray-100" />
 
                                 <div className="bg-gradient-to-br from-blue-50 to-indigo-50 p-8 rounded-[2rem] border border-blue-100 relative overflow-hidden">
@@ -281,6 +354,37 @@ export default function ShippingPage() {
                                     </p>
                                 </div>
 
+                                <div className="p-6 bg-green-50/50 rounded-[1.5rem] border border-green-100 space-y-4">
+                                    <div className="flex items-center justify-between">
+                                        <div className="space-y-1">
+                                            <Label className="text-base font-bold text-green-800">Frete Grátis Nacional</Label>
+                                            <p className="text-sm text-green-700/80">Oferecer envio PAC gratuito para pedidos acima de um valor.</p>
+                                        </div>
+                                        <Switch
+                                            checked={settings.national_free_shipping_active}
+                                            onCheckedChange={(checked) => setSettings({ ...settings, national_free_shipping_active: checked })}
+                                            className="data-[state=checked]:bg-green-600"
+                                        />
+                                    </div>
+
+                                    {settings.national_free_shipping_active && (
+                                        <div className="pt-2 animate-in slide-in-from-top-2 fade-in duration-300">
+                                            <Label className="text-sm font-semibold text-green-700 pl-1 mb-2 block">Valor Mínimo do Pedido</Label>
+                                            <div className="relative group max-w-md">
+                                                <span className="absolute left-4 top-1/2 -translate-y-1/2 text-green-600 font-medium group-focus-within:text-green-700 transition-colors">R$</span>
+                                                <Input
+                                                    type="number"
+                                                    step="0.01"
+                                                    className="pl-12 h-14 rounded-2xl bg-white border-green-200 focus:bg-white focus:border-green-500 focus:ring-4 focus:ring-green-500/10 transition-all text-lg font-medium shadow-sm text-green-900"
+                                                    value={settings.national_free_shipping_threshold || ''}
+                                                    onChange={(e) => setSettings({ ...settings, national_free_shipping_threshold: Number(e.target.value) })}
+                                                    placeholder="Ex: 300.00"
+                                                />
+                                            </div>
+                                        </div>
+                                    )}
+                                </div>
+
                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                                     <div className="space-y-3">
                                         <Label className="text-base font-semibold text-gray-700 pl-1">E-mail da Conta</Label>
@@ -315,6 +419,40 @@ export default function ShippingPage() {
                                         className="data-[state=checked]:bg-amber-500"
                                     />
                                 </div>
+                            </div>
+                        </CardContent>
+                    </Card>
+                </TabsContent>
+
+                {/* Tab: Outras Opções */}
+                <TabsContent value="outras">
+                    <Card className="border-none shadow-xl bg-white/50 backdrop-blur rounded-[2.5rem] overflow-hidden">
+                        <div className="bg-gradient-to-r from-gray-50 to-slate-100 p-8 md:p-10 border-b border-gray-200/50">
+                            <div className="flex items-start gap-4">
+                                <div className="p-4 bg-white rounded-2xl shadow-sm text-gray-600">
+                                    <Package className="w-8 h-8" />
+                                </div>
+                                <div className="space-y-1">
+                                    <h2 className="text-2xl font-bold text-gray-900">Outras Opções de Entrega</h2>
+                                    <p className="text-gray-600 max-w-2xl text-lg">
+                                        Métodos alternativos de entrega ou retirada para seus clientes.
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <CardContent className="p-8 md:p-10 space-y-10 bg-white">
+                            {/* Combine with Seller Toggle */}
+                            <div className="flex items-center justify-between p-6 bg-gray-50 rounded-[1.5rem] border border-gray-100">
+                                <div className="space-y-1">
+                                    <h3 className="font-bold text-lg text-gray-900">Combinar com Vendedor</h3>
+                                    <p className="text-gray-500">Permite que o cliente finalize a compra sem pagar frete e combine a entrega/retirada diretamente com você (ex: WhatsApp).</p>
+                                </div>
+                                <Switch
+                                    checked={settings.combine_delivery_active}
+                                    onCheckedChange={(checked) => setSettings({ ...settings, combine_delivery_active: checked })}
+                                    className="data-[state=checked]:bg-[#57BCA5] scale-125"
+                                />
                             </div>
                         </CardContent>
                     </Card>

@@ -47,25 +47,35 @@ export default function POSPage() {
     const [isPaymentDialogOpen, setIsPaymentDialogOpen] = useState(false)
     const [selectedCustomer, setSelectedCustomer] = useState<any>(null)
     const [products, setProducts] = useState<any[]>([])
+    const [store, setStore] = useState<any>(null)
     const [loading, setLoading] = useState(true)
 
-    const fetchProducts = useCallback(async () => {
+    const fetchData = useCallback(async () => {
         try {
-            const response = await fetch('/api/seller/products')
-            const data = await response.json()
-            if (response.ok) {
-                setProducts(data)
+            const [productsRes, storeRes] = await Promise.all([
+                fetch('/api/seller/products'),
+                fetch('/api/seller/profile') // Assuming this endpoint returns store details including color
+            ])
+
+            if (productsRes.ok) {
+                const productsData = await productsRes.json()
+                setProducts(productsData)
+            }
+
+            if (storeRes.ok) {
+                const storeData = await storeRes.json()
+                setStore(storeData)
             }
         } catch (error) {
-            console.error('Error fetching products:', error)
+            console.error('Error fetching data:', error)
         } finally {
             setLoading(false)
         }
     }, [])
 
     useEffect(() => {
-        fetchProducts()
-    }, [fetchProducts])
+        fetchData()
+    }, [fetchData])
 
     const addToCart = (product: Product) => {
         setCart(prev => {
@@ -111,191 +121,248 @@ export default function POSPage() {
     )
 
     return (
-        <div className="h-screen w-full bg-gray-50 flex flex-col overflow-hidden font-sans">
-            {/* Header Azul */}
-            <header className="h-16 bg-blue-600 px-6 flex items-center justify-between shrink-0 shadow-md z-10">
-                <div className="flex items-center gap-4 text-white">
-                    <div className="p-2 bg-white/10 rounded-lg">
-                        <Home className="w-5 h-5" />
-                    </div>
-                    <div>
-                        <h1 className="font-bold text-lg leading-tight">PDV - Ponto de Venda</h1>
-                        <p className="text-xs text-blue-100 opacity-90">Store Name • ID: #12345</p>
+        <div className="h-screen w-full bg-[#f3f4f6] flex flex-col overflow-hidden font-sans">
+            {/* Header Premium */}
+            <header className="h-20 bg-white px-8 flex items-center justify-between shrink-0 shadow-[0_4px_20px_-10px_rgba(0,0,0,0.1)] z-20">
+                <div className="flex items-center gap-6">
+                    <Button
+                        variant="ghost"
+                        onClick={() => window.location.href = '/seller'}
+                        className="text-gray-500 hover:text-gray-900 hover:bg-gray-100 gap-2 rounded-xl h-11 px-4"
+                    >
+                        <LogOut className="w-5 h-5" />
+                        <span className="font-semibold">Sair</span>
+                    </Button>
+                    <Separator orientation="vertical" className="h-8 bg-gray-200" />
+                    <div className="flex items-center gap-3">
+                        <div
+                            className="w-10 h-10 rounded-xl flex items-center justify-center text-white font-bold shadow-lg shadow-black/5"
+                            style={{ backgroundColor: store?.primary_color || '#2563eb' }}
+                        >
+                            <Home className="w-5 h-5" />
+                        </div>
+                        <div>
+                            <h1 className="font-extrabold text-xl text-gray-900 leading-tight tracking-tight">
+                                {store?.name || 'Carregando...'}
+                            </h1>
+                            <p className="text-xs text-gray-500 font-medium tracking-wide opacity-80 uppercase">
+                                PDV • Ponto de Venda
+                            </p>
+                        </div>
                     </div>
                 </div>
 
-                <div className="flex items-center gap-3">
-                    <Button variant="outline" className="bg-blue-700 border-none text-white hover:bg-blue-800 gap-2 h-9">
-                        <Printer className="w-4 h-4" />
-                        Ult. Vendas
-                    </Button>
-                    <div className="h-9 px-4 bg-blue-500 rounded-md flex items-center justify-center text-white font-bold text-sm">
-                        <ShoppingCart className="w-4 h-4 mr-2" />
-                        {cart.reduce((acc, i) => acc + i.quantity, 0)} itens
+                <div className="flex items-center gap-4">
+                    <div className="hidden md:flex flex-col items-end mr-2">
+                        <span className="text-xs text-gray-400 font-medium">Caixa Aberto</span>
+                        <span className="text-sm font-bold text-gray-700">Operador Loja</span>
                     </div>
+                    <Avatar className="w-11 h-11 border-2 border-white shadow-md cursor-pointer hover:scale-105 transition-transform">
+                        <AvatarImage src={store?.logo_url} />
+                        <AvatarFallback className="bg-gray-900 text-white font-bold">L</AvatarFallback>
+                    </Avatar>
                 </div>
             </header>
 
             {/* Main Content Area */}
             <div className="flex-1 flex overflow-hidden">
                 {/* Left Side - Products */}
-                <div className="flex-1 flex flex-col min-w-0 bg-gray-50/50">
-                    {/* Search Bar */}
-                    <div className="p-6 pb-2">
-                        <div className="relative">
-                            <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 w-5 h-5" />
-                            <Input
-                                placeholder="Buscar por nome ou código do produto..."
-                                className="h-14 pl-12 text-lg rounded-xl shadow-sm border-gray-200 focus:border-blue-500 focus:ring-blue-500 bg-white"
-                                value={searchQuery}
-                                onChange={e => setSearchQuery(e.target.value)}
-                                autoFocus
-                            />
-                        </div>
-                    </div>
+                <div className="flex-1 flex flex-col min-w-0 bg-[#f8f9fa] relative">
+                    {/* Background decoration */}
+                    <div className="absolute top-0 inset-x-0 h-64 bg-gradient-to-b from-white to-transparent pointer-events-none" />
 
-                    {/* Filter Tabs */}
-                    <div className="px-6 flex items-center gap-4 overflow-x-auto pb-4 no-scrollbar">
-                        <div className="flex flex-col items-center cursor-pointer group">
-                            <div className={`w-14 h-14 rounded-full flex items-center justify-center mb-1 transition-all ${selectedCategory === 'Todos' ? 'bg-blue-900 shadow-blue-200 shadow-lg scale-110' : 'bg-white shadow-sm group-hover:bg-gray-100'}`}>
-                                <Package className={`w-6 h-6 ${selectedCategory === 'Todos' ? 'text-white' : 'text-gray-600'}`} />
+                    {/* Search & Filter Bar */}
+                    <div className="px-8 pt-8 pb-4 z-10 space-y-6">
+                        <div className="flex gap-4">
+                            <div className="relative flex-1 group">
+                                <Search className="absolute left-5 top-1/2 -translate-y-1/2 text-gray-400 w-5 h-5 group-focus-within:text-indigo-500 transition-colors" />
+                                <Input
+                                    placeholder="Buscar produto por nome, código ou SKU..."
+                                    className="h-16 pl-14 text-lg rounded-2xl shadow-sm border-gray-200/80 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 bg-white transition-all font-medium"
+                                    value={searchQuery}
+                                    onChange={e => setSearchQuery(e.target.value)}
+                                    autoFocus
+                                />
                             </div>
-                            <span className={`text-xs font-medium ${selectedCategory === 'Todos' ? 'text-blue-900 font-bold' : 'text-gray-500'}`}>Todos</span>
                         </div>
-                        {/* Mock Categories */}
-                        {['Eletrônicos', 'Casa', 'Ferramentas', 'Acessórios'].map(cat => (
-                            <div key={cat} onClick={() => setSelectedCategory(cat)} className="flex flex-col items-center cursor-pointer group">
-                                <div className={`w-14 h-14 rounded-full flex items-center justify-center mb-1 transition-all ${selectedCategory === cat ? 'bg-blue-600 shadow-lg scale-110' : 'bg-white shadow-sm group-hover:bg-gray-100'}`}>
-                                    <span className="text-xl">📦</span>
-                                </div>
-                                <span className={`text-xs font-medium ${selectedCategory === cat ? 'text-blue-600 font-bold' : 'text-gray-500'}`}>{cat}</span>
-                            </div>
-                        ))}
+
+                        {/* Filter Tabs */}
+                        <div className="flex items-center gap-3 overflow-x-auto pb-2 no-scrollbar">
+                            <button
+                                onClick={() => setSelectedCategory('Todos')}
+                                className={`
+                                    px-6 h-11 rounded-full text-sm font-bold whitespace-nowrap transition-all flex items-center gap-2 shadow-sm
+                                    ${selectedCategory === 'Todos'
+                                        ? 'bg-gray-900 text-white shadow-lg shadow-gray-900/20 scale-105'
+                                        : 'bg-white text-gray-600 hover:bg-gray-100 hover:text-gray-900 border border-gray-200'}
+                                `}
+                            >
+                                <Package className="w-4 h-4" />
+                                Todos
+                            </button>
+                            {/* Mock Categories - In real app, fetch from API */}
+                            {['Eletrônicos', 'Casa', 'Ferramentas', 'Acessórios', 'Moda'].map(cat => (
+                                <button
+                                    key={cat}
+                                    onClick={() => setSelectedCategory(cat)}
+                                    className={`
+                                        px-6 h-11 rounded-full text-sm font-bold whitespace-nowrap transition-all shadow-sm
+                                        ${selectedCategory === cat
+                                            ? 'text-white shadow-lg scale-105'
+                                            : 'bg-white text-gray-600 hover:bg-gray-100 hover:text-gray-900 border border-gray-200'}
+                                    `}
+                                    style={selectedCategory === cat ? { backgroundColor: store?.primary_color || '#2563eb', boxShadow: `0 10px 25px -10px ${store?.primary_color}80` } : {}}
+                                >
+                                    {cat}
+                                </button>
+                            ))}
+                        </div>
                     </div>
 
                     {/* Product Grid */}
-                    <div className="p-6 pt-2 overflow-y-auto flex-1">
-                        <p className="text-sm text-gray-500 mb-4 font-medium">{filteredProducts.length} produto(s) encontrado(s)</p>
+                    <div className="px-8 pb-8 overflow-y-auto flex-1 z-10">
+                        {filteredProducts.length === 0 ? (
+                            <div className="h-64 flex flex-col items-center justify-center text-gray-400">
+                                <Search className="w-12 h-12 mb-4 opacity-20" />
+                                <p className="text-lg font-medium">Nenhum produto encontrado</p>
+                            </div>
+                        ) : (
+                            <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-6 pb-20">
+                                {filteredProducts.map(product => (
+                                    <div
+                                        key={product.id}
+                                        className="bg-white rounded-[1.5rem] shadow-sm border border-gray-100/50 overflow-hidden cursor-pointer group hover:shadow-[0_8px_30px_-10px_rgba(0,0,0,0.1)] transition-all hover:-translate-y-1 relative flex flex-col h-full"
+                                        onClick={() => addToCart(product)}
+                                    >
+                                        <div className="aspect-[4/3] bg-gray-50 flex items-center justify-center text-5xl relative overflow-hidden group-hover:opacity-95 transition-opacity">
+                                            {product.image_url ? (
+                                                <img src={product.image_url} alt={product.title} className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" />
+                                            ) : (
+                                                <span className="opacity-20">📦</span>
+                                            )}
+                                            {/* Price Tag Overlay */}
+                                            <div className="absolute bottom-3 left-3 bg-white/90 backdrop-blur-md px-3 py-1.5 rounded-lg shadow-sm border border-white/50">
+                                                <span className="font-extrabold text-gray-900 text-sm">
+                                                    R$ {product.price.toFixed(2)}
+                                                </span>
+                                            </div>
+                                        </div>
 
-                        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4 pb-20">
-                            {filteredProducts.map(product => (
-                                <div
-                                    key={product.id}
-                                    className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden cursor-pointer group hover:shadow-md transition-all hover:border-blue-200 flex flex-col"
-                                    onClick={() => addToCart(product)}
-                                >
-                                    <div className="aspect-square bg-gray-50 flex items-center justify-center text-5xl relative overflow-hidden">
-                                        {product.image_url ? (
-                                            <img src={product.image_url} alt={product.title} className="w-full h-full object-cover" />
-                                        ) : (
-                                            product.image || '📦'
-                                        )}
-                                        <div className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity">
-                                            <Badge className="bg-gray-900 text-white hover:bg-black">
-                                                {product.sku || product.code}
-                                            </Badge>
-                                        </div>
-                                    </div>
-                                    <div className="p-3 flex-1 flex flex-col justify-between">
-                                        <div>
-                                            <h3 className="font-semibold text-gray-800 text-sm leading-tight line-clamp-2 mb-1">
-                                                {product.title || product.name}
+                                        <div className="p-4 flex-1 flex flex-col">
+                                            <h3 className="font-bold text-gray-800 text-sm leading-snug line-clamp-2 mb-auto" title={product.title}>
+                                                {product.title}
                                             </h3>
-                                        </div>
-                                        <div className="flex items-center justify-between mt-2">
-                                            <span className="font-bold text-gray-900">
-                                                R$ {product.price.toFixed(2)}
-                                            </span>
-                                            <div className="w-6 h-6 rounded-full bg-blue-900 text-white flex items-center justify-center shadow-sm group-hover:scale-110 transition-transform">
-                                                <Plus className="w-3 h-3" />
+
+                                            <div className="mt-4 flex items-center justify-between">
+                                                <span className="text-xs font-mono text-gray-400 bg-gray-50 px-2 py-1 rounded-md">
+                                                    {product.sku || 'SEM SKU'}
+                                                </span>
+                                                <div
+                                                    className="w-8 h-8 rounded-full flex items-center justify-center text-white shadow-md transition-transform active:scale-90"
+                                                    style={{ backgroundColor: store?.primary_color || '#2563eb' }}
+                                                >
+                                                    <Plus className="w-4 h-4" />
+                                                </div>
                                             </div>
                                         </div>
                                     </div>
-                                </div>
-                            ))}
-                        </div>
+                                ))}
+                            </div>
+                        )}
                     </div>
                 </div>
 
                 {/* Right Sidebar - Cart */}
-                <div className="w-[400px] bg-white border-l shadow-xl flex flex-col z-20 shrink-0">
+                <div className="w-[450px] bg-white shadow-2xl z-30 flex flex-col border-l border-gray-100">
                     {/* Cart Header */}
-                    <div className="p-4 border-b">
-                        <div className="flex items-center justify-between mb-4">
-                            <h2 className="font-bold text-lg text-gray-900 flex items-center gap-2">
-                                <ShoppingCart className="w-5 h-5" />
-                                Carrinho ({cart.length})
+                    <div className="p-6 pb-2">
+                        <div className="flex items-center justify-between mb-6">
+                            <h2 className="font-black text-2xl text-gray-900 flex items-center gap-3">
+                                <div className="p-2.5 bg-gray-100 rounded-xl">
+                                    <ShoppingCart className="w-6 h-6 text-gray-900" />
+                                </div>
+                                Carrinho
+                                <span className="text-sm font-medium text-gray-400 bg-gray-100 px-2.5 py-1 rounded-full">{cart.reduce((acc, i) => acc + i.quantity, 0)} itens</span>
                             </h2>
                         </div>
 
-                        <div className="space-y-2">
-                            <div className="relative">
+                        {/* Customer Selector */}
+                        <div className="bg-gray-50 p-1.5 rounded-2xl flex gap-2 border border-gray-100 mb-4">
+                            <div className="relative flex-1">
                                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-4 h-4" />
                                 <Input
-                                    placeholder="Buscar cliente..."
-                                    className="pl-9 h-10 border-gray-200 focus:border-green-500 focus:ring-green-500 rounded-md bg-gray-50 text-sm"
+                                    placeholder="Adicionar cliente à venda..."
+                                    className="pl-9 h-11 border-none shadow-none bg-transparent focus:ring-0 text-gray-800 placeholder:text-gray-400 font-medium"
                                     value={selectedCustomer ? selectedCustomer.full_name : ''}
                                     readOnly={!!selectedCustomer}
                                 />
                                 {selectedCustomer && (
                                     <button
                                         onClick={() => setSelectedCustomer(null)}
-                                        className="absolute right-2 top-1/2 -translate-y-1/2 text-gray-400 hover:text-red-500"
+                                        className="absolute right-2 top-1/2 -translate-y-1/2 hover:bg-gray-200 p-1 rounded-full transition-colors"
                                     >
-                                        <Trash2 className="w-4 h-4" />
+                                        <Trash2 className="w-4 h-4 text-gray-500" />
                                     </button>
                                 )}
                             </div>
                             <Button
-                                variant="outline"
                                 onClick={() => setIsCustomerDialogOpen(true)}
-                                className="w-full border-dashed border-green-500 text-green-600 hover:bg-green-50 h-9 text-sm font-medium"
+                                className="h-11 w-11 p-0 rounded-xl bg-white shadow-sm border border-gray-200 hover:border-indigo-300 text-gray-600 hover:text-indigo-600 transition-all hover:shadow-md"
                             >
-                                <UserPlus className="w-4 h-4 mr-2" />
-                                {selectedCustomer ? 'Alterar Cliente' : 'Novo Cliente'}
+                                <UserPlus className="w-5 h-5" />
                             </Button>
                         </div>
                     </div>
 
                     {/* Cart Items */}
-                    <ScrollArea className="flex-1 p-4">
+                    <ScrollArea className="flex-1 px-6">
                         {cart.length === 0 ? (
-                            <div className="h-full flex flex-col items-center justify-center text-gray-400 space-y-4 min-h-[300px]">
-                                <ShoppingCart className="w-16 h-16 opacity-20" />
-                                <div className="text-center">
-                                    <p className="font-medium text-gray-500">Carrinho vazio</p>
-                                    <p className="text-sm">Clique nos produtos para adicionar</p>
+                            <div className="h-full flex flex-col items-center justify-center text-gray-300 space-y-6 min-h-[400px]">
+                                <div className="w-24 h-24 bg-gray-50 rounded-full flex items-center justify-center">
+                                    <Package className="w-10 h-10 opacity-30" />
+                                </div>
+                                <div className="text-center space-y-2">
+                                    <p className="font-bold text-gray-900 text-lg">Seu carrinho está vazio</p>
+                                    <p className="text-gray-500 max-w-[200px]">Selecione produtos ao lado para iniciar uma venda</p>
                                 </div>
                             </div>
                         ) : (
-                            <div className="space-y-3">
+                            <div className="space-y-4 pb-4">
                                 {cart.map(item => (
-                                    <div key={item.product.id} className="flex gap-3 bg-gray-50 p-2 rounded-lg border border-transparent hover:border-gray-200 transition-colors group">
-                                        <div className="w-12 h-12 bg-white rounded-md flex items-center justify-center text-xl shadow-sm shrink-0 overflow-hidden">
+                                    <div key={item.product.id} className="flex gap-4 p-3 rounded-2xl bg-white border border-gray-100 hover:border-gray-200 shadow-sm hover:shadow-md transition-all group">
+                                        <div className="w-16 h-16 bg-gray-50 rounded-xl flex items-center justify-center text-2xl shrink-0 overflow-hidden border border-gray-100">
                                             {item.product.image_url ? (
                                                 <img src={item.product.image_url} alt={item.product.title} className="w-full h-full object-cover" />
                                             ) : (
-                                                item.product.image || '📦'
+                                                '📦'
                                             )}
                                         </div>
-                                        <div className="flex-1 min-w-0">
-                                            <p className="text-sm font-medium text-gray-900 truncate">{item.product.title}</p>
-                                            <p className="text-xs text-gray-500">Un: R$ {item.product.price.toFixed(2)}</p>
+                                        <div className="flex-1 min-w-0 flex flex-col justify-center">
+                                            <p className="font-bold text-gray-900 text-sm leading-tight line-clamp-2 mb-1">
+                                                {item.product.title}
+                                            </p>
+                                            <p className="text-xs font-medium text-gray-500">
+                                                UN: R$ {item.product.price.toFixed(2)}
+                                            </p>
                                         </div>
-                                        <div className="flex flex-col items-end gap-1">
-                                            <span className="font-bold text-sm">R$ {(item.product.price * item.quantity).toFixed(2)}</span>
+                                        <div className="flex flex-col items-end justify-between py-1">
+                                            <span className="font-bold text-gray-900">
+                                                R$ {(item.product.price * item.quantity).toFixed(2)}
+                                            </span>
 
-                                            <div className="flex items-center gap-2 bg-white rounded-md border shadow-sm px-1 py-0.5 h-6">
+                                            <div className="flex items-center gap-1 bg-gray-100 rounded-lg p-1 h-8">
                                                 <button
                                                     onClick={() => item.quantity > 1 ? updateQuantity(item.product.id, -1) : removeFromCart(item.product.id)}
-                                                    className="text-gray-500 hover:text-red-500 px-1 disabled:opacity-50"
+                                                    className="w-6 h-full flex items-center justify-center text-gray-500 hover:text-red-500 hover:bg-white rounded-md transition-all"
                                                 >
                                                     <Minus className="w-3 h-3" />
                                                 </button>
-                                                <span className="text-xs font-bold w-4 text-center">{item.quantity}</span>
+                                                <span className="w-6 text-center text-xs font-bold text-gray-900 tabular-nums">
+                                                    {item.quantity}
+                                                </span>
                                                 <button
                                                     onClick={() => updateQuantity(item.product.id, 1)}
-                                                    className="text-gray-500 hover:text-green-500 px-1"
+                                                    className="w-6 h-full flex items-center justify-center text-gray-500 hover:text-green-600 hover:bg-white rounded-md transition-all"
                                                 >
                                                     <Plus className="w-3 h-3" />
                                                 </button>
@@ -308,36 +375,35 @@ export default function POSPage() {
                     </ScrollArea>
 
                     {/* Footer Totals */}
-                    <div className="bg-gray-50 border-t p-4 space-y-4">
-                        <div className="space-y-2 text-sm">
-                            <div className="flex justify-between text-gray-500">
+                    <div className="p-6 bg-white border-t border-gray-100 shadow-[0_-10px_40px_-15px_rgba(0,0,0,0.1)] z-20">
+                        <div className="space-y-3 mb-6">
+                            <div className="flex justify-between text-gray-500 font-medium text-sm">
                                 <span>Subtotal</span>
                                 <span>R$ {subtotal.toFixed(2)}</span>
                             </div>
-                            <div className="flex justify-between items-center text-gray-500">
-                                <span>% Desconto</span>
-                                <div className="flex items-center gap-2 w-24">
-                                    <Input
-                                        type="number"
-                                        className="h-7 text-right bg-white"
-                                        placeholder="0"
-                                    />
-                                </div>
+                            <div className="flex justify-between items-center text-gray-500 font-medium text-sm">
+                                <span>Desconto</span>
+                                <span className="text-green-600">R$ {discount.toFixed(2)}</span>
                             </div>
-                            <Separator className="my-2" />
-                            <div className="flex justify-between items-baseline">
-                                <span className="font-bold text-lg text-gray-900">Total</span>
-                                <span className="font-black text-2xl text-gray-900">R$ {total.toFixed(2)}</span>
+                            <Separator className="bg-gray-100" />
+                            <div className="flex justify-between items-end">
+                                <span className="font-bold text-gray-900 text-lg">Total a Pagar</span>
+                                <span className="font-black text-3xl text-gray-900 leading-none">
+                                    R$ {total.toFixed(2)}
+                                </span>
                             </div>
                         </div>
 
                         <Button
-                            className="w-full h-12 text-lg font-bold bg-gray-700 hover:bg-gray-800 text-white shadow-lg shadow-gray-200"
+                            className="w-full h-14 text-lg font-bold text-white shadow-xl hover:shadow-2xl hover:-translate-y-1 transition-all rounded-2xl flex items-center justify-between px-6"
+                            style={{ backgroundColor: store?.primary_color || '#111827' }}
                             onClick={() => setIsPaymentDialogOpen(true)}
                             disabled={cart.length === 0}
                         >
-                            <Printer className="w-5 h-5 mr-2" />
-                            Ir para Pagamento
+                            <span>Finalizar Venda</span>
+                            <div className="bg-white/20 p-2 rounded-xl">
+                                <Printer className="w-5 h-5" />
+                            </div>
                         </Button>
                     </div>
                 </div>

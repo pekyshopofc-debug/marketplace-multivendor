@@ -94,7 +94,7 @@ export function StoreProductList({ products }: StoreProductListProps) {
                                 "rounded-full whitespace-nowrap",
                                 "transition-colors",
                                 selectedCategory === null
-                                    ? "bg-[#1e293b]"
+                                    ? "bg-[var(--store-primary)] text-white border-transparent"
                                     : "border-gray-200 text-gray-600 hover:bg-gray-100"
                             )}
                             onClick={() => setSelectedCategory(null)}
@@ -110,7 +110,7 @@ export function StoreProductList({ products }: StoreProductListProps) {
                                     "rounded-full whitespace-nowrap",
                                     "transition-colors",
                                     selectedCategory === cat.slug
-                                        ? "bg-[#1e293b]"
+                                        ? "bg-[var(--store-primary)] text-white border-transparent"
                                         : "border-gray-200 text-gray-600 hover:bg-gray-100"
                                 )}
                                 onClick={() => setSelectedCategory(cat.slug)}
@@ -146,7 +146,7 @@ export function StoreProductList({ products }: StoreProductListProps) {
                                 setSearchQuery("")
                                 setSelectedCategory(null)
                             }}
-                            className="mt-2 text-[#1e293b]"
+                            className="mt-2 text-[var(--store-primary)]"
                         >
                             Limpar filtros
                         </Button>

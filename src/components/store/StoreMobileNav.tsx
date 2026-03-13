@@ -43,7 +43,7 @@ export function StoreMobileNav({ storeSlug, isLive }: StoreMobileNavProps) {
                         href={item.href}
                         className={cn(
                             "flex flex-col items-center gap-1 min-w-[64px]",
-                            item.isActive ? "text-[#1e293b]" : "text-gray-400 hover:text-gray-600"
+                            item.isActive ? "text-[var(--store-primary)]" : "text-gray-400 hover:text-gray-600"
                         )}
                     >
                         <item.icon className={cn("w-6 h-6", item.isActive && "fill-current")} />

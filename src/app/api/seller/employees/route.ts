@@ -37,7 +37,7 @@ export async function POST(request: NextRequest) {
     }
 
     const body = await request.json()
-    const { id, name, email, role } = body
+    const { id, name, email, role, permissions } = body
 
     try {
         const { data: store } = await supabase
@@ -55,6 +55,7 @@ export async function POST(request: NextRequest) {
                     name,
                     email,
                     role: role || 'staff',
+                    permissions: permissions || [],
                     updated_at: new Date().toISOString()
                 })
                 .eq('id', id)
@@ -68,7 +69,8 @@ export async function POST(request: NextRequest) {
                     store_id: store.id,
                     name,
                     email,
-                    role: role || 'staff'
+                    role: role || 'staff',
+                    permissions: permissions || []
                 });
 
             if (error) throw error;

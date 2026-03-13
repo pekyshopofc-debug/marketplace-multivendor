@@ -260,6 +260,26 @@ CREATE TABLE IF NOT EXISTS order_items (
     total_price DECIMAL(10,2)
 );
 
+-- TABELA: shipping_settings (Atualizada com novas colunas)
+CREATE TABLE IF NOT EXISTS shipping_settings (
+    id TEXT PRIMARY KEY,
+    store_id TEXT NOT NULL REFERENCES stores(id) ON DELETE CASCADE,
+    local_delivery_active BOOLEAN DEFAULT false,
+    local_fixed_price DECIMAL(10,2) DEFAULT 0, -- Coluna restaurada
+    local_base_price DECIMAL(10,2) DEFAULT 10.00,
+    local_base_km INTEGER DEFAULT 5,
+    local_price_per_km DECIMAL(10,2) DEFAULT 2.00,
+    national_delivery_active BOOLEAN DEFAULT false,
+    melhor_envio_token TEXT,
+    melhor_envio_app_name TEXT,     -- Nova coluna
+    melhor_envio_email TEXT,        -- Nova coluna
+    melhor_envio_sandbox BOOLEAN DEFAULT true, -- Nova coluna
+    free_shipping_threshold DECIMAL(10,2),
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+    updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+    UNIQUE(store_id)
+);
+
 -- INSERIR DADOS INICIAIS
 
 -- Planos
@@ -299,32 +319,8 @@ INSERT INTO system_settings (key, value, description, type) VALUES
 ('enable_registration', 'true', 'Permitir novos cadastros de lojas', 'boolean')
 ON CONFLICT (key) DO NOTHING;
 
--- TABELA: shipping_settings (Adicionada)
-CREATE TABLE IF NOT EXISTS shipping_settings (
-    id TEXT PRIMARY KEY DEFAULT gen_random_uuid(),
-    store_id TEXT NOT NULL REFERENCES stores(id) ON DELETE CASCADE,
-    local_delivery_active BOOLEAN DEFAULT false,
-    local_fixed_price DECIMAL(10,2) DEFAULT 0,
-    local_base_price DECIMAL(10,2) DEFAULT 10.00,
-    local_base_km INTEGER DEFAULT 5,
-    local_price_per_km DECIMAL(10,2) DEFAULT 2.00,
-    free_shipping_threshold DECIMAL(10,2),
-    national_delivery_active BOOLEAN DEFAULT false,
-    melhor_envio_token TEXT,
-    melhor_envio_app_name TEXT,
-    melhor_envio_email TEXT,
-    melhor_envio_sandbox BOOLEAN DEFAULT true,
-    created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
-    updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
-    UNIQUE(store_id)
-);
-
--- Índices
-CREATE INDEX IF NOT EXISTS idx_shipping_settings_store_id ON shipping_settings(store_id);
-
 -- Índices (Se ainda não existirem, Postgres cria duplicado a menos que use IF NOT EXISTS que não tem em todas versões, mas ok rodar)
 CREATE INDEX IF NOT EXISTS idx_users_email ON users(email);
--- ... rest of indices
 CREATE INDEX IF NOT EXISTS idx_users_role ON users(role);
 CREATE INDEX IF NOT EXISTS idx_stores_owner_id ON stores(owner_id);
 CREATE INDEX IF NOT EXISTS idx_stores_status ON stores(status);
@@ -335,3 +331,201 @@ CREATE INDEX IF NOT EXISTS idx_products_status ON products(status);
 CREATE INDEX IF NOT EXISTS idx_products_slug ON products(slug);
 CREATE INDEX IF NOT EXISTS idx_subscriptions_store_id ON subscriptions(store_id);
 CREATE INDEX IF NOT EXISTS idx_subscriptions_status ON subscriptions(status);
+ALTER TABLE users ADD COLUMN IF NOT EXISTS reset_token TEXT;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS reset_token_expiry TIMESTAMP;
+
+CREATE INDEX IF NOT EXISTS idx_shipping_settings_store_id ON shipping_settings(store_id);
+ALTER TABLE categories 
+ADD COLUMN IF NOT EXISTS store_id TEXT REFERENCES stores(id);
+
+CREATE INDEX IF NOT EXISTS idx_categories_store_id ON categories(store_id);
+-- 1. Create junction table (if not exists)
+CREATE TABLE IF NOT EXISTS store_categories (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    store_id TEXT REFERENCES stores(id) ON DELETE CASCADE,
+    category_id TEXT REFERENCES categories(id) ON DELETE CASCADE, -- Changed to TEXT
+    is_active BOOLEAN DEFAULT true,
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT timezone('utc'::text, now()) NOT NULL,
+    UNIQUE(store_id, category_id)
+);
+
+-- 2. Create index
+CREATE INDEX IF NOT EXISTS idx_store_categories_store_id ON store_categories(store_id);
+
+-- 3. Enable RLS
+ALTER TABLE store_categories ENABLE ROW LEVEL SECURITY;
+
+-- 4. Drop existing policies to avoid conflicts
+DROP POLICY IF EXISTS "Sellers can view own store categories" ON store_categories;
+DROP POLICY IF EXISTS "Sellers can insert own store categories" ON store_categories;
+DROP POLICY IF EXISTS "Sellers can delete own store categories" ON store_categories;
+
+-- 5. Re-create policies with Correct Types
+CREATE POLICY "Sellers can view own store categories"
+  ON store_categories FOR SELECT
+  USING ( store_id IN (SELECT id FROM stores WHERE owner_id = auth.uid()::text) );
+
+CREATE POLICY "Sellers can insert own store categories"
+  ON store_categories FOR INSERT
+  WITH CHECK ( store_id IN (SELECT id FROM stores WHERE owner_id = auth.uid()::text) );
+
+CREATE POLICY "Sellers can delete own store categories"
+  ON store_categories FOR DELETE
+  USING ( store_id IN (SELECT id FROM stores WHERE owner_id = auth.uid()::text) );
+  -- Adicionar coluna is_live_shop na tabela products
+ALTER TABLE products ADD COLUMN IF NOT EXISTS is_live_shop INTEGER DEFAULT 0;
+
+-- Criar índice para melhorar a performance
+CREATE INDEX IF NOT EXISTS idx_products_is_live_shop ON products(is_live_shop);
+-- 1. Adicionar coluna is_live_shop aos produtos se não existir
+DO $$ 
+BEGIN 
+    IF NOT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name = 'products' AND column_name = 'is_live_shop') THEN 
+        ALTER TABLE products ADD COLUMN is_live_shop INTEGER DEFAULT 0; 
+        CREATE INDEX idx_products_is_live_shop ON products(is_live_shop);
+    END IF; 
+END $$;
+
+-- 2. Criar tabela de configurações da Live Shop
+-- Correção: store_id agora é TEXT para ser compatível com a tabela stores
+CREATE TABLE IF NOT EXISTS live_shop_settings (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    store_id TEXT REFERENCES stores(id) ON DELETE CASCADE UNIQUE,
+    is_active BOOLEAN DEFAULT false,
+    youtube_url TEXT,
+    pix_discount INTEGER DEFAULT 0,
+    notification_sound_url TEXT,
+    fake_viewers_min INTEGER DEFAULT 50,
+    fake_viewers_max INTEGER DEFAULT 500,
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+    updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+);
+
+-- 3. Criar tabela de mensagens da Live Shop
+CREATE TABLE IF NOT EXISTS live_shop_messages (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    store_id TEXT REFERENCES stores(id) ON DELETE CASCADE,
+    message TEXT NOT NULL,
+    display_order INTEGER DEFAULT 0,
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+);
+
+-- 4. Habilitar segurança (RLS)
+ALTER TABLE live_shop_settings ENABLE ROW LEVEL SECURITY;
+ALTER TABLE live_shop_messages ENABLE ROW LEVEL SECURITY;
+
+-- 5. Políticas de acesso para configurações
+
+DROP POLICY IF EXISTS "Public can view active settings" ON live_shop_settings;
+DROP POLICY IF EXISTS "Store owners can view own settings" ON live_shop_settings;
+DROP POLICY IF EXISTS "Store owners can insert own settings" ON live_shop_settings;
+DROP POLICY IF EXISTS "Store owners can update own settings" ON live_shop_settings;
+
+CREATE POLICY "Public can view active settings" 
+ON live_shop_settings FOR SELECT 
+USING (true);
+
+-- Correção: auth.uid()::text para comparar com owner_id que é TEXT
+CREATE POLICY "Store owners can view own settings" 
+ON live_shop_settings FOR SELECT 
+USING (store_id IN (SELECT id FROM stores WHERE owner_id = auth.uid()::text));
+
+CREATE POLICY "Store owners can insert own settings" 
+ON live_shop_settings FOR INSERT 
+WITH CHECK (store_id IN (SELECT id FROM stores WHERE owner_id = auth.uid()::text));
+
+CREATE POLICY "Store owners can update own settings" 
+ON live_shop_settings FOR UPDATE 
+USING (store_id IN (SELECT id FROM stores WHERE owner_id = auth.uid()::text));
+
+-- 6. Políticas de acesso para mensagens
+
+DROP POLICY IF EXISTS "Public can view messages" ON live_shop_messages;
+DROP POLICY IF EXISTS "Store owners can all messages" ON live_shop_messages;
+
+CREATE POLICY "Public can view messages" 
+ON live_shop_messages FOR SELECT 
+USING (true);
+
+CREATE POLICY "Store owners can all messages" 
+ON live_shop_messages FOR ALL 
+USING (store_id IN (SELECT id FROM stores WHERE owner_id = auth.uid()::text));
+UPDATE stores SET status = 'active' WHERE slug = 'loja-teste-123-mkk3x3p9';
+-- 1. Extensão UUID (Preventivo)
+CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
+
+-- 2. Criar tabela (Se não existir)
+CREATE TABLE IF NOT EXISTS homepage_sections (
+    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    title TEXT NOT NULL,
+    type TEXT NOT NULL,
+    order_index INTEGER DEFAULT 0,
+    is_active BOOLEAN DEFAULT true,
+    configuration JSONB DEFAULT '{}'::jsonb,
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+    updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+);
+
+-- 3. Segurança RLS
+ALTER TABLE homepage_sections ENABLE ROW LEVEL SECURITY;
+
+-- 4. Políticas de Acesso (COM TIPO CORRIGIDO)
+DROP POLICY IF EXISTS "Public can view active sections" ON homepage_sections;
+CREATE POLICY "Public can view active sections" 
+ON homepage_sections FOR SELECT 
+USING (is_active = true);
+
+DROP POLICY IF EXISTS "Admins can manage sections" ON homepage_sections;
+CREATE POLICY "Admins can manage sections" 
+ON homepage_sections FOR ALL 
+USING (
+    EXISTS (
+        SELECT 1 FROM users 
+        WHERE users.id = auth.uid()::text  -- <<< AQUI ESTAVA O ERRO. AGORA CASTAMOS PARA TEXTO.
+        AND users.role = 'admin'
+    )
+);
+
+-- 5. Dados Iniciais
+INSERT INTO homepage_sections (title, type, order_index, configuration)
+SELECT 'Ofertas Relâmpago', 'featured_products', 1, '{"sort": "price_asc", "limit": 10}'
+WHERE NOT EXISTS (SELECT 1 FROM homepage_sections);
+
+INSERT INTO homepage_sections (title, type, order_index, configuration)
+SELECT 'Destaques da Semana', 'featured_products', 2, '{"sort": "created_at_desc", "limit": 8}'
+WHERE NOT EXISTS (SELECT 1 FROM homepage_sections WHERE title = 'Destaques da Semana');
+
+INSERT INTO homepage_sections (title, type, order_index, configuration)
+SELECT 'Mais Vendidos', 'featured_products', 3, '{"sort": "views_desc", "limit": 8}'
+WHERE NOT EXISTS (SELECT 1 FROM homepage_sections WHERE title = 'Mais Vendidos');
+CREATE TABLE IF NOT EXISTS homepage_banners (
+    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    title TEXT NOT NULL,
+    subtitle TEXT,
+    badge TEXT,
+    image_url TEXT NOT NULL,
+    link TEXT DEFAULT '/',
+    accent_color TEXT DEFAULT '#000000',
+    order_index INTEGER DEFAULT 0,
+    is_active BOOLEAN DEFAULT true,
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+    updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+);
+
+ALTER TABLE homepage_banners ENABLE ROW LEVEL SECURITY;
+
+DROP POLICY IF EXISTS "Public can view active banners" ON homepage_banners;
+CREATE POLICY "Public can view active banners" ON homepage_banners FOR SELECT USING (is_active = true);
+
+DROP POLICY IF EXISTS "Admins can manage banners" ON homepage_banners;
+CREATE POLICY "Admins can manage banners" ON homepage_banners FOR ALL USING (
+    EXISTS (SELECT 1 FROM users WHERE users.id = auth.uid()::text AND users.role = 'admin')
+);
+
+-- Exemplos iniciais
+INSERT INTO homepage_banners (title, subtitle, badge, image_url, link, accent_color, order_index)
+VALUES 
+('Volta às Aulas', 'Material escolar com até 50% OFF.', 'Ofertas', 'https://images.unsplash.com/photo-1503676260728-1c00da094a0b?q=80&w=2022&auto=format&fit=crop', '/search?q=escolar', '#F59E0B', 1),
+('Carnaval 2024', 'Prepare-se para a folia.', 'Folia', 'https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?q=80&w=2080&auto=format&fit=crop', '/search?q=carnaval', '#9333EA', 2);
+-- 1. Adicionar campo Complemento na tabela de usuários
+ALTER TABLE users ADD COLUMN IF NOT EXISTS complement TEXT;

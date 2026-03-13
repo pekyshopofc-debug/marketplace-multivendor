@@ -20,7 +20,7 @@ export interface CartItem {
 
 interface CartContextType {
     items: CartItem[]
-    addToCart: (item: Omit<CartItem, 'quantity'>) => void
+    addToCart: (item: Omit<CartItem, 'quantity'> & { quantity?: number }) => void
     removeFromCart: (itemId: string) => void
     updateQuantity: (itemId: string, quantity: number) => void
     clearCart: () => void
@@ -131,19 +131,20 @@ export function CartProvider({ children }: { children: ReactNode }) {
         toast.success('Cupom removido')
     }
 
-    const addToCart = (newItem: Omit<CartItem, 'quantity'>) => {
+    const addToCart = (newItem: Omit<CartItem, 'quantity'> & { quantity?: number }) => {
+        const qtyToAdd = newItem.quantity || 1
         setItems(prev => {
             const existing = prev.find(i => i.product_id === newItem.product_id)
             if (existing) {
                 toast.success('Quantidade atualizada no carrinho')
                 return prev.map(i =>
                     i.product_id === newItem.product_id
-                        ? { ...i, quantity: i.quantity + 1 }
+                        ? { ...i, quantity: i.quantity + qtyToAdd }
                         : i
                 )
             }
             toast.success('Produto adicionado ao carrinho')
-            return [...prev, { ...newItem, quantity: 1, id: `${newItem.product_id}-${Date.now()}` }]
+            return [...prev, { ...newItem, quantity: qtyToAdd, id: `${newItem.product_id}-${Date.now()}` }]
         })
     }
 

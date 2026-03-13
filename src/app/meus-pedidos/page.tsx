@@ -6,6 +6,7 @@ import Link from 'next/link'
 import { Package, Calendar, ChevronRight, Search, ChevronDown, Clock, Truck, CheckCircle, MapPin, MessageCircle, ShoppingBag, Box, X } from 'lucide-react'
 import { toast } from 'sonner'
 import { DesktopNavbar } from '@/components/marketplace/DesktopNavbar'
+import { OrderReviewModal } from '@/components/marketplace/OrderReviewModal'
 import { supabase } from '@/lib/db'
 
 interface OrderItem {
@@ -14,7 +15,8 @@ interface OrderItem {
     quantity: number
     unit_price: number
     total_price: number
-    product_image_url?: string // If available from API
+    product_image_url?: string
+    product_id?: string // Making sure we map this
 }
 
 interface Order {
@@ -35,6 +37,7 @@ interface Order {
     address_neighborhood: string
     address_city: string
     address_state: string
+    store_id: string
 }
 
 const statusConfig: Record<string, { label: string; bgColor: string; textColor: string; borderColor: string; icon: any }> = {
@@ -89,8 +92,11 @@ export default function MeusPedidosPage() {
     const [loading, setLoading] = useState(true)
     const [statusFilter, setStatusFilter] = useState<string>('all')
     const [searchTerm, setSearchTerm] = useState('')
-    const [confirmingId, setConfirmingId] = useState<string | null>(null)
     const [expandedOrder, setExpandedOrder] = useState<string | null>(null)
+
+    // Modal State
+    const [reviewModalOpen, setReviewModalOpen] = useState(false)
+    const [selectedOrderForReview, setSelectedOrderForReview] = useState<Order | null>(null)
 
     const fetchData = useCallback(async () => {
         try {
@@ -123,31 +129,9 @@ export default function MeusPedidosPage() {
         fetchData()
     }, [fetchData])
 
-    const handleConfirmDelivery = async (orderId: string, e: React.MouseEvent) => {
-        e.preventDefault()
-        e.stopPropagation()
-
-        setConfirmingId(orderId)
-        try {
-            const res = await fetch('/api/customer/orders', {
-                method: 'PATCH',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ orderId, action: 'confirm_delivery' }),
-                credentials: 'include'
-            })
-
-            if (res.ok) {
-                toast.success('Entrega confirmada com sucesso!')
-                fetchData() // Refresh
-            } else {
-                const data = await res.json()
-                toast.error(data.error || 'Erro ao confirmar entrega')
-            }
-        } catch (error) {
-            toast.error('Erro de conexão')
-        } finally {
-            setConfirmingId(null)
-        }
+    const handleConfirmClick = (order: Order) => {
+        setSelectedOrderForReview(order)
+        setReviewModalOpen(true)
     }
 
     const filteredOrders = orders.filter(order => {
@@ -339,8 +323,8 @@ export default function MeusPedidosPage() {
                                                 return (
                                                     <div key={step.id} className="flex flex-col items-center gap-3 relative group/step bg-white px-2">
                                                         <div className={`w-10 h-10 rounded-full flex items-center justify-center border-[3px] transition-all duration-500 z-10 ${isActive
-                                                                ? 'bg-emerald-500 border-white text-white shadow-lg shadow-emerald-200 scale-110'
-                                                                : 'bg-white border-gray-100 text-gray-300'
+                                                            ? 'bg-emerald-500 border-white text-white shadow-lg shadow-emerald-200 scale-110'
+                                                            : 'bg-white border-gray-100 text-gray-300'
                                                             }`}>
                                                             <StepIcon className="w-5 h-5" />
                                                         </div>
@@ -417,14 +401,13 @@ export default function MeusPedidosPage() {
 
                                                 {/* Actions */}
                                                 <div className="flex flex-col gap-2">
-                                                    {order.delivery_status === 'shipped' && (
+                                                    {order.delivery_status === 'delivered' && (
                                                         <button
-                                                            onClick={(e) => handleConfirmDelivery(order.id, e)}
-                                                            disabled={confirmingId === order.id}
-                                                            className="w-full flex items-center justify-center gap-2 bg-[#2E7D32] hover:bg-green-700 text-white px-4 py-3 rounded-xl font-bold shadow-lg shadow-green-900/10 transition-all disabled:opacity-50 text-sm"
+                                                            onClick={() => handleConfirmClick(order)}
+                                                            className="w-full flex items-center justify-center gap-2 bg-[#2E7D32] hover:bg-green-700 text-white px-4 py-3 rounded-xl font-bold shadow-lg shadow-green-900/10 transition-all text-sm group-hover:scale-[1.02]"
                                                         >
                                                             <CheckCircle className="w-4 h-4" />
-                                                            {confirmingId === order.id ? 'Confirmando...' : 'Confirmar Recebimento'}
+                                                            Confirmar Entrega
                                                         </button>
                                                     )}
 
@@ -449,6 +432,13 @@ export default function MeusPedidosPage() {
                     </div>
                 )}
             </div>
+
+            <OrderReviewModal
+                isOpen={reviewModalOpen}
+                onClose={() => setReviewModalOpen(false)}
+                order={selectedOrderForReview}
+                onConfirm={fetchData}
+            />
         </div>
     )
 }

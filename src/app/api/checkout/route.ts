@@ -150,6 +150,7 @@ export async function POST(request: Request) {
                 payment_status: invoiceUrl ? 'pending_payment' : 'pending_action',
                 delivery_method: storeShipping.service_name || 'standard',
                 delivery_status: 'pending',
+                shipping_service_id: storeShipping.service_id ? String(storeShipping.service_id) : null,
                 transaction_id: asaasPaymentId,
                 payment_link: invoiceUrl,
                 created_at: new Date().toISOString(),

@@ -4,6 +4,8 @@ import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import { User, MapPin, Phone, Mail, FileText, Edit2, Save, X, Lock } from 'lucide-react'
 import { toast } from 'sonner'
+import { DesktopNavbar } from '@/components/marketplace/DesktopNavbar'
+import { supabase } from '@/lib/db'
 
 interface UserProfile {
     id: string
@@ -25,6 +27,7 @@ export default function PerfilPage() {
     const [editing, setEditing] = useState(false)
     const [saving, setSaving] = useState(false)
     const [formData, setFormData] = useState<Partial<UserProfile>>({})
+    const [categories, setCategories] = useState<any[]>([])
 
     // State para alteração de senha
     const [showPasswordForm, setShowPasswordForm] = useState(false)
@@ -35,6 +38,13 @@ export default function PerfilPage() {
     })
 
     useEffect(() => {
+        // Fetch categories for navbar
+        async function fetchCategories() {
+            const { data } = await supabase.from('categories').select('*').order('display_order')
+            if (data) setCategories(data)
+        }
+        fetchCategories()
+
         async function fetchProfile() {
             try {
                 const res = await fetch('/api/auth/me', { credentials: 'include' })
@@ -74,7 +84,8 @@ export default function PerfilPage() {
                 setEditing(false)
                 toast.success('Perfil atualizado com sucesso!')
             } else {
-                toast.error('Erro ao atualizar perfil')
+                const errData = await res.json()
+                toast.error(errData.error || 'Erro ao atualizar perfil')
             }
         } catch (error) {
             toast.error('Erro ao atualizar perfil')
@@ -131,17 +142,19 @@ export default function PerfilPage() {
 
     return (
         <div className="min-h-screen bg-gray-50">
-            {/* Header */}
-            <div className="bg-gradient-to-r from-teal-600 to-teal-700 text-white py-8">
-                <div className="max-w-4xl mx-auto px-4">
-                    <div className="flex items-center gap-4">
-                        <div className="w-20 h-20 rounded-full bg-amber-400 flex items-center justify-center text-3xl font-bold text-gray-900">
-                            {user.full_name?.charAt(0).toUpperCase() || 'U'}
-                        </div>
-                        <div>
-                            <h1 className="text-2xl font-bold">{user.full_name || 'Usuário'}</h1>
-                            <p className="text-teal-100">{user.email}</p>
-                        </div>
+            {/* Global Navbar */}
+            <DesktopNavbar categories={categories} />
+
+            {/* Profile Header - Minimal */}
+            <div className="max-w-4xl mx-auto px-4 py-8 pb-0">
+                <h1 className="text-3xl font-bold text-gray-800 mb-2">Meu Perfil</h1>
+                <div className="flex items-center gap-4 mb-6">
+                    <div className="w-16 h-16 rounded-full bg-teal-100 flex items-center justify-center text-2xl font-bold text-teal-700">
+                        {user.full_name?.charAt(0).toUpperCase() || 'U'}
+                    </div>
+                    <div>
+                        <p className="font-semibold text-lg text-gray-900">{user.full_name}</p>
+                        <p className="text-sm text-gray-500">{user.email}</p>
                     </div>
                 </div>
             </div>
@@ -242,6 +255,88 @@ export default function PerfilPage() {
                     </h2>
 
                     <div className="grid md:grid-cols-2 gap-6">
+                        {/* Start Address Group - Reordered CEP First */}
+                        <div className="md:col-span-2 grid md:grid-cols-4 gap-6">
+                            {/* CEP Field */}
+                            <div>
+                                <label className="block text-sm font-medium text-gray-700 mb-1">CEP</label>
+                                {editing ? (
+                                    <div className="relative">
+                                        <input
+                                            type="text"
+                                            value={formData.zip_code || ''}
+                                            onChange={(e) => {
+                                                const masked = e.target.value
+                                                    .replace(/\D/g, '')
+                                                    .replace(/^(\d{5})(\d)/, '$1-$2')
+                                                    .slice(0, 9)
+                                                setFormData({ ...formData, zip_code: masked })
+
+                                                // Auto-fill trigger when full CEP
+                                                if (masked.length === 9) {
+                                                    const cleanCep = masked.replace('-', '')
+                                                    fetch(`https://brasilapi.com.br/api/cep/v1/${cleanCep}`)
+                                                        .then(res => res.json())
+                                                        .then(data => {
+                                                            if (!data.errors) {
+                                                                setFormData(prev => ({
+                                                                    ...prev,
+                                                                    zip_code: masked,
+                                                                    address: data.street,
+                                                                    city: data.city,
+                                                                    state: data.state,
+                                                                    // If neighborhood existed we could fill it too
+                                                                }))
+                                                                toast.success('Endereço encontrado!')
+                                                            }
+                                                        })
+                                                        .catch(() => toast.error('CEP não encontrado'))
+                                                }
+                                            }}
+                                            placeholder="00000-000"
+                                            maxLength={9}
+                                            className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-transparent"
+                                        />
+                                        {loading && <div className="absolute right-3 top-2.5 w-4 h-4 border-2 border-teal-600 border-r-transparent rounded-full animate-spin"></div>}
+                                    </div>
+                                ) : (
+                                    <p className="text-gray-900">{user.zip_code || 'Não informado'}</p>
+                                )}
+                            </div>
+
+                            {/* City - Auto-filled */}
+                            <div className="md:col-span-2">
+                                <label className="block text-sm font-medium text-gray-700 mb-1">Cidade</label>
+                                {editing ? (
+                                    <input
+                                        type="text"
+                                        value={formData.city || ''}
+                                        onChange={(e) => setFormData({ ...formData, city: e.target.value })}
+                                        className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-transparent bg-gray-50"
+                                    />
+                                ) : (
+                                    <p className="text-gray-900">{user.city || 'Não informado'}</p>
+                                )}
+                            </div>
+
+                            {/* State - Auto-filled */}
+                            <div>
+                                <label className="block text-sm font-medium text-gray-700 mb-1">UF</label>
+                                {editing ? (
+                                    <input
+                                        type="text"
+                                        value={formData.state || ''}
+                                        onChange={(e) => setFormData({ ...formData, state: e.target.value })}
+                                        maxLength={2}
+                                        className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-transparent bg-gray-50"
+                                    />
+                                ) : (
+                                    <p className="text-gray-900">{user.state || '-'}</p>
+                                )}
+                            </div>
+                        </div>
+
+                        {/* Address Line 1 */}
                         <div className="md:col-span-2">
                             <label className="block text-sm font-medium text-gray-700 mb-1">Endereço</label>
                             {editing ? (
@@ -249,7 +344,7 @@ export default function PerfilPage() {
                                     type="text"
                                     value={formData.address || ''}
                                     onChange={(e) => setFormData({ ...formData, address: e.target.value })}
-                                    placeholder="Rua, número, complemento"
+                                    placeholder="Rua, Avenida..."
                                     className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-transparent"
                                 />
                             ) : (
@@ -257,61 +352,19 @@ export default function PerfilPage() {
                             )}
                         </div>
 
+                        {/* Address Details */}
                         <div className="md:col-span-2">
-                            <label className="block text-sm font-medium text-gray-700 mb-1">Complemento</label>
+                            <label className="block text-sm font-medium text-gray-700 mb-1">Complemento / Número</label>
                             {editing ? (
                                 <input
                                     type="text"
                                     value={formData.complement || ''}
                                     onChange={(e) => setFormData({ ...formData, complement: e.target.value })}
-                                    placeholder="Apto, Bloco, Referência..."
+                                    placeholder="Apto 101, Lote 5, Casa 2..."
                                     className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-transparent"
                                 />
                             ) : (
                                 <p className="text-gray-900">{user.complement || 'Não informado'}</p>
-                            )}
-                        </div>
-
-                        <div>
-                            <label className="block text-sm font-medium text-gray-700 mb-1">Cidade</label>
-                            {editing ? (
-                                <input
-                                    type="text"
-                                    value={formData.city || ''}
-                                    onChange={(e) => setFormData({ ...formData, city: e.target.value })}
-                                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-transparent"
-                                />
-                            ) : (
-                                <p className="text-gray-900">{user.city || 'Não informado'}</p>
-                            )}
-                        </div>
-
-                        <div>
-                            <label className="block text-sm font-medium text-gray-700 mb-1">Estado</label>
-                            {editing ? (
-                                <input
-                                    type="text"
-                                    value={formData.state || ''}
-                                    onChange={(e) => setFormData({ ...formData, state: e.target.value })}
-                                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-transparent"
-                                />
-                            ) : (
-                                <p className="text-gray-900">{user.state || 'Não informado'}</p>
-                            )}
-                        </div>
-
-                        <div>
-                            <label className="block text-sm font-medium text-gray-700 mb-1">CEP</label>
-                            {editing ? (
-                                <input
-                                    type="text"
-                                    value={formData.zip_code || ''}
-                                    onChange={(e) => setFormData({ ...formData, zip_code: e.target.value })}
-                                    placeholder="00000-000"
-                                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-transparent"
-                                />
-                            ) : (
-                                <p className="text-gray-900">{user.zip_code || 'Não informado'}</p>
                             )}
                         </div>
                     </div>

@@ -16,35 +16,24 @@ ALTER TABLE product_reviews ENABLE ROW LEVEL SECURITY;
 -- Policies
 DO $$
 BEGIN
-    IF NOT EXISTS (
-        SELECT 1 FROM pg_policies 
-        WHERE tablename = 'product_reviews' 
-        AND policyname = 'Public reviews are viewable by everyone'
-    ) THEN
-        CREATE POLICY "Public reviews are viewable by everyone" 
-        ON product_reviews FOR SELECT 
-        USING (true);
-    END IF;
+    -- Limpa políticas antigas ou com nomes curtos que possam causar conflito
+    DROP POLICY IF EXISTS "Public reviews" ON product_reviews;
+    DROP POLICY IF EXISTS "Public reviews are viewable by everyone" ON product_reviews;
+    DROP POLICY IF EXISTS "Users can create reviews" ON product_reviews;
+    DROP POLICY IF EXISTS "Users can delete their own reviews" ON product_reviews;
 
-    IF NOT EXISTS (
-        SELECT 1 FROM pg_policies 
-        WHERE tablename = 'product_reviews' 
-        AND policyname = 'Users can create reviews'
-    ) THEN
-        CREATE POLICY "Users can create reviews" 
-        ON product_reviews FOR INSERT 
-        WITH CHECK (auth.uid()::text = user_id);
-    END IF;
+    -- Recria as políticas com os nomes padrão
+    CREATE POLICY "Public reviews are viewable by everyone" 
+    ON product_reviews FOR SELECT 
+    USING (true);
 
-    IF NOT EXISTS (
-        SELECT 1 FROM pg_policies 
-        WHERE tablename = 'product_reviews' 
-        AND policyname = 'Users can delete their own reviews'
-    ) THEN
-        CREATE POLICY "Users can delete their own reviews" 
-        ON product_reviews FOR DELETE 
-        USING (auth.uid()::text = user_id);
-    END IF;
+    CREATE POLICY "Users can create reviews" 
+    ON product_reviews FOR INSERT 
+    WITH CHECK (auth.uid()::text = user_id);
+
+    CREATE POLICY "Users can delete their own reviews" 
+    ON product_reviews FOR DELETE 
+    USING (auth.uid()::text = user_id);
 END
 $$;
 

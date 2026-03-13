@@ -17,12 +17,34 @@ interface Props {
 export default function EmployeeDialog({ open, onOpenChange, employee, onSaved }: Props) {
     const [name, setName] = useState(employee?.name || '')
     const [email, setEmail] = useState(employee?.email || '')
+    const [role, setRole] = useState(employee?.role || 'Vendedor')
+    const [permissions, setPermissions] = useState<string[]>(employee?.permissions || [])
     const [saving, setSaving] = useState(false)
+
+    const availablePermissions = [
+        { id: 'dashboard', label: 'Visão Geral (Dashboard)' },
+        { id: 'pos', label: 'PDV (Ponto de Venda)' },
+        { id: 'orders', label: 'Gerenciar Pedidos' },
+        { id: 'products', label: 'Gerenciar Produtos' },
+        { id: 'customers', label: 'Clientes' },
+        { id: 'finance', label: 'Financeiro' },
+        { id: 'settings', label: 'Configurações da Loja' },
+    ]
 
     useEffect(() => {
         setName(employee?.name || '')
         setEmail(employee?.email || '')
+        setRole(employee?.role || 'Vendedor')
+        setPermissions(employee?.permissions || [])
     }, [employee])
+
+    const togglePermission = (id: string) => {
+        setPermissions(prev =>
+            prev.includes(id)
+                ? prev.filter(p => p !== id)
+                : [...prev, id]
+        )
+    }
 
     const handleSave = async () => {
         setSaving(true)
@@ -30,7 +52,7 @@ export default function EmployeeDialog({ open, onOpenChange, employee, onSaved }
             const res = await fetch('/api/seller/employees', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ id: employee?.id, name, email })
+                body: JSON.stringify({ id: employee?.id, name, email, role, permissions })
             })
             if (res.ok) {
                 toast.success('Funcionário salvo')
@@ -71,19 +93,53 @@ export default function EmployeeDialog({ open, onOpenChange, employee, onSaved }
 
     return (
         <Dialog open={open} onOpenChange={onOpenChange}>
-            <DialogContent>
+            <DialogContent className="max-w-2xl">
                 <DialogHeader>
                     <DialogTitle>{employee ? 'Editar Funcionário' : 'Adicionar Funcionário'}</DialogTitle>
                 </DialogHeader>
 
-                <div className="space-y-4 py-2">
-                    <div>
-                        <Label>Nome</Label>
-                        <Input value={name} onChange={e => setName(e.target.value)} />
+                <div className="space-y-6 py-4">
+                    <div className="grid grid-cols-2 gap-4">
+                        <div className="space-y-2">
+                            <Label>Nome Completo</Label>
+                            <Input value={name} onChange={e => setName(e.target.value)} placeholder="Ex: João da Silva" />
+                        </div>
+                        <div className="space-y-2">
+                            <Label>Email</Label>
+                            <Input value={email} onChange={e => setEmail(e.target.value)} placeholder="email@exemplo.com" />
+                        </div>
                     </div>
-                    <div>
-                        <Label>Email</Label>
-                        <Input value={email} onChange={e => setEmail(e.target.value)} />
+
+                    <div className="space-y-2">
+                        <Label>Função / Cargo</Label>
+                        <select
+                            className="flex h-10 w-full rounded-md border border-slate-200 bg-white px-3 py-2 text-sm ring-offset-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-950 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+                            value={role}
+                            onChange={e => setRole(e.target.value)}
+                        >
+                            <option value="Gerente">Gerente</option>
+                            <option value="Vendedor">Vendedor</option>
+                            <option value="Caixa">Operador de Caixa</option>
+                            <option value="Estoquista">Estoquista</option>
+                            <option value="Entregador">Entregador</option>
+                        </select>
+                    </div>
+
+                    <div className="space-y-3">
+                        <Label className="text-base font-semibold">Permissões de Acesso</Label>
+                        <div className="grid grid-cols-2 gap-3 p-4 bg-slate-50 rounded-xl border border-slate-100">
+                            {availablePermissions.map(perm => (
+                                <label key={perm.id} className="flex items-center space-x-3 cursor-pointer p-2 hover:bg-white rounded-lg transition-colors">
+                                    <input
+                                        type="checkbox"
+                                        className="w-4 h-4 rounded border-gray-300 text-emerald-600 focus:ring-emerald-500"
+                                        checked={permissions.includes(perm.id)}
+                                        onChange={() => togglePermission(perm.id)}
+                                    />
+                                    <span className="text-sm font-medium text-gray-700 select-none">{perm.label}</span>
+                                </label>
+                            ))}
+                        </div>
                     </div>
                 </div>
 

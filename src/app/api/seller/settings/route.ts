@@ -98,7 +98,8 @@ export async function POST(request: Request) {
                     'pix_key', 'pix_key_type', 'pix_instructions', 'primary_color',
                     'logo_url', 'banner_url', 'marketplace_logo_url',
                     'facebook_url', 'instagram_url', 'twitter_url', 'tiktok_url', 'youtube_url',
-                    'payment_pix', 'payment_link', 'payment_cash', 'payment_card', 'payment_mercadopago_active'
+                    'payment_pix', 'payment_link', 'payment_cash', 'payment_card', 'payment_mercadopago_active',
+                    'address_zipcode', 'address_street', 'address_number', 'address_complement', 'address_neighborhood', 'address_city', 'address_state'
                 ].includes(key)) {
                     let value = storeData[key]
                     // Convert boolean to integer/boolean based on DB column types
@@ -154,6 +155,10 @@ export async function POST(request: Request) {
         return NextResponse.json({ success: true })
     } catch (error) {
         console.error('Error updating settings:', error)
-        return NextResponse.json({ error: 'Internal Server Error' }, { status: 500 })
+        const errorMessage = error instanceof Error ? error.message :
+            (typeof error === 'object' && error !== null && 'message' in error) ? (error as any).message :
+                JSON.stringify(error)
+
+        return NextResponse.json({ error: errorMessage }, { status: 400 })
     }
 }

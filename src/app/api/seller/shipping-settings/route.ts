@@ -101,6 +101,11 @@ export async function POST(request: Request) {
                 local_base_km: body.local_base_km || 0,
                 local_price_per_km: body.local_price_per_km || 0,
                 free_shipping_threshold: body.free_shipping_threshold || null,
+                local_free_shipping_threshold: body.local_free_shipping_threshold || null,
+                local_free_shipping_active: body.local_free_shipping_active,
+                national_free_shipping_threshold: body.national_free_shipping_threshold || null,
+                national_free_shipping_active: body.national_free_shipping_active,
+                combine_delivery_active: body.combine_delivery_active,
                 national_delivery_active: body.national_delivery_active,
                 melhor_envio_token: body.melhor_envio_token || null,
                 melhor_envio_app_name: body.melhor_envio_app_name || null,
@@ -111,10 +116,10 @@ export async function POST(request: Request) {
             .eq('store_id', store.id);
 
         if (error) {
-            console.error('[Shipping] Supabase Update Error:', error)
+            console.error('[Shipping] Supabase Update Error:', JSON.stringify(error, null, 2))
             return NextResponse.json({
                 error: error.message,
-                details: error.hint || 'Check if columns exist in shipping_settings table'
+                details: error.details || error.hint || 'Check database permissions and columns'
             }, { status: 400 })
         }
 

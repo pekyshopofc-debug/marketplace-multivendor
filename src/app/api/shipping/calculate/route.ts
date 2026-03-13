@@ -124,17 +124,22 @@ export async function POST(request: Request) {
                         price += extraKm * storeSettings.local_price_per_km
                     }
 
-                    // Free shipping check
+                    // Free shipping check (Local)
                     const subtotal = itemsByStore[storeId].reduce((acc: number, item: any) => acc + (item.price * item.quantity), 0)
-                    if (storeSettings.free_shipping_threshold && subtotal >= storeSettings.free_shipping_threshold) {
+
+                    // Check Legacy or New Column + Active Flag
+                    const localThreshold = storeSettings.local_free_shipping_threshold || storeSettings.free_shipping_threshold
+
+                    if (storeSettings.local_free_shipping_active && localThreshold && subtotal >= localThreshold) {
                         price = 0
                     }
 
-                    // Only show Local Delivery if within max distance (100km for metro area)
-                    if (distanceKm <= 100) {
+                    // Only show Local Delivery if within max distance
+                    const maxRadius = storeSettings.max_delivery_radius || 50
+                    if (distanceKm <= maxRadius) {
                         shippingResults[storeId].options.push({
                             type: 'local',
-                            name: 'Entrega Local (Motoboy)',
+                            name: price === 0 ? 'Entrega Local (Grátis)' : 'Entrega Local (Motoboy)',
                             service_name: 'Motoboy',
                             price: parseFloat(price.toFixed(2)),
                             days: 1, // Same day
@@ -182,7 +187,7 @@ export async function POST(request: Request) {
                             'Accept': 'application/json',
                             'Content-Type': 'application/json',
                             'Authorization': `Bearer ${storeSettings.melhor_envio_token}`,
-                            'User-Agent': 'Marketplace App'
+                            'User-Agent': `${storeSettings.melhor_envio_app_name || 'Marketplace'} (${storeSettings.melhor_envio_email || 'contato@marketplace.com'})`
                         },
                         body: JSON.stringify(payload)
                     });
@@ -190,16 +195,30 @@ export async function POST(request: Request) {
                     if (res.ok) {
                         const options = await res.json();
 
+                        // Calculate subtotal for National threshold check
+                        const subtotal = itemsByStore[storeId].reduce((acc: number, item: any) => acc + (item.price * item.quantity), 0)
+                        const nationalThreshold = storeSettings.national_free_shipping_threshold
+
                         // Parse options into our standard format
                         if (Array.isArray(options)) {
                             options.forEach((opt: any) => {
                                 if (!opt.error) {
+                                    let finalPrice = parseFloat(opt.price)
+                                    let finalName = opt.name
+
+                                    // Apply Free Shipping if applicable
+                                    // Must be Active AND Threshold met
+                                    if (storeSettings.national_free_shipping_active && nationalThreshold && subtotal >= nationalThreshold) {
+                                        finalPrice = 0
+                                        finalName = `${opt.name} (Grátis)`
+                                    }
+
                                     shippingResults[storeId].options.push({
                                         type: 'national',
-                                        name: opt.name,
+                                        name: finalName,
                                         service_name: opt.company.name,
                                         service_id: opt.id,
-                                        price: parseFloat(opt.price),
+                                        price: finalPrice,
                                         days: opt.delivery_range.max,
                                         description: `Entrega via ${opt.company.name}`
                                     });
@@ -215,6 +234,19 @@ export async function POST(request: Request) {
                     console.error(`[Shipping] Melhor Envio integration error:`, err);
                     shippingResults[storeId].error = 'Erro na integração de frete nacional';
                 }
+            }
+
+            // 3. COMBINE WITH SELLER (Combinar com Vendedor)
+            if (storeSettings.combine_delivery_active) {
+                shippingResults[storeId].options.push({
+                    type: 'combine',
+                    name: 'Combinar com a Loja',
+                    service_name: 'Combinar com a Loja',
+                    service_id: 'combine',
+                    price: 0,
+                    days: 0,
+                    description: 'Combine a entrega/retirada via WhatsApp após a compra'
+                })
             }
         }
 

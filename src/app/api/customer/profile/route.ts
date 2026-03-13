@@ -63,7 +63,7 @@ export async function GET(request: NextRequest) {
 
         const { data, error } = await supabase
             .from('users')
-            .select('id, email, full_name, phone, cpf, address, city, state, zip_code')
+            .select('id, email, full_name, phone, cpf, address, city, state, zip_code, complement')
             .eq('id', session.id)
             .single();
 

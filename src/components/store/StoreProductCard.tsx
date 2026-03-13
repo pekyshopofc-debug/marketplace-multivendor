@@ -106,7 +106,7 @@ export function StoreProductCard({ product }: StoreProductCardProps) {
                 {/* Floating Action Button - Add to Cart */}
                 <button
                     onClick={handleAdd}
-                    className="absolute bottom-2 right-2 md:bottom-3 md:right-3 w-8 h-8 md:w-10 md:h-10 rounded-full bg-[#57BCA5] text-white flex items-center justify-center shadow-lg hover:bg-[#4aa892] transition-all z-10 hover:scale-110 active:scale-95"
+                    className="absolute bottom-2 right-2 md:bottom-3 md:right-3 w-8 h-8 md:w-10 md:h-10 rounded-full bg-[var(--store-primary)] text-white flex items-center justify-center shadow-lg hover:brightness-90 transition-all z-10 hover:scale-110 active:scale-95"
                     title="Adicionar ao Carrinho"
                 >
                     <ShoppingBag className="w-4 h-4 md:w-5 md:h-5" />
@@ -139,7 +139,7 @@ export function StoreProductCard({ product }: StoreProductCardProps) {
 
             <div className="px-1 md:px-2 pb-1 md:pb-2 flex flex-col flex-1">
                 <Link href={`/produtos/${product.slug}`}>
-                    <h3 className="text-sm font-semibold text-gray-700 line-clamp-2 md:line-clamp-1 mb-2 md:mb-1 group-hover:text-[#57BCA5] transition-colors h-[40px] md:h-auto">{product.title}</h3>
+                    <h3 className="text-sm font-semibold text-gray-700 line-clamp-2 md:line-clamp-1 mb-2 md:mb-1 group-hover:text-[var(--store-primary)] transition-colors h-[40px] md:h-auto">{product.title}</h3>
                 </Link>
                 <div className="mt-auto flex flex-row items-center justify-between gap-1 md:gap-2">
                     <div className="flex flex-col">
@@ -161,7 +161,7 @@ export function StoreProductCard({ product }: StoreProductCardProps) {
 
                     <button
                         onClick={handleBuyNow}
-                        className="h-7 md:h-9 px-3 md:px-4 rounded-lg md:rounded-xl bg-[#57BCA5] text-white text-[10px] md:text-sm font-medium shadow-sm hover:bg-[#4aa892] transition-colors flex items-center justify-center gap-1.5 whitespace-nowrap"
+                        className="h-7 md:h-9 px-3 md:px-4 rounded-lg md:rounded-xl bg-[var(--store-primary)] text-white text-[10px] md:text-sm font-medium shadow-sm hover:brightness-90 transition-all flex items-center justify-center gap-1.5 whitespace-nowrap"
                     >
                         Comprar
                     </button>

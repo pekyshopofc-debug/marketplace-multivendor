@@ -49,7 +49,9 @@ export async function GET(request: NextRequest) {
                 shipping_cost,
                 payment_method,
                 payment_status,
+
                 delivery_status,
+                shipping_service_id,
                 address_street,
                 address_number,
                 address_complement,

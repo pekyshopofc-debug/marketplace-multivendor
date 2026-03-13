@@ -1,43 +1,98 @@
 "use client"
 
 import { useEffect, useState } from 'react'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Card, CardContent } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import {
     Package,
     Search,
-    Filter,
     Truck,
     CheckCircle,
     Clock,
     User,
     Phone,
     MapPin,
-    ChevronDown,
     ExternalLink,
-    AlertCircle
+    AlertCircle,
+    RefreshCw
 } from 'lucide-react'
 import { toast } from 'sonner'
+import { cn } from '@/lib/utils'
 
-const statusLabels: Record<string, { label: string; color: string; icon: any }> = {
-    pending: { label: 'Aguardando', color: 'bg-yellow-100 text-yellow-800', icon: Clock },
-    processing: { label: 'Preparando', color: 'bg-blue-100 text-blue-800', icon: Package },
-    shipped: { label: 'Enviado', color: 'bg-purple-100 text-purple-800', icon: Truck },
-    delivered: { label: 'Entregue', color: 'bg-green-100 text-green-800', icon: CheckCircle },
-    completed: { label: 'Concluído', color: 'bg-emerald-100 text-emerald-800', icon: CheckCircle },
-    cancelled: { label: 'Cancelado', color: 'bg-red-100 text-red-800', icon: AlertCircle }
-}
+const TABS = [
+    {
+        id: 'pending',
+        label: 'Aguardando',
+        icon: Clock,
+        color: 'text-yellow-600',
+        bg: 'bg-yellow-50',
+        activeBorder: 'border-yellow-200',
+        activeText: 'text-yellow-700',
+        ring: 'ring-yellow-100'
+    },
+    {
+        id: 'processing',
+        label: 'Preparando',
+        icon: Package,
+        color: 'text-blue-600',
+        bg: 'bg-blue-50',
+        activeBorder: 'border-blue-200',
+        activeText: 'text-blue-700',
+        ring: 'ring-blue-100'
+    },
+    {
+        id: 'shipped',
+        label: 'Enviado',
+        icon: Truck,
+        color: 'text-purple-600',
+        bg: 'bg-purple-50',
+        activeBorder: 'border-purple-200',
+        activeText: 'text-purple-700',
+        ring: 'ring-purple-100'
+    },
+    {
+        id: 'delivered',
+        label: 'Entregue',
+        icon: MapPin,
+        color: 'text-emerald-600',
+        bg: 'bg-emerald-50',
+        activeBorder: 'border-emerald-200',
+        activeText: 'text-emerald-700',
+        ring: 'ring-emerald-100'
+    },
+    {
+        id: 'completed',
+        label: 'Confirmado',
+        icon: CheckCircle,
+        color: 'text-green-600',
+        bg: 'bg-green-50',
+        activeBorder: 'border-green-200',
+        activeText: 'text-green-700',
+        ring: 'ring-green-100'
+    },
+    {
+        id: 'cancelled',
+        label: 'Cancelado',
+        icon: AlertCircle,
+        color: 'text-red-500',
+        bg: 'bg-red-50',
+        activeBorder: 'border-red-200',
+        activeText: 'text-red-700',
+        ring: 'ring-red-100'
+    },
+]
 
 export default function OrdersPage() {
+    const [activeTab, setActiveTab] = useState('pending')
     const [query, setQuery] = useState('')
     const [orders, setOrders] = useState<any[]>([])
     const [loading, setLoading] = useState(true)
     const [updatingId, setUpdatingId] = useState<string | null>(null)
-    const [statusFilter, setStatusFilter] = useState('all')
 
     const fetchOrders = async () => {
+        setLoading(true)
         try {
             const res = await fetch('/api/seller/orders')
             if (res.ok) {
@@ -58,6 +113,7 @@ export default function OrdersPage() {
 
     const handleUpdateStatus = async (orderId: string, newStatus: string) => {
         setUpdatingId(orderId)
+        const loadingId = toast.loading('Atualizando status...')
         try {
             const res = await fetch('/api/seller/orders', {
                 method: 'PATCH',
@@ -66,14 +122,15 @@ export default function OrdersPage() {
             })
 
             if (res.ok) {
-                toast.success(`Status atualizado para ${statusLabels[newStatus]?.label || newStatus}`)
+                toast.success(`Pedido movido para ${TABS.find(t => t.id === newStatus)?.label || newStatus}`, { id: loadingId })
+                // Optimistic update or refetch
                 fetchOrders()
             } else {
                 const data = await res.json()
-                toast.error(data.error || 'Erro ao atualizar status')
+                toast.error(data.error || 'Erro ao atualizar status', { id: loadingId })
             }
         } catch (e) {
-            toast.error('Erro de conexão')
+            toast.error('Erro de conexão', { id: loadingId })
         } finally {
             setUpdatingId(null)
         }
@@ -85,234 +142,270 @@ export default function OrdersPage() {
             o.customer_name?.toLowerCase().includes(query.toLowerCase()) ||
             o.customer_phone?.includes(query)
 
-        const matchesStatus = statusFilter === 'all' || o.delivery_status === statusFilter
-
-        return matchesQuery && matchesStatus
+        const matchesTab = o.delivery_status === activeTab
+        return matchesQuery && matchesTab
     })
 
     const formatCurrency = (val: number) => {
         return new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(val)
     }
 
+    // Determine counts for badges
+    const getCount = (status: string) => orders.filter(o => o.delivery_status === status).length
+
     return (
         <div className="space-y-8 max-w-[1400px] mx-auto pb-12">
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                 <div>
-                    <h1 className="text-4xl font-extrabold text-[#1a1a1a] tracking-tight">Pedidos</h1>
-                    <p className="text-lg text-gray-500 mt-2">Gerencie e acompanhe as vendas da sua loja</p>
+                    <h1 className="text-4xl font-extrabold text-[#1a1a1a] tracking-tight">Gestão de Pedidos</h1>
+                    <p className="text-lg text-gray-500 mt-2">Acompanhe o fluxo de vendas da sua loja</p>
                 </div>
 
                 <div className="flex items-center gap-3">
-                    <Button variant="outline" className="hidden sm:flex items-center gap-2 h-12 px-6 rounded-2xl border-gray-200 text-gray-700 font-medium hover:bg-gray-50">
-                        <ExternalLink className="w-4 h-4" />
-                        Relatório Completo
+                    <Button
+                        variant="outline"
+                        onClick={fetchOrders}
+                        className="h-12 px-4 rounded-xl border-gray-200 text-gray-700 hover:bg-gray-50"
+                    >
+                        <RefreshCw className={cn("w-5 h-5", loading && "animate-spin")} />
                     </Button>
                 </div>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
-                <Card className="md:col-span-3 border-none shadow-sm bg-white rounded-[2rem] p-2">
-                    <CardContent className="p-4 flex flex-col sm:flex-row gap-4">
-                        <div className="relative flex-1 group">
-                            <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400 group-focus-within:text-[#57BCA5] transition-colors" />
-                            <Input
-                                placeholder="Buscar por cliente, ID ou telefone..."
-                                value={query}
-                                onChange={e => setQuery(e.target.value)}
-                                className="pl-12 h-12 rounded-xl bg-gray-50 border-gray-200 focus:bg-white focus:border-[#57BCA5] focus:ring-4 focus:ring-[#57BCA5]/10 text-base"
-                            />
-                        </div>
-                        <div className="flex items-center gap-2 sm:w-64">
-                            <div className="relative w-full">
-                                <Filter className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
-                                <select
-                                    value={statusFilter}
-                                    onChange={e => setStatusFilter(e.target.value)}
-                                    className="w-full h-12 pl-10 pr-4 bg-gray-50 border border-gray-200 rounded-xl text-gray-700 focus:outline-none focus:ring-2 focus:ring-[#57BCA5]/20 cursor-pointer appearance-none font-medium"
-                                >
-                                    <option value="all">Todos os Status</option>
-                                    <option value="pending">Aguardando</option>
-                                    <option value="processing">Preparando</option>
-                                    <option value="shipped">Enviado</option>
-                                    <option value="delivered">Entregue</option>
-                                    <option value="completed">Concluído</option>
-                                    <option value="cancelled">Cancelado</option>
-                                </select>
-                            </div>
-                        </div>
-                    </CardContent>
-                </Card>
+            {/* Custom Tabs Navigation */}
+            <div className="flex overflow-x-auto pb-2 scrollbar-hide gap-2">
+                {TABS.map((tab) => {
+                    const isActive = activeTab === tab.id
+                    const count = getCount(tab.id)
+                    const Icon = tab.icon
 
-                <Card className="border-none shadow-sm bg-[#57BCA5] text-white rounded-[2rem]">
-                    <CardContent className="p-6 flex flex-col justify-center h-full items-center text-center">
-                        <div className="text-sm font-medium text-emerald-100 uppercase tracking-widest mb-1">Total de Pedidos</div>
-                        <div className="text-4xl font-extrabold">{orders.length}</div>
-                    </CardContent>
-                </Card>
+                    return (
+                        <button
+                            key={tab.id}
+                            onClick={() => setActiveTab(tab.id)}
+                            className={cn(
+                                "flex items-center gap-2 px-5 py-3 rounded-xl font-bold whitespace-nowrap transition-all duration-200 border",
+                                isActive
+                                    ? `bg-white ${tab.activeBorder} ${tab.activeText} shadow-md ring-1 ${tab.ring}`
+                                    : "bg-white border-transparent text-gray-500 hover:bg-gray-50 hover:text-gray-700"
+                            )}
+                        >
+                            <Icon className={cn("w-5 h-5", isActive ? tab.color : "text-gray-400")} />
+                            {tab.label}
+                            {count > 0 && (
+                                <span className={cn(
+                                    "ml-1 px-2 py-0.5 rounded-full text-xs",
+                                    isActive ? tab.bg + " " + tab.color : "bg-gray-100 text-gray-500"
+                                )}>
+                                    {count}
+                                </span>
+                            )}
+                        </button>
+                    )
+                })}
             </div>
 
-            <div className="space-y-6">
+            {/* Content Area */}
+            <div className="grid grid-cols-1 gap-6">
+                {/* Search Bar - Sticky or standard */}
+                <Card className="border-none shadow-sm bg-white rounded-[1.5rem] p-1">
+                    <CardContent className="p-3">
+                        <div className="relative group">
+                            <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400 group-focus-within:text-[#57BCA5] transition-colors" />
+                            <Input
+                                placeholder={`Buscar em ${TABS.find(t => t.id === activeTab)?.label}...`}
+                                value={query}
+                                onChange={e => setQuery(e.target.value)}
+                                className="pl-12 h-12 rounded-xl bg-gray-50 border-gray-100 focus:bg-white focus:border-[#57BCA5] text-base"
+                            />
+                        </div>
+                    </CardContent>
+                </Card>
+
                 {loading ? (
-                    <div className="flex flex-col items-center justify-center py-24 space-y-4">
-                        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#57BCA5]"></div>
-                        <p className="text-gray-500 font-medium text-lg">Carregando pedidos...</p>
+                    <div className="flex flex-col items-center justify-center py-20 space-y-4">
+                        <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-[#57BCA5]"></div>
+                        <p className="text-gray-400 font-medium">Carregando...</p>
                     </div>
                 ) : filteredOrders.length === 0 ? (
-                    <Card className="border-dashed border-2 bg-transparent shadow-none border-gray-200 rounded-[2.5rem]">
-                        <CardContent className="flex flex-col items-center justify-center py-24">
-                            <div className="w-20 h-20 bg-gray-50 rounded-full flex items-center justify-center mb-6">
-                                <Package className="w-10 h-10 text-gray-300" />
-                            </div>
-                            <p className="text-gray-900 text-xl font-bold mb-2">Nenhum pedido encontrado</p>
-                            <p className="text-gray-500">Tente ajustar sua busca ou filtros para encontrar o que procura.</p>
-                        </CardContent>
-                    </Card>
+                    <div className="flex flex-col items-center justify-center py-20 gap-4 text-center">
+                        <div className={cn("w-24 h-24 rounded-full flex items-center justify-center", TABS.find(t => t.id === activeTab)?.bg)}>
+                            {(() => {
+                                const Icon = TABS.find(t => t.id === activeTab)?.icon || Package
+                                return <Icon className={cn("w-12 h-12", TABS.find(t => t.id === activeTab)?.color)} />
+                            })()}
+                        </div>
+                        <div>
+                            <p className="text-xl font-bold text-gray-900">Nenhum pedido nessa etapa</p>
+                            <p className="text-gray-500">Não há pedidos marcados como "{TABS.find(t => t.id === activeTab)?.label}" no momento.</p>
+                        </div>
+                    </div>
                 ) : (
-                    filteredOrders.map(o => {
-                        const StatusIcon = statusLabels[o.delivery_status]?.icon || Package
-                        return (
-                            <Card key={o.id} className="overflow-hidden border-none shadow-sm hover:shadow-lg transition-all duration-300 rounded-[2.5rem] bg-white group ring-1 ring-gray-100">
-                                <div className="p-6 sm:p-8">
-                                    <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-8">
-                                        {/* Order Basic Info */}
-                                        <div className="space-y-6 flex-1">
-                                            <div className="flex flex-wrap items-center gap-4">
-                                                <div className="bg-gray-900 text-white font-mono font-bold px-4 py-2 rounded-xl text-sm shadow-md">
+                    <div className="space-y-4">
+                        {filteredOrders.map(o => (
+                            <Card key={o.id} className="overflow-hidden border-none shadow-sm hover:shadow-md transition-all duration-300 rounded-[2rem] bg-white ring-1 ring-gray-100">
+                                <div className="p-6">
+                                    <div className="flex flex-col lg:flex-row gap-6">
+                                        {/* Left Info */}
+                                        <div className="flex-1 space-y-5">
+                                            <div className="flex flex-wrap items-center gap-3">
+                                                <Badge variant="outline" className="px-3 py-1 bg-gray-50 text-gray-600 font-mono">
                                                     #{o.id.substring(0, 8)}
-                                                </div>
-                                                <Badge className={`${statusLabels[o.delivery_status]?.color || 'bg-gray-100 text-gray-800'} border-none px-4 py-2 rounded-xl flex items-center gap-2 text-sm font-bold`}>
-                                                    <StatusIcon className="w-4 h-4" />
-                                                    {statusLabels[o.delivery_status]?.label || o.delivery_status}
                                                 </Badge>
-                                                <div className="text-sm text-gray-400 flex items-center gap-2 bg-gray-50 px-3 py-1.5 rounded-lg border border-gray-100">
+                                                <div className="flex items-center gap-2 text-sm text-gray-400">
                                                     <Clock className="w-4 h-4" />
                                                     {new Date(o.created_at).toLocaleString('pt-BR')}
                                                 </div>
                                             </div>
 
-                                            <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                                                <div className="space-y-4">
-                                                    <div>
-                                                        <h4 className="text-xs font-bold text-gray-400 uppercase tracking-widest mb-3">Cliente</h4>
-                                                        <div className="bg-gray-50 p-4 rounded-2xl border border-gray-100 space-y-3">
-                                                            <div className="flex items-center gap-3 text-gray-900 font-bold text-lg">
-                                                                <div className="w-10 h-10 rounded-full bg-white flex items-center justify-center text-gray-400 shadow-sm">
-                                                                    <User className="w-5 h-5" />
-                                                                </div>
-                                                                {o.customer_name}
-                                                            </div>
-                                                            <div className="flex items-center gap-3 text-sm text-gray-600 pl-1">
-                                                                <Phone className="w-4 h-4 text-[#57BCA5]" />
-                                                                {o.customer_phone}
-                                                            </div>
-                                                        </div>
-                                                    </div>
-
-                                                    <div className="flex items-start gap-4 text-sm text-gray-600 bg-white p-0 rounded-2xl">
-                                                        <div className="w-10 h-10 rounded-full bg-blue-50 flex items-center justify-center text-blue-500 shadow-sm flex-shrink-0">
-                                                            <MapPin className="w-5 h-5" />
-                                                        </div>
-                                                        <div className="pt-1">
-                                                            <p className="font-bold text-gray-900 mb-1">Endereço de Entrega</p>
-                                                            <p>
-                                                                {o.address_street}, {o.address_number}
-                                                                {o.address_complement && <span className="block text-gray-500 text-xs mt-0.5">({o.address_complement})</span>}
-                                                            </p>
-                                                            <p className="text-gray-500 mt-0.5">{o.address_neighborhood}, {o.address_city}/{o.address_state} - {o.address_zipcode}</p>
-                                                        </div>
+                                            <div className="flex items-start gap-4">
+                                                <div className="w-12 h-12 rounded-full bg-gray-100 flex items-center justify-center text-gray-500 flex-shrink-0">
+                                                    <User className="w-6 h-6" />
+                                                </div>
+                                                <div>
+                                                    <h3 className="font-bold text-gray-900 text-lg">{o.customer_name}</h3>
+                                                    <div className="flex flex-col sm:flex-row gap-2 sm:items-center text-sm text-gray-500">
+                                                        <span className="flex items-center gap-1">
+                                                            <Phone className="w-3 h-3" /> {o.customer_phone}
+                                                        </span>
+                                                        <span className="hidden sm:inline">•</span>
+                                                        <span>{o.address_city}/{o.address_state}</span>
                                                     </div>
                                                 </div>
+                                            </div>
 
-                                                <div className="bg-gray-50/50 rounded-[2rem] p-6 border border-gray-100">
-                                                    <div className="flex justify-between items-center mb-4">
-                                                        <h4 className="text-xs font-bold text-gray-400 uppercase tracking-widest">Itens</h4>
-                                                        <div className="text-sm font-mono text-gray-400">{o.items?.length || 0} itens</div>
-                                                    </div>
-
-                                                    <div className="max-h-40 overflow-y-auto space-y-3 pr-2 scrollbar-thin scrollbar-thumb-gray-200">
-                                                        {o.items?.map((item: any, idx: number) => (
-                                                            <div key={idx} className="flex justify-between text-sm bg-white p-3 rounded-xl shadow-sm border border-gray-100">
-                                                                <div className="flex items-center gap-3">
-                                                                    <span className="bg-gray-900 text-white w-6 h-6 rounded-md flex items-center justify-center text-xs font-bold">{item.quantity}</span>
-                                                                    <span className="text-gray-700 font-medium line-clamp-1">{item.product_title}</span>
-                                                                </div>
-                                                                <span className="font-bold text-gray-900">{formatCurrency(item.total_price)}</span>
+                                            {/* Collapsible/Scrollable Items */}
+                                            <div className="bg-gray-50/80 rounded-2xl p-4 border border-gray-100">
+                                                <div className="space-y-2">
+                                                    {o.items?.map((item: any, idx: number) => (
+                                                        <div key={idx} className="flex justify-between items-center text-sm">
+                                                            <div className="flex items-center gap-3">
+                                                                <span className="font-bold text-gray-500">{item.quantity}x</span>
+                                                                <span className="text-gray-700 truncate max-w-[200px] sm:max-w-xs">{item.product_title}</span>
                                                             </div>
-                                                        ))}
-                                                    </div>
-
-                                                    <div className="pt-4 mt-2 border-t border-gray-200/60 flex justify-between items-end">
-                                                        <span className="text-xs font-bold text-gray-500 uppercase">Total do Pedido</span>
-                                                        <span className="text-2xl font-extrabold text-[#57BCA5]">{formatCurrency(o.grand_total)}</span>
-                                                    </div>
+                                                            <span className="font-semibold text-gray-900">{formatCurrency(item.total_price)}</span>
+                                                        </div>
+                                                    ))}
+                                                </div>
+                                                <div className="mt-3 pt-3 border-t border-gray-200 flex justify-between items-center">
+                                                    <span className="text-xs font-bold text-gray-400 uppercase">Total</span>
+                                                    <span className="text-xl font-bold text-[#57BCA5]">{formatCurrency(o.grand_total)}</span>
                                                 </div>
                                             </div>
 
                                             {o.notes && (
-                                                <div className="bg-amber-50 text-amber-900 p-4 rounded-xl text-sm border border-amber-100 flex gap-3 items-start">
-                                                    <AlertCircle className="w-5 h-5 flex-shrink-0 text-amber-600 mt-0.5" />
-                                                    <div>
-                                                        <span className="font-bold block text-amber-950 mb-1">Observação do Cliente:</span>
-                                                        {o.notes}
-                                                    </div>
+                                                <div className="bg-amber-50 p-3 rounded-xl text-sm text-amber-900 border border-amber-100 flex gap-2">
+                                                    <AlertCircle className="w-4 h-4 flex-shrink-0 mt-0.5" />
+                                                    {o.notes}
                                                 </div>
                                             )}
                                         </div>
 
-                                        {/* Actions */}
-                                        <div className="lg:w-72 border-t lg:border-t-0 lg:border-l lg:pl-8 pt-6 lg:pt-0 flex flex-col gap-4">
-                                            <p className="text-xs font-bold text-gray-400 uppercase tracking-widest">Atualizar Status</p>
+                                        {/* Right Actions */}
+                                        <div className="lg:w-72 lg:border-l lg:pl-6 flex flex-col justify-between gap-4">
+                                            <div>
+                                                {/* Action Buttons based on Active Tab */}
+                                                {activeTab === 'pending' && (
+                                                    <Button
+                                                        className="w-full h-12 bg-blue-600 hover:bg-blue-700 text-white rounded-xl font-bold shadow-sm shadow-blue-200 mb-3"
+                                                        onClick={() => handleUpdateStatus(o.id, 'processing')}
+                                                        disabled={!!updatingId}
+                                                    >
+                                                        Aceitar e Preparar
+                                                    </Button>
+                                                )}
 
-                                            <div className="grid grid-cols-2 lg:grid-cols-1 gap-3">
-                                                <Button
-                                                    className={`h-10 rounded-xl font-semibold shadow-sm ${o.delivery_status === 'processing' ? 'bg-blue-600 hover:bg-blue-700 text-white ring-2 ring-blue-200' : 'bg-white border border-gray-200 text-gray-700 hover:bg-gray-50'}`}
-                                                    onClick={() => handleUpdateStatus(o.id, 'processing')}
-                                                    disabled={updatingId === o.id}
-                                                >
-                                                    Preparando
-                                                </Button>
-                                                <Button
-                                                    className={`h-10 rounded-xl font-semibold shadow-sm ${o.delivery_status === 'shipped' ? 'bg-purple-600 hover:bg-purple-700 text-white ring-2 ring-purple-200' : 'bg-white border border-gray-200 text-gray-700 hover:bg-gray-50'}`}
-                                                    onClick={() => handleUpdateStatus(o.id, 'shipped')}
-                                                    disabled={updatingId === o.id}
-                                                >
-                                                    Enviado
-                                                </Button>
-                                                <Button
-                                                    className={`h-10 rounded-xl font-semibold shadow-sm ${o.delivery_status === 'delivered' ? 'bg-emerald-600 hover:bg-emerald-700 text-white ring-2 ring-emerald-200' : 'bg-white border border-gray-200 text-gray-700 hover:bg-gray-50'}`}
-                                                    onClick={() => handleUpdateStatus(o.id, 'delivered')}
-                                                    disabled={updatingId === o.id}
-                                                >
-                                                    Entregue
-                                                </Button>
-                                                <Button
-                                                    variant="ghost"
-                                                    className="h-10 rounded-xl font-semibold text-red-500 hover:text-red-700 hover:bg-red-50"
-                                                    onClick={() => handleUpdateStatus(o.id, 'cancelled')}
-                                                    disabled={updatingId === o.id || o.delivery_status === 'cancelled'}
-                                                >
-                                                    Cancelar
-                                                </Button>
+                                                {activeTab === 'processing' && (
+                                                    <div className="space-y-3">
+                                                        {/* Show Label Gen Button Only Here */}
+                                                        {o.shipping_service_id && (
+                                                            <Button
+                                                                className="w-full h-12 bg-[#FFCB05] hover:bg-[#E5B600] text-[#1D3075] font-bold rounded-xl shadow-sm flex items-center justify-center gap-2"
+                                                                onClick={async () => {
+                                                                    const tId = toast.loading('Enviando para o carrinho...')
+                                                                    try {
+                                                                        const res = await fetch('/api/shipping/generate-label', {
+                                                                            method: 'POST',
+                                                                            headers: { 'Content-Type': 'application/json' },
+                                                                            body: JSON.stringify({ orderId: o.id })
+                                                                        })
+                                                                        const data = await res.json()
+                                                                        if (res.ok) {
+                                                                            toast.success('Etiqueta enviada!', { id: tId })
+                                                                        } else {
+                                                                            // Show detailed error for debugging
+                                                                            const details = data.details ? ': ' + JSON.stringify(data.details) : ''
+                                                                            toast.error((data.error || 'Erro') + details, { id: tId })
+                                                                        }
+                                                                    } catch (e) {
+                                                                        toast.error('Erro de conexão', { id: tId })
+                                                                    }
+                                                                }}
+                                                            >
+                                                                <Truck className="w-5 h-5" />
+                                                                Gerar Etiqueta
+                                                            </Button>
+                                                        )}
+
+                                                        <Button
+                                                            className="w-full h-12 bg-purple-600 hover:bg-purple-700 text-white rounded-xl font-bold shadow-sm shadow-purple-200"
+                                                            onClick={() => handleUpdateStatus(o.id, 'shipped')}
+                                                            disabled={!!updatingId}
+                                                        >
+                                                            Marcar como Enviado
+                                                        </Button>
+                                                    </div>
+                                                )}
+
+                                                {activeTab === 'shipped' && (
+                                                    <Button
+                                                        className="w-full h-12 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-bold shadow-sm shadow-emerald-200"
+                                                        onClick={() => handleUpdateStatus(o.id, 'delivered')}
+                                                        disabled={!!updatingId}
+                                                    >
+                                                        Confirmar Entrega
+                                                    </Button>
+                                                )}
+
+                                                {/* For Delivered, usually customer confirms, but seller can force 'Completed' */}
+                                                {activeTab === 'delivered' && (
+                                                    <p className="text-sm text-center text-gray-500 italic">
+                                                        Aguardando confirmação do cliente.
+                                                    </p>
+                                                )}
                                             </div>
 
-                                            <div className="pt-6 mt-2 border-t border-gray-100 flex flex-col gap-3">
-                                                <p className="text-xs font-bold text-gray-400 uppercase tracking-widest">Contato</p>
+                                            <div className="pt-4 border-t border-gray-100 space-y-2">
                                                 <a
                                                     href={`https://wa.me/55${o.customer_phone?.replace(/\D/g, '')}`}
                                                     target="_blank"
                                                     rel="noopener noreferrer"
-                                                    className="flex items-center justify-center gap-2 h-12 bg-[#25D366] hover:bg-[#128C7E] text-white rounded-xl text-sm font-bold shadow-md hover:shadow-lg transition-all hover:-translate-y-0.5"
+                                                    className="flex items-center justify-center gap-2 w-full h-10 bg-green-50 text-green-700 hover:bg-green-100 rounded-lg font-bold text-sm transition-colors"
                                                 >
-                                                    <Phone className="w-5 h-5" />
-                                                    WhatsApp
+                                                    <Phone className="w-4 h-4" /> WhatsApp
                                                 </a>
+
+                                                {/* Cancel Option (always available unless cancelled/completed) */}
+                                                {!['cancelled', 'completed'].includes(activeTab) && (
+                                                    <Button
+                                                        variant="ghost"
+                                                        className="w-full h-10 text-red-400 hover:text-red-600 hover:bg-red-50 rounded-lg text-xs"
+                                                        onClick={() => {
+                                                            if (confirm('Tem certeza que deseja cancelar este pedido?')) {
+                                                                handleUpdateStatus(o.id, 'cancelled')
+                                                            }
+                                                        }}
+                                                    >
+                                                        Cancelar Pedido
+                                                    </Button>
+                                                )}
                                             </div>
                                         </div>
                                     </div>
                                 </div>
                             </Card>
-                        )
-                    })
+                        ))}
+                    </div>
                 )}
             </div>
         </div>
