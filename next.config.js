@@ -5,6 +5,8 @@ const withPWA = require('next-pwa')({
   skipWaiting: true,
 })
 
+const ROOT_DOMAIN = process.env.NEXT_PUBLIC_ROOT_DOMAIN || 'pekyshop.store'
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   images: {
@@ -24,8 +26,31 @@ const nextConfig = {
       },
     ],
   },
+
+  output: 'standalone',
+
   eslint: {
     ignoreDuringBuilds: true,
+  },
+
+  // Expõe o ROOT_DOMAIN para o runtime do servidor
+  env: {
+    NEXT_PUBLIC_ROOT_DOMAIN: ROOT_DOMAIN,
+  },
+
+  // Headers de segurança e multi-tenant
+  async headers() {
+    return [
+      {
+        source: '/(.*)',
+        headers: [
+          { key: 'X-Content-Type-Options', value: 'nosniff' },
+          { key: 'X-Frame-Options', value: 'SAMEORIGIN' },
+          { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
+          { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=()' },
+        ],
+      },
+    ]
   },
 }
 

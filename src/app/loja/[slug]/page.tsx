@@ -3,10 +3,12 @@ import { supabase } from '@/lib/db'
 import { notFound } from 'next/navigation'
 import Image from 'next/image'
 import Link from 'next/link'
+import type { Metadata } from 'next'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { StoreMobileNav } from '@/components/store/StoreMobileNav'
 import { StoreProductList } from '@/components/store/StoreProductList'
 import { StoreBannerCarousel } from '@/components/store/StoreBannerCarousel'
+import { storeCanonicalUrl, ROOT_DOMAIN } from '@/lib/tenant'
 
 export const dynamic = 'force-dynamic'
 export const revalidate = 0
@@ -20,6 +22,37 @@ async function getStore(slug: string) {
         .eq('status', 'active')
         .single()
     return store
+}
+
+// ── Metadata SEO dinâmica ──────────────────────────────────────────────────
+export async function generateMetadata(
+    { params }: { params: { slug: string } }
+): Promise<Metadata> {
+    const store = await getStore(params.slug)
+    if (!store) return {}
+
+    const canonical = storeCanonicalUrl(store.slug)
+    const title = `${store.name} | PekyShop`
+    const description =
+        store.description ||
+        `Confira os produtos de ${store.name} no PekyShop — marketplace regional do Brasil.`
+
+    return {
+        title,
+        description,
+        metadataBase: new URL(`https://${store.slug}.${ROOT_DOMAIN}`),
+        alternates: { canonical },
+        openGraph: {
+            title,
+            description,
+            url: canonical,
+            siteName: store.name,
+            images: store.logo_url ? [{ url: store.logo_url }] : [],
+            locale: 'pt_BR',
+            type: 'website',
+        },
+        robots: { index: true, follow: true },
+    }
 }
 
 // Fetch live status

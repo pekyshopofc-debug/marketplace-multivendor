@@ -185,50 +185,8 @@ export default function CheckoutPage() {
 
             if (res.ok) {
                 const data = await res.json()
-
-                if (paymentMethod === 'whatsapp') {
-                    const storeIds = Array.from(new Set(items.map((item: any) => item.store_id)))
-                    const firstStoreId = storeIds[0]
-                    const storeRes = await fetch(`/api/stores/${firstStoreId}`)
-                    const storeData = storeRes.ok ? await storeRes.json() : null
-
-                    const storePhone = storeData?.phone || '62933003461'
-                    const storeName = storeData?.name || 'Loja'
-
-                    const itemsList = items.map((item: any) =>
-                        `*${item.quantity}* x *${item.title}*: R$ ${(item.price * item.quantity).toFixed(2).replace('.', ',')}`
-                    ).join('\n')
-
-                    const address = `${customer.street}, ${customer.number}${customer.complement ? ', ' + customer.complement : ''} - ${customer.neighborhood}, ${customer.city}/${customer.state} - CEP: ${customer.zipcode}`
-
-                    const message = `Olá, meu nome é *${customer.name}*, esse é o meu pedido realizado através da loja *${storeName}*
---------
-
-${itemsList}
-
---------
-Quantidate de itens: *${items.reduce((acc: number, i: any) => acc + i.quantity, 0)}*
-Total dos itens: *R$ ${cartTotal.toFixed(2).replace('.', ',')}*
-${discountAmount > 0 ? `Desconto (${voucher?.code}): *- R$ ${discountAmount.toFixed(2).replace('.', ',')}*\n` : ''}Frete: *R$ ${totalShipping.toFixed(2).replace('.', ',')}*
-Valor Total: *R$ ${grandTotal.toFixed(2).replace('.', ',')}*
-Forma de pagamento: *PIX/Combinar*
---------
-Endereço de entrega:
-${address}
---------
-Contato: *${customer.phone}*${customer.notes ? `\nObservação: *${customer.notes}*` : ''}
-Pedido #${data.orderIds[0]?.substring(0, 8) || 'novo'}`
-
-                    const whatsappUrl = `https://api.whatsapp.com/send?phone=55${storePhone.replace(/\D/g, '')}&text=${encodeURIComponent(message)}`
-
-                    clearCart()
-                    window.open(whatsappUrl, '_blank')
-                    router.push(`/checkout/success/${data.orderIds.join(',')}`)
-                } else {
-                    clearCart()
-                    const bundleId = data.orderIds.join(',')
-                    router.push(`/checkout/success/${bundleId}`)
-                }
+                clearCart()
+                router.push(`/checkout/success/${data.orderIds.join(',')}`)
             } else {
                 const errData = await res.json()
                 toast.error(errData.error || 'Erro ao processar pedido')
