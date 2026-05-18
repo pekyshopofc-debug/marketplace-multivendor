@@ -1,0 +1,13 @@
+version: '3.8'
+services:
+  pekyshop:
+    image: pekyshop-web:latest
+    container_name: pekyshop
+    restart: unless-stopped
+    entrypoint: ["node_modules/.bin/next", "start"]
+    env_file: .env.local
+    networks:
+      - npm_default
+networks:
+  npm_default:
+    external: true

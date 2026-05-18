@@ -1,0 +1,132 @@
+name: Smoke Tests
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+
+jobs:
+  smoke-tests:
+    runs-on: ubuntu-latest
+
+          HTTP_STATUS=$(curl -s -c /tmp/cookies.txt -o /tmp/login.json -w "%{http_code}" -X POST -H "Content-Type: application/json" \
+            -d '{"email":"admin@marketplace.com","password":"admin123"}' http://localhost:3000/api/auth/login || true)
+          echo "Login HTTP status: $HTTP_STATUS"
+          if [ "$HTTP_STATUS" -ne 200 ]; then
+            echo "Login failed - status $HTTP_STATUS"
+            docker logs marketplace-smoketest || true
+            exit 1
+          fi
+          cat /tmp/login.json
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v2
+
+          RESP=$(curl -s -X POST -F "file=@/tmp/test.png;type=image/png" http://localhost:3000/api/admin/marketplace/upload -o /tmp/upload_resp.json || true)
+          cat /tmp/upload_resp.json
+          python3 - <<'PY'
+import json,sys
+try:
+    data=json.load(open('/tmp/upload_resp.json'))
+    url=data.get('url')
+    if not url:
+        print('No url in upload response')
+        sys.exit(2)
+    print('Uploaded URL:',url)
+except Exception as e:
+    print('Failed to parse upload response',e)
+    sys.exit(3)
+PY
+
+      - name: Run container
+        run: |
+          docker run -d --rm --name marketplace-smoketest -p 3000:3000 \
+            -e NODE_ENV=production \
+            -e JWT_SECRET=smoketest-secret \
+            -e NEXT_PUBLIC_SITE_URL=http://localhost:3000 \
+            marketplace-smoketest:latest || true
+
+      - name: Wait for service
+        run: |
+          echo "Waiting for http://localhost:3000 to respond..."
+          for i in $(seq 1 30); do
+            if curl -sSf http://localhost:3000 >/dev/null; then
+              echo "Service is up"
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "Service did not start in time"; docker logs marketplace-smoketest || true; exit 1
+
+      - name: Smoke test - root page
+        run: |
+          curl -sSf -o /tmp/root.html http://localhost:3000
+          echo "Root page downloaded"
+import json,sys
+data=json.load(open('/tmp/banners.json'))
+if not isinstance(data,list):
+    print('Unexpected banners response:',data)
+    sys.exit(2)
+urls=[b.get('image_url') for b in data if b.get('image_url')]
+print('Found image urls:',urls[:5])
+u=open('/tmp/upload_resp.json')
+upload_url=json.load(u).get('url')
+if upload_url in urls:
+    print('Banner found in DB')
+    sys.exit(0)
+else:
+    print('Banner not found in DB')
+    sys.exit(3)
+PY
+
+      - name: Smoke test - login API
+        run: |
+          HTTP_STATUS=$(curl -s -o /tmp/login.json -w "%{http_code}" -X POST -H "Content-Type: application/json" \
+            -d '{"email":"admin@marketplace.com","password":"admin123"}' http://localhost:3000/api/auth/login || true)
+          echo "Login HTTP status: $HTTP_STATUS"
+          if [ "$HTTP_STATUS" -ne 200 ]; then
+            echo "Login failed - status $HTTP_STATUS"
+            docker logs marketplace-smoketest || true
+            exit 1
+          fi
+          cat /tmp/login.json
+
+      - name: Smoke test - upload banner (multipart)
+        run: |
+          echo "Creating test image..."
+          # create a tiny 1x1 transparent PNG
+          echo "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR4nGNgYAAAAAMAASsJTYQAAAAASUVORK5CYII=" | base64 -d > /tmp/test.png
+
+          echo "Uploading test image..."
+          RESP=$(curl -s -X POST -F "file=@/tmp/test.png;type=image/png" http://localhost:3000/api/admin/marketplace/upload || true)
+          echo "Upload response: $RESP"
+          echo $RESP | grep -q "url" || (echo "Upload failed"; docker logs marketplace-smoketest || true; exit 1)
+
+      - name: Verify uploaded file exists in container
+        run: |
+          echo "Listing uploaded banners in container..."
+          docker exec marketplace-smoketest sh -c "ls -la /app/public/uploads/banners || true" > /tmp/uploaded_files.txt || true
+          cat /tmp/uploaded_files.txt
+
+      - name: Upload uploaded-files artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: uploaded-files-list
+          path: /tmp/uploaded_files.txt
+
+      - name: Collect logs
+        run: |
+          docker logs marketplace-smoketest > /tmp/marketplace-logs.txt || true
+
+      - name: Upload logs
+        uses: actions/upload-artifact@v4
+        with:
+          name: marketplace-logs
+          path: /tmp/marketplace-logs.txt
+
+      - name: Stop container
+        run: |
+          docker stop marketplace-smoketest || true

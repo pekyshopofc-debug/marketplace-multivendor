@@ -1,0 +1,1058 @@
+
+> marketplace-multivendor-local@0.1.0 dev
+> next dev
+
+   ▲ Next.js 14.1.0
+   - Local:        http://localhost:3000
+   - Environments: .env
+
+ ✓ Ready in 2.5s
+ ✓ Compiled /src/middleware in 254ms (145 modules)
+ ○ Compiling /api/auth/login ...
+ ✓ Compiled /api/auth/login in 1489ms (163 modules)
+ ✓ Compiled /api/seller/products in 107ms (165 modules)
+ ○ Compiling /admin/dashboard ...
+ ✓ Compiled /admin/dashboard in 8.6s (659 modules)
+<w> [webpack.cache.PackFileCacheStrategy] Caching failed for pack: Error: ENOENT: no such file or directory, lstat 'C:\marketplace-sqlite\.next\server\app\api'
+ ✓ Compiled in 1042ms (243 modules)
+<w> [webpack.cache.PackFileCacheStrategy/webpack.FileSystemInfo] Resolving '../../../../.next/server/app/api/seller/products/route' in C:\marketplace-sqlite\node_modules\next\dist\server for build dependencies doesn't lead to expected result 'C:\marketplace-sqlite\.next\server\app\api\seller\products\route.js', but to 'Error: Can't resolve '../../../../.next/server/app/api/seller/products/route' in 'C:\marketplace-sqlite\node_modules\next\dist\server'' instead. Resolving dependencies are ignored for this path.
+<w>  at resolve commonjs file ../../../../.next/server/app/api/seller/products/route (expected C:\marketplace-sqlite\.next\server\app\api\seller\products\route.js)
+<w>  at file dependencies C:\marketplace-sqlite\node_modules\next\dist\server\require.js
+<w>  at file C:\marketplace-sqlite\node_modules\next\dist\server\require.js
+<w>  at file dependencies C:\marketplace-sqlite\node_modules\next\dist\server\load-components.js
+<w>  at file C:\marketplace-sqlite\node_modules\next\dist\server\load-components.js
+<w>  at file dependencies C:\marketplace-sqlite\node_modules\next\dist\build\utils.js
+<w>  at file C:\marketplace-sqlite\node_modules\next\dist\build\utils.js
+<w>  at file dependencies C:\marketplace-sqlite\node_modules\next\dist\build\webpack\loaders\next-app-loader.js
+<w>  at file C:\marketplace-sqlite\node_modules\next\dist\build\webpack\loaders\next-app-loader.js
+<w>  at file dependencies C:\marketplace-sqlite\node_modules\next\dist\compiled\loader-runner\LoaderRunner.js
+<w>  at file C:\marketplace-sqlite\node_modules\next\dist\compiled\loader-runner\LoaderRunner.js
+<w>  at file dependencies C:\marketplace-sqlite\node_modules\next\dist\compiled\webpack\bundle5.js
+<w>  at file C:\marketplace-sqlite\node_modules\next\dist\compiled\webpack\bundle5.js
+<w>  at file dependencies C:\marketplace-sqlite\node_modules\next\dist\compiled\webpack\webpack.js
+<w>  at file C:\marketplace-sqlite\node_modules\next\dist\compiled\webpack\webpack.js
+<w>  at file dependencies C:\marketplace-sqlite\node_modules\next\dist\build\webpack\plugins\define-env-plugin.js
+<w>  at file C:\marketplace-sqlite\node_modules\next\dist\build\webpack\plugins\define-env-plugin.js
+<w>  at file dependencies C:\marketplace-sqlite\node_modules\next\dist\build\swc\index.js
+<w>  at file C:\marketplace-sqlite\node_modules\next\dist\build\swc\index.js
+<w>  at file dependencies C:\marketplace-sqlite\node_modules\next\dist\build\webpack\loaders\next-barrel-loader.js
+<w>  at file C:\marketplace-sqlite\node_modules\next\dist\build\webpack\loaders\next-barrel-loader.js
+<w>  at resolve commonjs C:\marketplace-sqlite\node_modules\next\dist\build\webpack\loaders\next-barrel-loader.js
+ ○ Compiling / ...
+<w> [webpack.cache.PackFileCacheStrategy] Caching failed for pack: Error: ENOENT: no such file or directory, lstat 'C:\marketplace-sqlite\.next\server\app\api'
+<w> [webpack.cache.PackFileCacheStrategy/webpack.FileSystemInfo] Resolving '../../../../.next/server/app/api/seller/products/route' in C:\marketplace-sqlite\node_modules\next\dist\server for build dependencies doesn't lead to expected result 'C:\marketplace-sqlite\.next\server\app\api\seller\products\route.js', but to 'Error: Can't resolve '../../../../.next/server/app/api/seller/products/route' in 'C:\marketplace-sqlite\node_modules\next\dist\server'' instead. Resolving dependencies are ignored for this path.
+<w>  at resolve commonjs file ../../../../.next/server/app/api/seller/products/route (expected C:\marketplace-sqlite\.next\server\app\api\seller\products\route.js)
+<w>  at file dependencies C:\marketplace-sqlite\node_modules\next\dist\server\require.js
+<w>  at file C:\marketplace-sqlite\node_modules\next\dist\server\require.js
+<w>  at file dependencies C:\marketplace-sqlite\node_modules\next\dist\server\load-components.js
+<w>  at file C:\marketplace-sqlite\node_modules\next\dist\server\load-components.js
+<w>  at file dependencies C:\marketplace-sqlite\node_modules\next\dist\build\utils.js
+<w>  at file C:\marketplace-sqlite\node_modules\next\dist\build\utils.js
+<w>  at file dependencies C:\marketplace-sqlite\node_modules\next\dist\build\webpack\loaders\next-app-loader.js
+<w>  at file C:\marketplace-sqlite\node_modules\next\dist\build\webpack\loaders\next-app-loader.js
+<w>  at file dependencies C:\marketplace-sqlite\node_modules\next\dist\compiled\loader-runner\LoaderRunner.js
+<w>  at file C:\marketplace-sqlite\node_modules\next\dist\compiled\loader-runner\LoaderRunner.js
+<w>  at file dependencies C:\marketplace-sqlite\node_modules\next\dist\compiled\webpack\bundle5.js
+<w>  at file C:\marketplace-sqlite\node_modules\next\dist\compiled\webpack\bundle5.js
+<w>  at file dependencies C:\marketplace-sqlite\node_modules\next\dist\compiled\webpack\webpack.js
+<w>  at file C:\marketplace-sqlite\node_modules\next\dist\compiled\webpack\webpack.js
+<w>  at file dependencies C:\marketplace-sqlite\node_modules\next\dist\build\webpack\plugins\define-env-plugin.js
+<w>  at file C:\marketplace-sqlite\node_modules\next\dist\build\webpack\plugins\define-env-plugin.js
+<w>  at file dependencies C:\marketplace-sqlite\node_modules\next\dist\build\swc\index.js
+<w>  at file C:\marketplace-sqlite\node_modules\next\dist\build\swc\index.js
+<w>  at file dependencies C:\marketplace-sqlite\node_modules\next\dist\build\webpack\loaders\next-swc-loader.js
+<w>  at file C:\marketplace-sqlite\node_modules\next\dist\build\webpack\loaders\next-swc-loader.js
+<w>  at resolve commonjs C:\marketplace-sqlite\node_modules\next\dist\build\webpack\loaders\next-swc-loader.js
+ ✓ Compiled / in 1669ms (638 modules)
+ ○ Compiling /seller/dashboard ...
+<w> [webpack.cache.PackFileCacheStrategy] Caching failed for pack: Error: ENOENT: no such file or directory, lstat 'C:\marketplace-sqlite\.next\server\app\api'
+ ✓ Compiled /seller/dashboard in 19.9s (1778 modules)
+<w> [webpack.cache.PackFileCacheStrategy/webpack.FileSystemInfo] Resolving '../../../../.next/server/app/api/seller/products/route' in C:\marketplace-sqlite\node_modules\next\dist\server for build dependencies doesn't lead to expected result 'C:\marketplace-sqlite\.next\server\app\api\seller\products\route.js', but to 'Error: Can't resolve '../../../../.next/server/app/api/seller/products/route' in 'C:\marketplace-sqlite\node_modules\next\dist\server'' instead. Resolving dependencies are ignored for this path.
+<w>  at resolve commonjs file ../../../../.next/server/app/api/seller/products/route (expected C:\marketplace-sqlite\.next\server\app\api\seller\products\route.js)
+<w>  at file dependencies C:\marketplace-sqlite\node_modules\next\dist\server\require.js
+<w>  at file C:\marketplace-sqlite\node_modules\next\dist\server\require.js
+<w>  at file dependencies C:\marketplace-sqlite\node_modules\next\dist\server\load-components.js
+<w>  at file C:\marketplace-sqlite\node_modules\next\dist\server\load-components.js
+<w>  at file dependencies C:\marketplace-sqlite\node_modules\next\dist\build\utils.js
+<w>  at file C:\marketplace-sqlite\node_modules\next\dist\build\utils.js
+<w>  at file dependencies C:\marketplace-sqlite\node_modules\next\dist\build\webpack\loaders\next-app-loader.js
+<w>  at file C:\marketplace-sqlite\node_modules\next\dist\build\webpack\loaders\next-app-loader.js
+<w>  at file dependencies C:\marketplace-sqlite\node_modules\next\dist\compiled\loader-runner\LoaderRunner.js
+<w>  at file C:\marketplace-sqlite\node_modules\next\dist\compiled\loader-runner\LoaderRunner.js
+<w>  at file dependencies C:\marketplace-sqlite\node_modules\next\dist\compiled\webpack\bundle5.js
+<w>  at file C:\marketplace-sqlite\node_modules\next\dist\compiled\webpack\bundle5.js
+<w>  at file dependencies C:\marketplace-sqlite\node_modules\next\dist\compiled\webpack\webpack.js
+<w>  at file C:\marketplace-sqlite\node_modules\next\dist\compiled\webpack\webpack.js
+<w>  at file dependencies C:\marketplace-sqlite\node_modules\next\dist\build\webpack\plugins\define-env-plugin.js
+<w>  at file C:\marketplace-sqlite\node_modules\next\dist\build\webpack\plugins\define-env-plugin.js
+<w>  at file dependencies C:\marketplace-sqlite\node_modules\next\dist\build\swc\index.js
+<w>  at file C:\marketplace-sqlite\node_modules\next\dist\build\swc\index.js
+<w>  at file dependencies C:\marketplace-sqlite\node_modules\next\dist\build\webpack\loaders\next-barrel-loader.js
+<w>  at file C:\marketplace-sqlite\node_modules\next\dist\build\webpack\loaders\next-barrel-loader.js
+<w>  at resolve commonjs C:\marketplace-sqlite\node_modules\next\dist\build\webpack\loaders\next-barrel-loader.js
+<w> [webpack.cache.PackFileCacheStrategy] Caching failed for pack: Error: ENOENT: no such file or directory, lstat 'C:\marketplace-sqlite\.next\server\app\api'
+<w> [webpack.cache.PackFileCacheStrategy/webpack.FileSystemInfo] Resolving '../../../../.next/server/app/api/seller/products/route' in C:\marketplace-sqlite\node_modules\next\dist\server for build dependencies doesn't lead to expected result 'C:\marketplace-sqlite\.next\server\app\api\seller\products\route.js', but to 'Error: Can't resolve '../../../../.next/server/app/api/seller/products/route' in 'C:\marketplace-sqlite\node_modules\next\dist\server'' instead. Resolving dependencies are ignored for this path.
+<w>  at resolve commonjs file ../../../../.next/server/app/api/seller/products/route (expected C:\marketplace-sqlite\.next\server\app\api\seller\products\route.js)
+<w>  at file dependencies C:\marketplace-sqlite\node_modules\next\dist\server\require.js
+<w>  at file C:\marketplace-sqlite\node_modules\next\dist\server\require.js
+<w>  at file dependencies C:\marketplace-sqlite\node_modules\next\dist\server\load-components.js
+<w>  at file C:\marketplace-sqlite\node_modules\next\dist\server\load-components.js
+<w>  at file dependencies C:\marketplace-sqlite\node_modules\next\dist\build\utils.js
+<w>  at file C:\marketplace-sqlite\node_modules\next\dist\build\utils.js
+<w>  at file dependencies C:\marketplace-sqlite\node_modules\next\dist\build\webpack\loaders\next-app-loader.js
+<w>  at file C:\marketplace-sqlite\node_modules\next\dist\build\webpack\loaders\next-app-loader.js
+<w>  at file dependencies C:\marketplace-sqlite\node_modules\next\dist\compiled\loader-runner\LoaderRunner.js
+<w>  at file C:\marketplace-sqlite\node_modules\next\dist\compiled\loader-runner\LoaderRunner.js
+<w>  at file dependencies C:\marketplace-sqlite\node_modules\next\dist\compiled\webpack\bundle5.js
+<w>  at file C:\marketplace-sqlite\node_modules\next\dist\compiled\webpack\bundle5.js
+<w>  at file dependencies C:\marketplace-sqlite\node_modules\next\dist\compiled\webpack\webpack.js
+<w>  at file C:\marketplace-sqlite\node_modules\next\dist\compiled\webpack\webpack.js
+<w>  at file dependencies C:\marketplace-sqlite\node_modules\next\dist\build\webpack\plugins\define-env-plugin.js
+<w>  at file C:\marketplace-sqlite\node_modules\next\dist\build\webpack\plugins\define-env-plugin.js
+<w>  at file dependencies C:\marketplace-sqlite\node_modules\next\dist\build\swc\index.js
+<w>  at file C:\marketplace-sqlite\node_modules\next\dist\build\swc\index.js
+<w>  at file dependencies C:\marketplace-sqlite\node_modules\next\dist\build\webpack\loaders\next-barrel-loader.js
+<w>  at file C:\marketplace-sqlite\node_modules\next\dist\build\webpack\loaders\next-barrel-loader.js
+<w>  at resolve commonjs C:\marketplace-sqlite\node_modules\next\dist\build\webpack\loaders\next-barrel-loader.js
+ ○ Compiling /seller/pos ...
+ ✓ Compiled /seller/pos in 4.5s (1966 modules)
+ ○ Compiling /api/seller/products ...
+ ✓ Compiled /api/seller/products in 1543ms (1097 modules)
+<w> [webpack.cache.PackFileCacheStrategy] Caching failed for pack: Error: ENOENT: no such file or directory, lstat 'C:\marketplace-sqlite\.next\server\vendor-chunks\uuid.js'
+<w> [webpack.cache.PackFileCacheStrategy/webpack.FileSystemInfo] Resolving './vendor-chunks/uuid' in C:\marketplace-sqlite\.next\server for build dependencies doesn't lead to expected result 'C:\marketplace-sqlite\.next\server\vendor-chunks\uuid.js', but to 'Error: Can't resolve './vendor-chunks/uuid' in 'C:\marketplace-sqlite\.next\server'' instead. Resolving dependencies are ignored for this path.
+<w>  at resolve commonjs file ./vendor-chunks/uuid (expected C:\marketplace-sqlite\.next\server\vendor-chunks\uuid.js)
+<w>  at file dependencies C:\marketplace-sqlite\.next\server\webpack-runtime.js
+<w>  at file C:\marketplace-sqlite\.next\server\webpack-runtime.js
+<w>  at file dependencies C:\marketplace-sqlite\.next\server\app\admin\dashboard\page.js
+<w>  at file C:\marketplace-sqlite\.next\server\app\admin\dashboard\page.js
+<w>  at file dependencies C:\marketplace-sqlite\node_modules\next\dist\server\require.js
+<w>  at file C:\marketplace-sqlite\node_modules\next\dist\server\require.js
+<w>  at file dependencies C:\marketplace-sqlite\node_modules\next\dist\server\load-components.js
+<w>  at file C:\marketplace-sqlite\node_modules\next\dist\server\load-components.js
+<w>  at file dependencies C:\marketplace-sqlite\node_modules\next\dist\build\utils.js
+<w>  at file C:\marketplace-sqlite\node_modules\next\dist\build\utils.js
+<w>  at file dependencies C:\marketplace-sqlite\node_modules\next\dist\build\webpack\loaders\next-app-loader.js
+<w>  at file C:\marketplace-sqlite\node_modules\next\dist\build\webpack\loaders\next-app-loader.js
+<w>  at file dependencies C:\marketplace-sqlite\node_modules\next\dist\compiled\loader-runner\LoaderRunner.js
+<w>  at file C:\marketplace-sqlite\node_modules\next\dist\compiled\loader-runner\LoaderRunner.js
+<w>  at file dependencies C:\marketplace-sqlite\node_modules\next\dist\compiled\webpack\bundle5.js
+<w>  at file C:\marketplace-sqlite\node_modules\next\dist\compiled\webpack\bundle5.js
+<w>  at file dependencies C:\marketplace-sqlite\node_modules\next\dist\compiled\webpack\webpack.js
+<w>  at file C:\marketplace-sqlite\node_modules\next\dist\compiled\webpack\webpack.js
+<w>  at file dependencies C:\marketplace-sqlite\node_modules\next\dist\build\webpack\plugins\define-env-plugin.js
+<w>  at file C:\marketplace-sqlite\node_modules\next\dist\build\webpack\plugins\define-env-plugin.js
+<w>  at file dependencies C:\marketplace-sqlite\node_modules\next\dist\build\swc\index.js
+<w>  at file C:\marketplace-sqlite\node_modules\next\dist\build\swc\index.js
+<w>  at file dependencies C:\marketplace-sqlite\node_modules\next\dist\build\webpack\loaders\next-barrel-loader.js
+<w>  at file C:\marketplace-sqlite\node_modules\next\dist\build\webpack\loaders\next-barrel-loader.js
+<w>  at resolve commonjs C:\marketplace-sqlite\node_modules\next\dist\build\webpack\loaders\next-barrel-loader.js
+<w> [webpack.cache.PackFileCacheStrategy/webpack.FileSystemInfo] Resolving './vendor-chunks/jose' in C:\marketplace-sqlite\.next\server for build dependencies doesn't lead to expected result 'C:\marketplace-sqlite\.next\server\vendor-chunks\jose.js', but to 'Error: Can't resolve './vendor-chunks/jose' in 'C:\marketplace-sqlite\.next\server'' instead. Resolving dependencies are ignored for this path.
+<w>  at resolve commonjs file ./vendor-chunks/jose (expected C:\marketplace-sqlite\.next\server\vendor-chunks\jose.js)
+<w>  at file dependencies C:\marketplace-sqlite\.next\server\webpack-runtime.js
+<w>  at file C:\marketplace-sqlite\.next\server\webpack-runtime.js
+<w>  at file dependencies C:\marketplace-sqlite\.next\server\app\admin\dashboard\page.js
+<w>  at file C:\marketplace-sqlite\.next\server\app\admin\dashboard\page.js
+<w>  at file dependencies C:\marketplace-sqlite\node_modules\next\dist\server\require.js
+<w>  at file C:\marketplace-sqlite\node_modules\next\dist\server\require.js
+<w>  at file dependencies C:\marketplace-sqlite\node_modules\next\dist\server\load-components.js
+<w>  at file C:\marketplace-sqlite\node_modules\next\dist\server\load-components.js
+<w>  at file dependencies C:\marketplace-sqlite\node_modules\next\dist\build\utils.js
+<w>  at file C:\marketplace-sqlite\node_modules\next\dist\build\utils.js
+<w>  at file dependencies C:\marketplace-sqlite\node_modules\next\dist\build\webpack\loaders\next-app-loader.js
+<w>  at file C:\marketplace-sqlite\node_modules\next\dist\build\webpack\loaders\next-app-loader.js
+<w>  at file dependencies C:\marketplace-sqlite\node_modules\next\dist\compiled\loader-runner\LoaderRunner.js
+<w>  at file C:\marketplace-sqlite\node_modules\next\dist\compiled\loader-runner\LoaderRunner.js
+<w>  at file dependencies C:\marketplace-sqlite\node_modules\next\dist\compiled\webpack\bundle5.js
+<w>  at file C:\marketplace-sqlite\node_modules\next\dist\compiled\webpack\bundle5.js
+<w>  at file dependencies C:\marketplace-sqlite\node_modules\next\dist\compiled\webpack\webpack.js
+<w>  at file C:\marketplace-sqlite\node_modules\next\dist\compiled\webpack\webpack.js
+<w>  at file dependencies C:\marketplace-sqlite\node_modules\next\dist\build\webpack\plugins\define-env-plugin.js
+<w>  at file C:\marketplace-sqlite\node_modules\next\dist\build\webpack\plugins\define-env-plugin.js
+<w>  at file dependencies C:\marketplace-sqlite\node_modules\next\dist\build\swc\index.js
+<w>  at file C:\marketplace-sqlite\node_modules\next\dist\build\swc\index.js
+<w>  at file dependencies C:\marketplace-sqlite\node_modules\next\dist\build\webpack\loaders\next-barrel-loader.js
+<w>  at file C:\marketplace-sqlite\node_modules\next\dist\build\webpack\loaders\next-barrel-loader.js
+<w>  at resolve commonjs C:\marketplace-sqlite\node_modules\next\dist\build\webpack\loaders\next-barrel-loader.js
+<w> [webpack.cache.PackFileCacheStrategy/webpack.FileSystemInfo] Resolving './vendor-chunks/bcryptjs' in C:\marketplace-sqlite\.next\server for build dependencies doesn't lead to expected result 'C:\marketplace-sqlite\.next\server\vendor-chunks\bcryptjs.js', but to 'Error: Can't resolve './vendor-chunks/bcryptjs' in 'C:\marketplace-sqlite\.next\server'' instead. Resolving dependencies are ignored for this path.
+<w>  at resolve commonjs file ./vendor-chunks/bcryptjs (expected C:\marketplace-sqlite\.next\server\vendor-chunks\bcryptjs.js)
+<w>  at file dependencies C:\marketplace-sqlite\.next\server\webpack-runtime.js
+<w>  at file C:\marketplace-sqlite\.next\server\webpack-runtime.js
+<w>  at file dependencies C:\marketplace-sqlite\.next\server\app\admin\dashboard\page.js
+<w>  at file C:\marketplace-sqlite\.next\server\app\admin\dashboard\page.js
+<w>  at file dependencies C:\marketplace-sqlite\node_modules\next\dist\server\require.js
+<w>  at file C:\marketplace-sqlite\node_modules\next\dist\server\require.js
+<w>  at file dependencies C:\marketplace-sqlite\node_modules\next\dist\server\load-components.js
+<w>  at file C:\marketplace-sqlite\node_modules\next\dist\server\load-components.js
+<w>  at file dependencies C:\marketplace-sqlite\node_modules\next\dist\build\utils.js
+<w>  at file C:\marketplace-sqlite\node_modules\next\dist\build\utils.js
+<w>  at file dependencies C:\marketplace-sqlite\node_modules\next\dist\build\webpack\loaders\next-app-loader.js
+<w>  at file C:\marketplace-sqlite\node_modules\next\dist\build\webpack\loaders\next-app-loader.js
+<w>  at file dependencies C:\marketplace-sqlite\node_modules\next\dist\compiled\loader-runner\LoaderRunner.js
+<w>  at file C:\marketplace-sqlite\node_modules\next\dist\compiled\loader-runner\LoaderRunner.js
+<w>  at file dependencies C:\marketplace-sqlite\node_modules\next\dist\compiled\webpack\bundle5.js
+<w>  at file C:\marketplace-sqlite\node_modules\next\dist\compiled\webpack\bundle5.js
+<w>  at file dependencies C:\marketplace-sqlite\node_modules\next\dist\compiled\webpack\webpack.js
+<w>  at file C:\marketplace-sqlite\node_modules\next\dist\compiled\webpack\webpack.js
+<w>  at file dependencies C:\marketplace-sqlite\node_modules\next\dist\build\webpack\plugins\define-env-plugin.js
+<w>  at file C:\marketplace-sqlite\node_modules\next\dist\build\webpack\plugins\define-env-plugin.js
+<w>  at file dependencies C:\marketplace-sqlite\node_modules\next\dist\build\swc\index.js
+<w>  at file C:\marketplace-sqlite\node_modules\next\dist\build\swc\index.js
+<w>  at file dependencies C:\marketplace-sqlite\node_modules\next\dist\build\webpack\loaders\next-barrel-loader.js
+<w>  at file C:\marketplace-sqlite\node_modules\next\dist\build\webpack\loaders\next-barrel-loader.js
+<w>  at resolve commonjs C:\marketplace-sqlite\node_modules\next\dist\build\webpack\loaders\next-barrel-loader.js
+<w> [webpack.cache.PackFileCacheStrategy] Caching failed for pack: Error: ENOENT: no such file or directory, lstat 'C:\marketplace-sqlite\.next\server\vendor-chunks\uuid.js'
+<w> [webpack.cache.PackFileCacheStrategy/webpack.FileSystemInfo] Resolving './vendor-chunks/uuid' in C:\marketplace-sqlite\.next\server for build dependencies doesn't lead to expected result 'C:\marketplace-sqlite\.next\server\vendor-chunks\uuid.js', but to 'Error: Can't resolve './vendor-chunks/uuid' in 'C:\marketplace-sqlite\.next\server'' instead. Resolving dependencies are ignored for this path.
+<w>  at resolve commonjs file ./vendor-chunks/uuid (expected C:\marketplace-sqlite\.next\server\vendor-chunks\uuid.js)
+<w>  at file dependencies C:\marketplace-sqlite\.next\server\webpack-runtime.js
+<w>  at file C:\marketplace-sqlite\.next\server\webpack-runtime.js
+<w>  at file dependencies C:\marketplace-sqlite\.next\server\app\admin\dashboard\page.js
+<w>  at file C:\marketplace-sqlite\.next\server\app\admin\dashboard\page.js
+<w>  at file dependencies C:\marketplace-sqlite\node_modules\next\dist\server\require.js
+<w>  at file C:\marketplace-sqlite\node_modules\next\dist\server\require.js
+<w>  at file dependencies C:\marketplace-sqlite\node_modules\next\dist\server\load-components.js
+<w>  at file C:\marketplace-sqlite\node_modules\next\dist\server\load-components.js
+<w>  at file dependencies C:\marketplace-sqlite\node_modules\next\dist\build\utils.js
+<w>  at file C:\marketplace-sqlite\node_modules\next\dist\build\utils.js
+<w>  at file dependencies C:\marketplace-sqlite\node_modules\next\dist\build\webpack\loaders\next-app-loader.js
+<w>  at file C:\marketplace-sqlite\node_modules\next\dist\build\webpack\loaders\next-app-loader.js
+<w>  at file dependencies C:\marketplace-sqlite\node_modules\next\dist\compiled\loader-runner\LoaderRunner.js
+<w>  at file C:\marketplace-sqlite\node_modules\next\dist\compiled\loader-runner\LoaderRunner.js
+<w>  at file dependencies C:\marketplace-sqlite\node_modules\next\dist\compiled\webpack\bundle5.js
+<w>  at file C:\marketplace-sqlite\node_modules\next\dist\compiled\webpack\bundle5.js
+<w>  at file dependencies C:\marketplace-sqlite\node_modules\next\dist\compiled\webpack\webpack.js
+<w>  at file C:\marketplace-sqlite\node_modules\next\dist\compiled\webpack\webpack.js
+<w>  at file dependencies C:\marketplace-sqlite\node_modules\next\dist\build\webpack\plugins\define-env-plugin.js
+<w>  at file C:\marketplace-sqlite\node_modules\next\dist\build\webpack\plugins\define-env-plugin.js
+<w>  at file dependencies C:\marketplace-sqlite\node_modules\next\dist\build\swc\index.js
+<w>  at file C:\marketplace-sqlite\node_modules\next\dist\build\swc\index.js
+<w>  at file dependencies C:\marketplace-sqlite\node_modules\next\dist\build\webpack\loaders\next-barrel-loader.js
+<w>  at file C:\marketplace-sqlite\node_modules\next\dist\build\webpack\loaders\next-barrel-loader.js
+<w>  at resolve commonjs C:\marketplace-sqlite\node_modules\next\dist\build\webpack\loaders\next-barrel-loader.js
+<w> [webpack.cache.PackFileCacheStrategy/webpack.FileSystemInfo] Resolving './vendor-chunks/jose' in C:\marketplace-sqlite\.next\server for build dependencies doesn't lead to expected result 'C:\marketplace-sqlite\.next\server\vendor-chunks\jose.js', but to 'Error: Can't resolve './vendor-chunks/jose' in 'C:\marketplace-sqlite\.next\server'' instead. Resolving dependencies are ignored for this path.
+<w>  at resolve commonjs file ./vendor-chunks/jose (expected C:\marketplace-sqlite\.next\server\vendor-chunks\jose.js)
+<w>  at file dependencies C:\marketplace-sqlite\.next\server\webpack-runtime.js
+<w>  at file C:\marketplace-sqlite\.next\server\webpack-runtime.js
+<w>  at file dependencies C:\marketplace-sqlite\.next\server\app\admin\dashboard\page.js
+<w>  at file C:\marketplace-sqlite\.next\server\app\admin\dashboard\page.js
+<w>  at file dependencies C:\marketplace-sqlite\node_modules\next\dist\server\require.js
+<w>  at file C:\marketplace-sqlite\node_modules\next\dist\server\require.js
+<w>  at file dependencies C:\marketplace-sqlite\node_modules\next\dist\server\load-components.js
+<w>  at file C:\marketplace-sqlite\node_modules\next\dist\server\load-components.js
+<w>  at file dependencies C:\marketplace-sqlite\node_modules\next\dist\build\utils.js
+<w>  at file C:\marketplace-sqlite\node_modules\next\dist\build\utils.js
+<w>  at file dependencies C:\marketplace-sqlite\node_modules\next\dist\build\webpack\loaders\next-app-loader.js
+<w>  at file C:\marketplace-sqlite\node_modules\next\dist\build\webpack\loaders\next-app-loader.js
+<w>  at file dependencies C:\marketplace-sqlite\node_modules\next\dist\compiled\loader-runner\LoaderRunner.js
+<w>  at file C:\marketplace-sqlite\node_modules\next\dist\compiled\loader-runner\LoaderRunner.js
+<w>  at file dependencies C:\marketplace-sqlite\node_modules\next\dist\compiled\webpack\bundle5.js
+<w>  at file C:\marketplace-sqlite\node_modules\next\dist\compiled\webpack\bundle5.js
+<w>  at file dependencies C:\marketplace-sqlite\node_modules\next\dist\compiled\webpack\webpack.js
+<w>  at file C:\marketplace-sqlite\node_modules\next\dist\compiled\webpack\webpack.js
+<w>  at file dependencies C:\marketplace-sqlite\node_modules\next\dist\build\webpack\plugins\define-env-plugin.js
+<w>  at file C:\marketplace-sqlite\node_modules\next\dist\build\webpack\plugins\define-env-plugin.js
+<w>  at file dependencies C:\marketplace-sqlite\node_modules\next\dist\build\swc\index.js
+<w>  at file C:\marketplace-sqlite\node_modules\next\dist\build\swc\index.js
+<w>  at file dependencies C:\marketplace-sqlite\node_modules\next\dist\build\webpack\loaders\next-barrel-loader.js
+<w>  at file C:\marketplace-sqlite\node_modules\next\dist\build\webpack\loaders\next-barrel-loader.js
+<w>  at resolve commonjs C:\marketplace-sqlite\node_modules\next\dist\build\webpack\loaders\next-barrel-loader.js
+<w> [webpack.cache.PackFileCacheStrategy/webpack.FileSystemInfo] Resolving './vendor-chunks/bcryptjs' in C:\marketplace-sqlite\.next\server for build dependencies doesn't lead to expected result 'C:\marketplace-sqlite\.next\server\vendor-chunks\bcryptjs.js', but to 'Error: Can't resolve './vendor-chunks/bcryptjs' in 'C:\marketplace-sqlite\.next\server'' instead. Resolving dependencies are ignored for this path.
+<w>  at resolve commonjs file ./vendor-chunks/bcryptjs (expected C:\marketplace-sqlite\.next\server\vendor-chunks\bcryptjs.js)
+<w>  at file dependencies C:\marketplace-sqlite\.next\server\webpack-runtime.js
+<w>  at file C:\marketplace-sqlite\.next\server\webpack-runtime.js
+<w>  at file dependencies C:\marketplace-sqlite\.next\server\app\admin\dashboard\page.js
+<w>  at file C:\marketplace-sqlite\.next\server\app\admin\dashboard\page.js
+<w>  at file dependencies C:\marketplace-sqlite\node_modules\next\dist\server\require.js
+<w>  at file C:\marketplace-sqlite\node_modules\next\dist\server\require.js
+<w>  at file dependencies C:\marketplace-sqlite\node_modules\next\dist\server\load-components.js
+<w>  at file C:\marketplace-sqlite\node_modules\next\dist\server\load-components.js
+<w>  at file dependencies C:\marketplace-sqlite\node_modules\next\dist\build\utils.js
+<w>  at file C:\marketplace-sqlite\node_modules\next\dist\build\utils.js
+<w>  at file dependencies C:\marketplace-sqlite\node_modules\next\dist\build\webpack\loaders\next-app-loader.js
+<w>  at file C:\marketplace-sqlite\node_modules\next\dist\build\webpack\loaders\next-app-loader.js
+<w>  at file dependencies C:\marketplace-sqlite\node_modules\next\dist\compiled\loader-runner\LoaderRunner.js
+<w>  at file C:\marketplace-sqlite\node_modules\next\dist\compiled\loader-runner\LoaderRunner.js
+<w>  at file dependencies C:\marketplace-sqlite\node_modules\next\dist\compiled\webpack\bundle5.js
+<w>  at file C:\marketplace-sqlite\node_modules\next\dist\compiled\webpack\bundle5.js
+<w>  at file dependencies C:\marketplace-sqlite\node_modules\next\dist\compiled\webpack\webpack.js
+<w>  at file C:\marketplace-sqlite\node_modules\next\dist\compiled\webpack\webpack.js
+<w>  at file dependencies C:\marketplace-sqlite\node_modules\next\dist\build\webpack\plugins\define-env-plugin.js
+<w>  at file C:\marketplace-sqlite\node_modules\next\dist\build\webpack\plugins\define-env-plugin.js
+<w>  at file dependencies C:\marketplace-sqlite\node_modules\next\dist\build\swc\index.js
+<w>  at file C:\marketplace-sqlite\node_modules\next\dist\build\swc\index.js
+<w>  at file dependencies C:\marketplace-sqlite\node_modules\next\dist\build\webpack\loaders\next-barrel-loader.js
+<w>  at file C:\marketplace-sqlite\node_modules\next\dist\build\webpack\loaders\next-barrel-loader.js
+<w>  at resolve commonjs C:\marketplace-sqlite\node_modules\next\dist\build\webpack\loaders\next-barrel-loader.js
+ ○ Compiling /seller/products ...
+ ✓ Compiled /seller/products in 1508ms (2012 modules)
+ ✓ Compiled in 766ms (909 modules)
+ ○ Compiling /seller/categories ...
+ ✓ Compiled /seller/categories in 872ms (2020 modules)
+ ○ Compiling /api/admin/marketplace/categories ...
+ ✓ Compiled /api/admin/marketplace/categories in 566ms (1110 modules)
+ ○ Compiling /seller/base-items ...
+ ✓ Compiled /seller/base-items in 849ms (2028 modules)
+ ○ Compiling /seller/orders ...
+ ✓ Compiled /seller/orders in 917ms (2034 modules)
+ ✓ Compiled /api/seller/orders in 334ms (1120 modules)
+ ○ Compiling /seller/employees ...
+ ✓ Compiled /seller/employees in 851ms (2044 modules)
+ ✓ Compiled /api/seller/employees in 375ms (1127 modules)
+ ○ Compiling /seller/shipping ...
+ ✓ Compiled /seller/shipping in 1238ms (2052 modules)
+ ○ Compiling /seller/finance ...
+ ✓ Compiled /seller/finance in 616ms (2044 modules)
+ ○ Compiling /seller/stats ...
+ ✓ Compiled /seller/stats in 558ms (2050 modules)
+ ○ Compiling /seller/settings ...
+ ✓ Compiled /seller/settings in 583ms (2056 modules)
+ ○ Compiling /seller/shipping-settings ...
+ ✓ Compiled /seller/shipping-settings in 575ms (2062 modules)
+ ○ Compiling /seller/print-settings ...
+ ✓ Compiled /seller/print-settings in 565ms (2068 modules)
+ ○ Compiling /seller/live-shop ...
+ ✓ Compiled /seller/live-shop in 555ms (2074 modules)
+ ✓ Compiled in 1070ms (933 modules)
+ ✓ Compiled in 2.2s (2071 modules)
+ ○ Compiling /api/auth/logout ...
+ ✓ Compiled /api/auth/logout in 2.1s (1013 modules)
+ ○ Compiling / ...
+ ✓ Compiled / in 1996ms (1015 modules)
+ ○ Compiling /admin/login ...
+ ✓ Compiled /admin/login in 2s (1945 modules)
+ ○ Compiling /not-found ...
+ ✓ Compiled /not-found in 1265ms (1943 modules)
+ ○ Compiling / ...
+ ✓ Compiled / in 1673ms (1018 modules)
+ ⨯ Error: Connection closed.
+    at e.exports.emit (node:events:536:35)
+ ○ Compiling /not-found ...
+ ✓ Compiled /not-found in 2.6s (1957 modules)
+ ○ Compiling / ...
+ ✓ Compiled / in 1276ms (1000 modules)
+ ✓ Compiled in 2.1s (1933 modules)
+ ○ Compiling /not-found ...
+ ✓ Compiled /not-found in 1282ms (1923 modules)
+ ✓ Compiled in 1649ms (1937 modules)
+ ○ Compiling /login ...
+ ✓ Compiled /login in 8.1s (1933 modules)
+ ○ Compiling /api/auth/login ...
+ ✓ Compiled /api/auth/login in 644ms (1018 modules)
+ ✓ Compiled in 1663ms (1939 modules)
+ ○ Compiling /not-found ...
+ ✓ Compiled /not-found in 1473ms (1929 modules)
+ ○ Compiling /seller/products ...
+ ✓ Compiled /seller/products in 1755ms (1071 modules)
+ ○ Compiling /api/seller/products ...
+ ✓ Compiled /api/seller/products in 642ms (1091 modules)
+ ✓ Compiled /seller/categories in 311ms (1096 modules)
+ ✓ Compiled /api/admin/marketplace/categories in 411ms (1098 modules)
+ ○ Compiling /not-found ...
+ ✓ Compiled /not-found in 2.9s (2152 modules)
+ ✓ Compiled /api/admin/marketplace/categories in 312ms (1084 modules)
+ ✓ Compiled in 1977ms (2029 modules)
+ ○ Compiling /api/auth/login ...
+ ✓ Compiled /api/auth/login in 2.9s (1083 modules)
+ ○ Compiling /api/seller/product-categories ...
+ ✓ Compiled /api/seller/product-categories in 1860ms (1085 modules)
+ ○ Compiling /not-found ...
+ ✓ Compiled /not-found in 4.6s (2157 modules)
+ ⚠ Fast Refresh had to perform a full reload. Read more: https://nextjs.org/docs/messages/fast-refresh-reload
+ ⚠ Fast Refresh had to perform a full reload. Read more: https://nextjs.org/docs/messages/fast-refresh-reload
+ ○ Compiling /api/seller/product-categories ...
+ ✓ Compiled /api/seller/product-categories in 550ms (1087 modules)
+ ✓ Compiled in 1434ms (943 modules)
+ ✓ Compiled in 1051ms (943 modules)
+ ○ Compiling /api/auth/logout ...
+ ✓ Compiled /api/auth/logout in 536ms (1087 modules)
+ ○ Compiling /api/auth/login ...
+ ✓ Compiled /api/auth/login in 2.5s (1089 modules)
+ ✓ Compiled in 922ms (943 modules)
+ ○ Compiling /api/seller/products ...
+ ✓ Compiled /api/seller/products in 644ms (1085 modules)
+ ⨯ ./src/app/seller/(dashboard)/products/page.tsx:7:0
+Module not found: Can't resolve '@/components/ui/checkbox'
+[0m [90m  5 |[39m [36mimport[39m { [33mButton[39m } [36mfrom[39m [32m'@/components/ui/button'[39m[0m
+[0m [90m  6 |[39m [36mimport[39m { [33mCard[39m } [36mfrom[39m [32m'@/components/ui/card'[39m[0m
+[0m[31m[1m>[22m[39m[90m  7 |[39m [36mimport[39m { [33mCheckbox[39m } [36mfrom[39m [32m'@/components/ui/checkbox'[39m[0m
+[0m [90m  8 |[39m [36mimport[39m { [33mPlus[39m[33m,[39m [33mUploadCloud[39m[33m,[39m [33mSearch[39m[33m,[39m [33mSettings[39m[33m,[39m [33mTrash2[39m[33m,[39m [33mX[39m[33m,[39m [33mRadio[39m[33m,[39m [33mEye[39m[33m,[39m [33mClock[39m } [36mfrom[39m [32m'lucide-react'[39m[0m
+[0m [90m  9 |[39m [36mimport[39m [33mProductDialog[39m [36mfrom[39m [32m'./ProductDialog'[39m[0m
+[0m [90m 10 |[39m [36mimport[39m [33mImage[39m [36mfrom[39m [32m'next/image'[39m[0m
+
+https://nextjs.org/docs/messages/module-not-found
+ ○ Compiling /_error ...
+ ⨯ ./src/app/seller/(dashboard)/products/page.tsx:7:0
+Module not found: Can't resolve '@/components/ui/checkbox'
+[0m [90m  5 |[39m [36mimport[39m { [33mButton[39m } [36mfrom[39m [32m'@/components/ui/button'[39m[0m
+[0m [90m  6 |[39m [36mimport[39m { [33mCard[39m } [36mfrom[39m [32m'@/components/ui/card'[39m[0m
+[0m[31m[1m>[22m[39m[90m  7 |[39m [36mimport[39m { [33mCheckbox[39m } [36mfrom[39m [32m'@/components/ui/checkbox'[39m[0m
+[0m [90m  8 |[39m [36mimport[39m { [33mPlus[39m[33m,[39m [33mUploadCloud[39m[33m,[39m [33mSearch[39m[33m,[39m [33mSettings[39m[33m,[39m [33mTrash2[39m[33m,[39m [33mX[39m[33m,[39m [33mRadio[39m[33m,[39m [33mEye[39m[33m,[39m [33mClock[39m } [36mfrom[39m [32m'lucide-react'[39m[0m
+[0m [90m  9 |[39m [36mimport[39m [33mProductDialog[39m [36mfrom[39m [32m'./ProductDialog'[39m[0m
+[0m [90m 10 |[39m [36mimport[39m [33mImage[39m [36mfrom[39m [32m'next/image'[39m[0m
+
+https://nextjs.org/docs/messages/module-not-found
+<w> [webpack.cache.PackFileCacheStrategy] Caching failed for pack: Error: ENOENT: no such file or directory, lstat 'C:\marketplace-sqlite\.next\server\vendor-chunks\uuid.js'
+<w> [webpack.cache.PackFileCacheStrategy/webpack.FileSystemInfo] Resolving './vendor-chunks/uuid' in C:\marketplace-sqlite\.next\server for build dependencies doesn't lead to expected result 'C:\marketplace-sqlite\.next\server\vendor-chunks\uuid.js', but to 'Error: Can't resolve './vendor-chunks/uuid' in 'C:\marketplace-sqlite\.next\server'' instead. Resolving dependencies are ignored for this path.
+<w>  at resolve commonjs file ./vendor-chunks/uuid (expected C:\marketplace-sqlite\.next\server\vendor-chunks\uuid.js)
+<w>  at file dependencies C:\marketplace-sqlite\.next\server\webpack-runtime.js
+<w>  at file C:\marketplace-sqlite\.next\server\webpack-runtime.js
+<w>  at file dependencies C:\marketplace-sqlite\.next\server\app\api\auth\login\route.js
+<w>  at file C:\marketplace-sqlite\.next\server\app\api\auth\login\route.js
+<w>  at file dependencies C:\marketplace-sqlite\node_modules\next\dist\server\require.js
+<w>  at file C:\marketplace-sqlite\node_modules\next\dist\server\require.js
+<w>  at file dependencies C:\marketplace-sqlite\node_modules\next\dist\server\load-components.js
+<w>  at file C:\marketplace-sqlite\node_modules\next\dist\server\load-components.js
+<w>  at file dependencies C:\marketplace-sqlite\node_modules\next\dist\build\utils.js
+<w>  at file C:\marketplace-sqlite\node_modules\next\dist\build\utils.js
+<w>  at file dependencies C:\marketplace-sqlite\node_modules\next\dist\build\worker.js
+<w>  at file C:\marketplace-sqlite\node_modules\next\dist\build\worker.js
+<w>  at file dependencies C:\marketplace-sqlite\node_modules\next\dist\build\webpack\loaders\next-route-loader\index.js
+<w>  at file C:\marketplace-sqlite\node_modules\next\dist\build\webpack\loaders\next-route-loader\index.js
+<w>  at file dependencies C:\marketplace-sqlite\node_modules\next\dist\compiled\loader-runner\LoaderRunner.js
+<w>  at file C:\marketplace-sqlite\node_modules\next\dist\compiled\loader-runner\LoaderRunner.js
+<w>  at file dependencies C:\marketplace-sqlite\node_modules\next\dist\compiled\webpack\bundle5.js
+<w>  at file C:\marketplace-sqlite\node_modules\next\dist\compiled\webpack\bundle5.js
+<w>  at file dependencies C:\marketplace-sqlite\node_modules\next\dist\compiled\webpack\webpack.js
+<w>  at file C:\marketplace-sqlite\node_modules\next\dist\compiled\webpack\webpack.js
+<w>  at file dependencies C:\marketplace-sqlite\node_modules\next\dist\build\webpack\plugins\define-env-plugin.js
+<w>  at file C:\marketplace-sqlite\node_modules\next\dist\build\webpack\plugins\define-env-plugin.js
+<w>  at file dependencies C:\marketplace-sqlite\node_modules\next\dist\build\swc\index.js
+<w>  at file C:\marketplace-sqlite\node_modules\next\dist\build\swc\index.js
+<w>  at file dependencies C:\marketplace-sqlite\node_modules\next\dist\build\webpack\loaders\next-swc-loader.js
+<w>  at file C:\marketplace-sqlite\node_modules\next\dist\build\webpack\loaders\next-swc-loader.js
+<w>  at resolve commonjs C:\marketplace-sqlite\node_modules\next\dist\build\webpack\loaders\next-swc-loader.js
+<w> [webpack.cache.PackFileCacheStrategy/webpack.FileSystemInfo] Resolving './vendor-chunks/jose' in C:\marketplace-sqlite\.next\server for build dependencies doesn't lead to expected result 'C:\marketplace-sqlite\.next\server\vendor-chunks\jose.js', but to 'Error: Can't resolve './vendor-chunks/jose' in 'C:\marketplace-sqlite\.next\server'' instead. Resolving dependencies are ignored for this path.
+<w>  at resolve commonjs file ./vendor-chunks/jose (expected C:\marketplace-sqlite\.next\server\vendor-chunks\jose.js)
+<w>  at file dependencies C:\marketplace-sqlite\.next\server\webpack-runtime.js
+<w>  at file C:\marketplace-sqlite\.next\server\webpack-runtime.js
+<w>  at file dependencies C:\marketplace-sqlite\.next\server\app\api\auth\login\route.js
+<w>  at file C:\marketplace-sqlite\.next\server\app\api\auth\login\route.js
+<w>  at file dependencies C:\marketplace-sqlite\node_modules\next\dist\server\require.js
+<w>  at file C:\marketplace-sqlite\node_modules\next\dist\server\require.js
+<w>  at file dependencies C:\marketplace-sqlite\node_modules\next\dist\server\load-components.js
+<w>  at file C:\marketplace-sqlite\node_modules\next\dist\server\load-components.js
+<w>  at file dependencies C:\marketplace-sqlite\node_modules\next\dist\build\utils.js
+<w>  at file C:\marketplace-sqlite\node_modules\next\dist\build\utils.js
+<w>  at file dependencies C:\marketplace-sqlite\node_modules\next\dist\build\worker.js
+<w>  at file C:\marketplace-sqlite\node_modules\next\dist\build\worker.js
+<w>  at file dependencies C:\marketplace-sqlite\node_modules\next\dist\build\webpack\loaders\next-route-loader\index.js
+<w>  at file C:\marketplace-sqlite\node_modules\next\dist\build\webpack\loaders\next-route-loader\index.js
+<w>  at file dependencies C:\marketplace-sqlite\node_modules\next\dist\compiled\loader-runner\LoaderRunner.js
+<w>  at file C:\marketplace-sqlite\node_modules\next\dist\compiled\loader-runner\LoaderRunner.js
+<w>  at file dependencies C:\marketplace-sqlite\node_modules\next\dist\compiled\webpack\bundle5.js
+<w>  at file C:\marketplace-sqlite\node_modules\next\dist\compiled\webpack\bundle5.js
+<w>  at file dependencies C:\marketplace-sqlite\node_modules\next\dist\compiled\webpack\webpack.js
+<w>  at file C:\marketplace-sqlite\node_modules\next\dist\compiled\webpack\webpack.js
+<w>  at file dependencies C:\marketplace-sqlite\node_modules\next\dist\build\webpack\plugins\define-env-plugin.js
+<w>  at file C:\marketplace-sqlite\node_modules\next\dist\build\webpack\plugins\define-env-plugin.js
+<w>  at file dependencies C:\marketplace-sqlite\node_modules\next\dist\build\swc\index.js
+<w>  at file C:\marketplace-sqlite\node_modules\next\dist\build\swc\index.js
+<w>  at file dependencies C:\marketplace-sqlite\node_modules\next\dist\build\webpack\loaders\next-swc-loader.js
+<w>  at file C:\marketplace-sqlite\node_modules\next\dist\build\webpack\loaders\next-swc-loader.js
+<w>  at resolve commonjs C:\marketplace-sqlite\node_modules\next\dist\build\webpack\loaders\next-swc-loader.js
+<w> [webpack.cache.PackFileCacheStrategy/webpack.FileSystemInfo] Resolving './vendor-chunks/bcryptjs' in C:\marketplace-sqlite\.next\server for build dependencies doesn't lead to expected result 'C:\marketplace-sqlite\.next\server\vendor-chunks\bcryptjs.js', but to 'Error: Can't resolve './vendor-chunks/bcryptjs' in 'C:\marketplace-sqlite\.next\server'' instead. Resolving dependencies are ignored for this path.
+<w>  at resolve commonjs file ./vendor-chunks/bcryptjs (expected C:\marketplace-sqlite\.next\server\vendor-chunks\bcryptjs.js)
+<w>  at file dependencies C:\marketplace-sqlite\.next\server\webpack-runtime.js
+<w>  at file C:\marketplace-sqlite\.next\server\webpack-runtime.js
+<w>  at file dependencies C:\marketplace-sqlite\.next\server\app\api\auth\login\route.js
+<w>  at file C:\marketplace-sqlite\.next\server\app\api\auth\login\route.js
+<w>  at file dependencies C:\marketplace-sqlite\node_modules\next\dist\server\require.js
+<w>  at file C:\marketplace-sqlite\node_modules\next\dist\server\require.js
+<w>  at file dependencies C:\marketplace-sqlite\node_modules\next\dist\server\load-components.js
+<w>  at file C:\marketplace-sqlite\node_modules\next\dist\server\load-components.js
+<w>  at file dependencies C:\marketplace-sqlite\node_modules\next\dist\build\utils.js
+<w>  at file C:\marketplace-sqlite\node_modules\next\dist\build\utils.js
+<w>  at file dependencies C:\marketplace-sqlite\node_modules\next\dist\build\worker.js
+<w>  at file C:\marketplace-sqlite\node_modules\next\dist\build\worker.js
+<w>  at file dependencies C:\marketplace-sqlite\node_modules\next\dist\build\webpack\loaders\next-route-loader\index.js
+<w>  at file C:\marketplace-sqlite\node_modules\next\dist\build\webpack\loaders\next-route-loader\index.js
+<w>  at file dependencies C:\marketplace-sqlite\node_modules\next\dist\compiled\loader-runner\LoaderRunner.js
+<w>  at file C:\marketplace-sqlite\node_modules\next\dist\compiled\loader-runner\LoaderRunner.js
+<w>  at file dependencies C:\marketplace-sqlite\node_modules\next\dist\compiled\webpack\bundle5.js
+<w>  at file C:\marketplace-sqlite\node_modules\next\dist\compiled\webpack\bundle5.js
+<w>  at file dependencies C:\marketplace-sqlite\node_modules\next\dist\compiled\webpack\webpack.js
+<w>  at file C:\marketplace-sqlite\node_modules\next\dist\compiled\webpack\webpack.js
+<w>  at file dependencies C:\marketplace-sqlite\node_modules\next\dist\build\webpack\plugins\define-env-plugin.js
+<w>  at file C:\marketplace-sqlite\node_modules\next\dist\build\webpack\plugins\define-env-plugin.js
+<w>  at file dependencies C:\marketplace-sqlite\node_modules\next\dist\build\swc\index.js
+<w>  at file C:\marketplace-sqlite\node_modules\next\dist\build\swc\index.js
+<w>  at file dependencies C:\marketplace-sqlite\node_modules\next\dist\build\webpack\loaders\next-swc-loader.js
+<w>  at file C:\marketplace-sqlite\node_modules\next\dist\build\webpack\loaders\next-swc-loader.js
+<w>  at resolve commonjs C:\marketplace-sqlite\node_modules\next\dist\build\webpack\loaders\next-swc-loader.js
+<w> [webpack.cache.PackFileCacheStrategy] Caching failed for pack: Error: ENOENT: no such file or directory, lstat 'C:\marketplace-sqlite\.next\server\vendor-chunks\uuid.js'
+<w> [webpack.cache.PackFileCacheStrategy/webpack.FileSystemInfo] Resolving './vendor-chunks/uuid' in C:\marketplace-sqlite\.next\server for build dependencies doesn't lead to expected result 'C:\marketplace-sqlite\.next\server\vendor-chunks\uuid.js', but to 'Error: Can't resolve './vendor-chunks/uuid' in 'C:\marketplace-sqlite\.next\server'' instead. Resolving dependencies are ignored for this path.
+<w>  at resolve commonjs file ./vendor-chunks/uuid (expected C:\marketplace-sqlite\.next\server\vendor-chunks\uuid.js)
+<w>  at file dependencies C:\marketplace-sqlite\.next\server\webpack-runtime.js
+<w>  at file C:\marketplace-sqlite\.next\server\webpack-runtime.js
+<w>  at file dependencies C:\marketplace-sqlite\.next\server\app\api\seller\product-categories\route.js
+<w>  at file C:\marketplace-sqlite\.next\server\app\api\seller\product-categories\route.js
+<w>  at file dependencies C:\marketplace-sqlite\node_modules\next\dist\server\require.js
+<w>  at file C:\marketplace-sqlite\node_modules\next\dist\server\require.js
+<w>  at file dependencies C:\marketplace-sqlite\node_modules\next\dist\export\worker.js
+<w>  at file C:\marketplace-sqlite\node_modules\next\dist\export\worker.js
+<w>  at file dependencies C:\marketplace-sqlite\node_modules\next\dist\build\worker.js
+<w>  at file C:\marketplace-sqlite\node_modules\next\dist\build\worker.js
+<w>  at file dependencies C:\marketplace-sqlite\node_modules\next\dist\build\webpack\loaders\next-route-loader\index.js
+<w>  at file C:\marketplace-sqlite\node_modules\next\dist\build\webpack\loaders\next-route-loader\index.js
+<w>  at resolve commonjs C:\marketplace-sqlite\node_modules\next\dist\build\webpack\loaders\next-route-loader\index.js
+<w> [webpack.cache.PackFileCacheStrategy/webpack.FileSystemInfo] Resolving './vendor-chunks/jose' in C:\marketplace-sqlite\.next\server for build dependencies doesn't lead to expected result 'C:\marketplace-sqlite\.next\server\vendor-chunks\jose.js', but to 'Error: Can't resolve './vendor-chunks/jose' in 'C:\marketplace-sqlite\.next\server'' instead. Resolving dependencies are ignored for this path.
+<w>  at resolve commonjs file ./vendor-chunks/jose (expected C:\marketplace-sqlite\.next\server\vendor-chunks\jose.js)
+<w>  at file dependencies C:\marketplace-sqlite\.next\server\webpack-runtime.js
+<w>  at file C:\marketplace-sqlite\.next\server\webpack-runtime.js
+<w>  at file dependencies C:\marketplace-sqlite\.next\server\app\api\seller\product-categories\route.js
+<w>  at file C:\marketplace-sqlite\.next\server\app\api\seller\product-categories\route.js
+<w>  at file dependencies C:\marketplace-sqlite\node_modules\next\dist\server\require.js
+<w>  at file C:\marketplace-sqlite\node_modules\next\dist\server\require.js
+<w>  at file dependencies C:\marketplace-sqlite\node_modules\next\dist\export\worker.js
+<w>  at file C:\marketplace-sqlite\node_modules\next\dist\export\worker.js
+<w>  at file dependencies C:\marketplace-sqlite\node_modules\next\dist\build\worker.js
+<w>  at file C:\marketplace-sqlite\node_modules\next\dist\build\worker.js
+<w>  at file dependencies C:\marketplace-sqlite\node_modules\next\dist\build\webpack\loaders\next-route-loader\index.js
+<w>  at file C:\marketplace-sqlite\node_modules\next\dist\build\webpack\loaders\next-route-loader\index.js
+<w>  at resolve commonjs C:\marketplace-sqlite\node_modules\next\dist\build\webpack\loaders\next-route-loader\index.js
+<w> [webpack.cache.PackFileCacheStrategy/webpack.FileSystemInfo] Resolving './vendor-chunks/bcryptjs' in C:\marketplace-sqlite\.next\server for build dependencies doesn't lead to expected result 'C:\marketplace-sqlite\.next\server\vendor-chunks\bcryptjs.js', but to 'Error: Can't resolve './vendor-chunks/bcryptjs' in 'C:\marketplace-sqlite\.next\server'' instead. Resolving dependencies are ignored for this path.
+<w>  at resolve commonjs file ./vendor-chunks/bcryptjs (expected C:\marketplace-sqlite\.next\server\vendor-chunks\bcryptjs.js)
+<w>  at file dependencies C:\marketplace-sqlite\.next\server\webpack-runtime.js
+<w>  at file C:\marketplace-sqlite\.next\server\webpack-runtime.js
+<w>  at file dependencies C:\marketplace-sqlite\.next\server\app\api\seller\product-categories\route.js
+<w>  at file C:\marketplace-sqlite\.next\server\app\api\seller\product-categories\route.js
+<w>  at file dependencies C:\marketplace-sqlite\node_modules\next\dist\server\require.js
+<w>  at file C:\marketplace-sqlite\node_modules\next\dist\server\require.js
+<w>  at file dependencies C:\marketplace-sqlite\node_modules\next\dist\export\worker.js
+<w>  at file C:\marketplace-sqlite\node_modules\next\dist\export\worker.js
+<w>  at file dependencies C:\marketplace-sqlite\node_modules\next\dist\build\worker.js
+<w>  at file C:\marketplace-sqlite\node_modules\next\dist\build\worker.js
+<w>  at file dependencies C:\marketplace-sqlite\node_modules\next\dist\build\webpack\loaders\next-route-loader\index.js
+<w>  at file C:\marketplace-sqlite\node_modules\next\dist\build\webpack\loaders\next-route-loader\index.js
+<w>  at resolve commonjs C:\marketplace-sqlite\node_modules\next\dist\build\webpack\loaders\next-route-loader\index.js
+ ⨯ ./src/components/ui/checkbox.tsx:4:0
+Module not found: Can't resolve '@radix-ui/react-checkbox'
+[0m [90m 2 |[39m[0m
+[0m [90m 3 |[39m [36mimport[39m [33m*[39m [36mas[39m [33mReact[39m [36mfrom[39m [32m"react"[39m[0m
+[0m[31m[1m>[22m[39m[90m 4 |[39m [36mimport[39m [33m*[39m [36mas[39m [33mCheckboxPrimitive[39m [36mfrom[39m [32m"@radix-ui/react-checkbox"[39m[0m
+[0m [90m 5 |[39m [36mimport[39m { [33mCheck[39m } [36mfrom[39m [32m"lucide-react"[39m[0m
+[0m [90m 6 |[39m[0m
+[0m [90m 7 |[39m [36mimport[39m { cn } [36mfrom[39m [32m"@/lib/utils"[39m[0m
+
+https://nextjs.org/docs/messages/module-not-found
+
+Import trace for requested module:
+./src/app/seller/(dashboard)/products/page.tsx
+<w> [webpack.cache.PackFileCacheStrategy] Caching failed for pack: Error: ENOENT: no such file or directory, lstat 'C:\marketplace-sqlite\.next\server\vendor-chunks\uuid.js'
+<w> [webpack.cache.PackFileCacheStrategy/webpack.FileSystemInfo] Resolving './vendor-chunks/uuid' in C:\marketplace-sqlite\.next\server for build dependencies doesn't lead to expected result 'C:\marketplace-sqlite\.next\server\vendor-chunks\uuid.js', but to 'Error: Can't resolve './vendor-chunks/uuid' in 'C:\marketplace-sqlite\.next\server'' instead. Resolving dependencies are ignored for this path.
+<w>  at resolve commonjs file ./vendor-chunks/uuid (expected C:\marketplace-sqlite\.next\server\vendor-chunks\uuid.js)
+<w>  at file dependencies C:\marketplace-sqlite\.next\server\webpack-runtime.js
+<w>  at file C:\marketplace-sqlite\.next\server\webpack-runtime.js
+<w>  at file dependencies C:\marketplace-sqlite\.next\server\app\api\auth\login\route.js
+<w>  at file C:\marketplace-sqlite\.next\server\app\api\auth\login\route.js
+<w>  at file dependencies C:\marketplace-sqlite\node_modules\next\dist\server\require.js
+<w>  at file C:\marketplace-sqlite\node_modules\next\dist\server\require.js
+<w>  at file dependencies C:\marketplace-sqlite\node_modules\next\dist\export\worker.js
+<w>  at file C:\marketplace-sqlite\node_modules\next\dist\export\worker.js
+<w>  at file dependencies C:\marketplace-sqlite\node_modules\next\dist\build\worker.js
+<w>  at file C:\marketplace-sqlite\node_modules\next\dist\build\worker.js
+<w>  at file dependencies C:\marketplace-sqlite\node_modules\next\dist\build\webpack\loaders\next-route-loader\index.js
+<w>  at file C:\marketplace-sqlite\node_modules\next\dist\build\webpack\loaders\next-route-loader\index.js
+<w>  at resolve commonjs C:\marketplace-sqlite\node_modules\next\dist\build\webpack\loaders\next-route-loader\index.js
+<w> [webpack.cache.PackFileCacheStrategy/webpack.FileSystemInfo] Resolving './vendor-chunks/jose' in C:\marketplace-sqlite\.next\server for build dependencies doesn't lead to expected result 'C:\marketplace-sqlite\.next\server\vendor-chunks\jose.js', but to 'Error: Can't resolve './vendor-chunks/jose' in 'C:\marketplace-sqlite\.next\server'' instead. Resolving dependencies are ignored for this path.
+<w>  at resolve commonjs file ./vendor-chunks/jose (expected C:\marketplace-sqlite\.next\server\vendor-chunks\jose.js)
+<w>  at file dependencies C:\marketplace-sqlite\.next\server\webpack-runtime.js
+<w>  at file C:\marketplace-sqlite\.next\server\webpack-runtime.js
+<w>  at file dependencies C:\marketplace-sqlite\.next\server\app\api\auth\login\route.js
+<w>  at file C:\marketplace-sqlite\.next\server\app\api\auth\login\route.js
+<w>  at file dependencies C:\marketplace-sqlite\node_modules\next\dist\server\require.js
+<w>  at file C:\marketplace-sqlite\node_modules\next\dist\server\require.js
+<w>  at file dependencies C:\marketplace-sqlite\node_modules\next\dist\export\worker.js
+<w>  at file C:\marketplace-sqlite\node_modules\next\dist\export\worker.js
+<w>  at file dependencies C:\marketplace-sqlite\node_modules\next\dist\build\worker.js
+<w>  at file C:\marketplace-sqlite\node_modules\next\dist\build\worker.js
+<w>  at file dependencies C:\marketplace-sqlite\node_modules\next\dist\build\webpack\loaders\next-route-loader\index.js
+<w>  at file C:\marketplace-sqlite\node_modules\next\dist\build\webpack\loaders\next-route-loader\index.js
+<w>  at resolve commonjs C:\marketplace-sqlite\node_modules\next\dist\build\webpack\loaders\next-route-loader\index.js
+<w> [webpack.cache.PackFileCacheStrategy/webpack.FileSystemInfo] Resolving './vendor-chunks/bcryptjs' in C:\marketplace-sqlite\.next\server for build dependencies doesn't lead to expected result 'C:\marketplace-sqlite\.next\server\vendor-chunks\bcryptjs.js', but to 'Error: Can't resolve './vendor-chunks/bcryptjs' in 'C:\marketplace-sqlite\.next\server'' instead. Resolving dependencies are ignored for this path.
+<w>  at resolve commonjs file ./vendor-chunks/bcryptjs (expected C:\marketplace-sqlite\.next\server\vendor-chunks\bcryptjs.js)
+<w>  at file dependencies C:\marketplace-sqlite\.next\server\webpack-runtime.js
+<w>  at file C:\marketplace-sqlite\.next\server\webpack-runtime.js
+<w>  at file dependencies C:\marketplace-sqlite\.next\server\app\api\auth\login\route.js
+<w>  at file C:\marketplace-sqlite\.next\server\app\api\auth\login\route.js
+<w>  at file dependencies C:\marketplace-sqlite\node_modules\next\dist\server\require.js
+<w>  at file C:\marketplace-sqlite\node_modules\next\dist\server\require.js
+<w>  at file dependencies C:\marketplace-sqlite\node_modules\next\dist\export\worker.js
+<w>  at file C:\marketplace-sqlite\node_modules\next\dist\export\worker.js
+<w>  at file dependencies C:\marketplace-sqlite\node_modules\next\dist\build\worker.js
+<w>  at file C:\marketplace-sqlite\node_modules\next\dist\build\worker.js
+<w>  at file dependencies C:\marketplace-sqlite\node_modules\next\dist\build\webpack\loaders\next-route-loader\index.js
+<w>  at file C:\marketplace-sqlite\node_modules\next\dist\build\webpack\loaders\next-route-loader\index.js
+<w>  at resolve commonjs C:\marketplace-sqlite\node_modules\next\dist\build\webpack\loaders\next-route-loader\index.js
+ ✓ Compiled /not-found in 3.8s (2296 modules)
+ ⚠ Fast Refresh had to perform a full reload due to a runtime error.
+ ⚠ Fast Refresh had to perform a full reload due to a runtime error.
+ ⚠ Fast Refresh had to perform a full reload due to a runtime error.
+ ○ Compiling /api/seller/products ...
+ ✓ Compiled /api/seller/products in 2.1s (2316 modules)
+Error saving product: SqliteError: table products has no column named code
+    at Database.prepare (C:\marketplace-sqlite\node_modules\better-sqlite3\lib\methods\wrappers.js:5:21)
+    at POST (webpack-internal:///(rsc)/./src/app/api/seller/products/route.ts:86:16)
+    at process.processTicksAndRejections (node:internal/process/task_queues:95:5)
+    at async C:\marketplace-sqlite\node_modules\next\dist\compiled\next-server\app-route.runtime.dev.js:6:63809
+    at async eU.execute (C:\marketplace-sqlite\node_modules\next\dist\compiled\next-server\app-route.runtime.dev.js:6:53964)
+    at async eU.handle (C:\marketplace-sqlite\node_modules\next\dist\compiled\next-server\app-route.runtime.dev.js:6:65062)
+    at async doRender (C:\marketplace-sqlite\node_modules\next\dist\server\base-server.js:1333:42)
+    at async cacheEntry.responseCache.get.routeKind (C:\marketplace-sqlite\node_modules\next\dist\server\base-server.js:1555:28)
+    at async DevServer.renderToResponseWithComponentsImpl (C:\marketplace-sqlite\node_modules\next\dist\server\base-server.js:1463:28)
+    at async DevServer.renderPageComponent (C:\marketplace-sqlite\node_modules\next\dist\server\base-server.js:1856:24)
+    at async DevServer.renderToResponseImpl (C:\marketplace-sqlite\node_modules\next\dist\server\base-server.js:1894:32)
+    at async DevServer.pipeImpl (C:\marketplace-sqlite\node_modules\next\dist\server\base-server.js:911:25)
+    at async NextNodeServer.handleCatchallRenderRequest (C:\marketplace-sqlite\node_modules\next\dist\server\next-server.js:271:17)
+    at async DevServer.handleRequestImpl (C:\marketplace-sqlite\node_modules\next\dist\server\base-server.js:807:17)
+    at async C:\marketplace-sqlite\node_modules\next\dist\server\dev\next-dev-server.js:331:20
+    at async Span.traceAsyncFn (C:\marketplace-sqlite\node_modules\next\dist\trace\trace.js:151:20)
+    at async DevServer.handleRequest (C:\marketplace-sqlite\node_modules\next\dist\server\dev\next-dev-server.js:328:24)
+    at async invokeRender (C:\marketplace-sqlite\node_modules\next\dist\server\lib\router-server.js:163:21)
+    at async handleRequest (C:\marketplace-sqlite\node_modules\next\dist\server\lib\router-server.js:342:24)
+    at async requestHandlerImpl (C:\marketplace-sqlite\node_modules\next\dist\server\lib\router-server.js:366:13)
+    at async Server.requestListener (C:\marketplace-sqlite\node_modules\next\dist\server\lib\start-server.js:140:13) {
+  code: 'SQLITE_ERROR'
+}
+<w> [webpack.cache.PackFileCacheStrategy] Caching failed for pack: Error: ENOENT: no such file or directory, lstat 'C:\marketplace-sqlite\.next\server\vendor-chunks\uuid.js'
+<w> [webpack.cache.PackFileCacheStrategy/webpack.FileSystemInfo] Resolving './vendor-chunks/uuid' in C:\marketplace-sqlite\.next\server for build dependencies doesn't lead to expected result 'C:\marketplace-sqlite\.next\server\vendor-chunks\uuid.js', but to 'Error: Can't resolve './vendor-chunks/uuid' in 'C:\marketplace-sqlite\.next\server'' instead. Resolving dependencies are ignored for this path.
+<w>  at resolve commonjs file ./vendor-chunks/uuid (expected C:\marketplace-sqlite\.next\server\vendor-chunks\uuid.js)
+<w>  at file dependencies C:\marketplace-sqlite\.next\server\webpack-runtime.js
+<w>  at file C:\marketplace-sqlite\.next\server\webpack-runtime.js
+<w>  at file dependencies C:\marketplace-sqlite\.next\server\app\seller\(dashboard)\dashboard\page.js
+<w>  at file C:\marketplace-sqlite\.next\server\app\seller\(dashboard)\dashboard\page.js
+<w>  at file dependencies C:\marketplace-sqlite\node_modules\next\dist\server\require.js
+<w>  at file C:\marketplace-sqlite\node_modules\next\dist\server\require.js
+<w>  at file dependencies C:\marketplace-sqlite\node_modules\next\dist\server\load-components.js
+<w>  at file C:\marketplace-sqlite\node_modules\next\dist\server\load-components.js
+<w>  at file dependencies C:\marketplace-sqlite\node_modules\next\dist\build\utils.js
+<w>  at file C:\marketplace-sqlite\node_modules\next\dist\build\utils.js
+<w>  at file dependencies C:\marketplace-sqlite\node_modules\next\dist\build\worker.js
+<w>  at file C:\marketplace-sqlite\node_modules\next\dist\build\worker.js
+<w>  at file dependencies C:\marketplace-sqlite\node_modules\next\dist\build\webpack\loaders\next-route-loader\index.js
+<w>  at file C:\marketplace-sqlite\node_modules\next\dist\build\webpack\loaders\next-route-loader\index.js
+<w>  at file dependencies C:\marketplace-sqlite\node_modules\next\dist\compiled\loader-runner\LoaderRunner.js
+<w>  at file C:\marketplace-sqlite\node_modules\next\dist\compiled\loader-runner\LoaderRunner.js
+<w>  at file dependencies C:\marketplace-sqlite\node_modules\next\dist\compiled\webpack\bundle5.js
+<w>  at file C:\marketplace-sqlite\node_modules\next\dist\compiled\webpack\bundle5.js
+<w>  at file dependencies C:\marketplace-sqlite\node_modules\next\dist\compiled\webpack\webpack.js
+<w>  at file C:\marketplace-sqlite\node_modules\next\dist\compiled\webpack\webpack.js
+<w>  at file dependencies C:\marketplace-sqlite\node_modules\next\dist\build\webpack\plugins\define-env-plugin.js
+<w>  at file C:\marketplace-sqlite\node_modules\next\dist\build\webpack\plugins\define-env-plugin.js
+<w>  at file dependencies C:\marketplace-sqlite\node_modules\next\dist\build\swc\index.js
+<w>  at file C:\marketplace-sqlite\node_modules\next\dist\build\swc\index.js
+<w>  at file dependencies C:\marketplace-sqlite\node_modules\next\dist\build\webpack\loaders\next-swc-loader.js
+<w>  at file C:\marketplace-sqlite\node_modules\next\dist\build\webpack\loaders\next-swc-loader.js
+<w>  at resolve commonjs C:\marketplace-sqlite\node_modules\next\dist\build\webpack\loaders\next-swc-loader.js
+<w> [webpack.cache.PackFileCacheStrategy/webpack.FileSystemInfo] Resolving './vendor-chunks/jose' in C:\marketplace-sqlite\.next\server for build dependencies doesn't lead to expected result 'C:\marketplace-sqlite\.next\server\vendor-chunks\jose.js', but to 'Error: Can't resolve './vendor-chunks/jose' in 'C:\marketplace-sqlite\.next\server'' instead. Resolving dependencies are ignored for this path.
+<w>  at resolve commonjs file ./vendor-chunks/jose (expected C:\marketplace-sqlite\.next\server\vendor-chunks\jose.js)
+<w>  at file dependencies C:\marketplace-sqlite\.next\server\webpack-runtime.js
+<w>  at file C:\marketplace-sqlite\.next\server\webpack-runtime.js
+<w>  at file dependencies C:\marketplace-sqlite\.next\server\app\seller\(dashboard)\dashboard\page.js
+<w>  at file C:\marketplace-sqlite\.next\server\app\seller\(dashboard)\dashboard\page.js
+<w>  at file dependencies C:\marketplace-sqlite\node_modules\next\dist\server\require.js
+<w>  at file C:\marketplace-sqlite\node_modules\next\dist\server\require.js
+<w>  at file dependencies C:\marketplace-sqlite\node_modules\next\dist\server\load-components.js
+<w>  at file C:\marketplace-sqlite\node_modules\next\dist\server\load-components.js
+<w>  at file dependencies C:\marketplace-sqlite\node_modules\next\dist\build\utils.js
+<w>  at file C:\marketplace-sqlite\node_modules\next\dist\build\utils.js
+<w>  at file dependencies C:\marketplace-sqlite\node_modules\next\dist\build\worker.js
+<w>  at file C:\marketplace-sqlite\node_modules\next\dist\build\worker.js
+<w>  at file dependencies C:\marketplace-sqlite\node_modules\next\dist\build\webpack\loaders\next-route-loader\index.js
+<w>  at file C:\marketplace-sqlite\node_modules\next\dist\build\webpack\loaders\next-route-loader\index.js
+<w>  at file dependencies C:\marketplace-sqlite\node_modules\next\dist\compiled\loader-runner\LoaderRunner.js
+<w>  at file C:\marketplace-sqlite\node_modules\next\dist\compiled\loader-runner\LoaderRunner.js
+<w>  at file dependencies C:\marketplace-sqlite\node_modules\next\dist\compiled\webpack\bundle5.js
+<w>  at file C:\marketplace-sqlite\node_modules\next\dist\compiled\webpack\bundle5.js
+<w>  at file dependencies C:\marketplace-sqlite\node_modules\next\dist\compiled\webpack\webpack.js
+<w>  at file C:\marketplace-sqlite\node_modules\next\dist\compiled\webpack\webpack.js
+<w>  at file dependencies C:\marketplace-sqlite\node_modules\next\dist\build\webpack\plugins\define-env-plugin.js
+<w>  at file C:\marketplace-sqlite\node_modules\next\dist\build\webpack\plugins\define-env-plugin.js
+<w>  at file dependencies C:\marketplace-sqlite\node_modules\next\dist\build\swc\index.js
+<w>  at file C:\marketplace-sqlite\node_modules\next\dist\build\swc\index.js
+<w>  at file dependencies C:\marketplace-sqlite\node_modules\next\dist\build\webpack\loaders\next-swc-loader.js
+<w>  at file C:\marketplace-sqlite\node_modules\next\dist\build\webpack\loaders\next-swc-loader.js
+<w>  at resolve commonjs C:\marketplace-sqlite\node_modules\next\dist\build\webpack\loaders\next-swc-loader.js
+<w> [webpack.cache.PackFileCacheStrategy/webpack.FileSystemInfo] Resolving './vendor-chunks/bcryptjs' in C:\marketplace-sqlite\.next\server for build dependencies doesn't lead to expected result 'C:\marketplace-sqlite\.next\server\vendor-chunks\bcryptjs.js', but to 'Error: Can't resolve './vendor-chunks/bcryptjs' in 'C:\marketplace-sqlite\.next\server'' instead. Resolving dependencies are ignored for this path.
+<w>  at resolve commonjs file ./vendor-chunks/bcryptjs (expected C:\marketplace-sqlite\.next\server\vendor-chunks\bcryptjs.js)
+<w>  at file dependencies C:\marketplace-sqlite\.next\server\webpack-runtime.js
+<w>  at file C:\marketplace-sqlite\.next\server\webpack-runtime.js
+<w>  at file dependencies C:\marketplace-sqlite\.next\server\app\seller\(dashboard)\dashboard\page.js
+<w>  at file C:\marketplace-sqlite\.next\server\app\seller\(dashboard)\dashboard\page.js
+<w>  at file dependencies C:\marketplace-sqlite\node_modules\next\dist\server\require.js
+<w>  at file C:\marketplace-sqlite\node_modules\next\dist\server\require.js
+<w>  at file dependencies C:\marketplace-sqlite\node_modules\next\dist\server\load-components.js
+<w>  at file C:\marketplace-sqlite\node_modules\next\dist\server\load-components.js
+<w>  at file dependencies C:\marketplace-sqlite\node_modules\next\dist\build\utils.js
+<w>  at file C:\marketplace-sqlite\node_modules\next\dist\build\utils.js
+<w>  at file dependencies C:\marketplace-sqlite\node_modules\next\dist\build\worker.js
+<w>  at file C:\marketplace-sqlite\node_modules\next\dist\build\worker.js
+<w>  at file dependencies C:\marketplace-sqlite\node_modules\next\dist\build\webpack\loaders\next-route-loader\index.js
+<w>  at file C:\marketplace-sqlite\node_modules\next\dist\build\webpack\loaders\next-route-loader\index.js
+<w>  at file dependencies C:\marketplace-sqlite\node_modules\next\dist\compiled\loader-runner\LoaderRunner.js
+<w>  at file C:\marketplace-sqlite\node_modules\next\dist\compiled\loader-runner\LoaderRunner.js
+<w>  at file dependencies C:\marketplace-sqlite\node_modules\next\dist\compiled\webpack\bundle5.js
+<w>  at file C:\marketplace-sqlite\node_modules\next\dist\compiled\webpack\bundle5.js
+<w>  at file dependencies C:\marketplace-sqlite\node_modules\next\dist\compiled\webpack\webpack.js
+<w>  at file C:\marketplace-sqlite\node_modules\next\dist\compiled\webpack\webpack.js
+<w>  at file dependencies C:\marketplace-sqlite\node_modules\next\dist\build\webpack\plugins\define-env-plugin.js
+<w>  at file C:\marketplace-sqlite\node_modules\next\dist\build\webpack\plugins\define-env-plugin.js
+<w>  at file dependencies C:\marketplace-sqlite\node_modules\next\dist\build\swc\index.js
+<w>  at file C:\marketplace-sqlite\node_modules\next\dist\build\swc\index.js
+<w>  at file dependencies C:\marketplace-sqlite\node_modules\next\dist\build\webpack\loaders\next-swc-loader.js
+<w>  at file C:\marketplace-sqlite\node_modules\next\dist\build\webpack\loaders\next-swc-loader.js
+<w>  at resolve commonjs C:\marketplace-sqlite\node_modules\next\dist\build\webpack\loaders\next-swc-loader.js
+<w> [webpack.cache.PackFileCacheStrategy] Caching failed for pack: Error: ENOENT: no such file or directory, lstat 'C:\marketplace-sqlite\.next\server\vendor-chunks\uuid.js'
+<w> [webpack.cache.PackFileCacheStrategy/webpack.FileSystemInfo] Resolving './vendor-chunks/uuid' in C:\marketplace-sqlite\.next\server for build dependencies doesn't lead to expected result 'C:\marketplace-sqlite\.next\server\vendor-chunks\uuid.js', but to 'Error: Can't resolve './vendor-chunks/uuid' in 'C:\marketplace-sqlite\.next\server'' instead. Resolving dependencies are ignored for this path.
+<w>  at resolve commonjs file ./vendor-chunks/uuid (expected C:\marketplace-sqlite\.next\server\vendor-chunks\uuid.js)
+<w>  at file dependencies C:\marketplace-sqlite\.next\server\webpack-runtime.js
+<w>  at file C:\marketplace-sqlite\.next\server\webpack-runtime.js
+<w>  at file dependencies C:\marketplace-sqlite\.next\server\app\api\seller\products\route.js
+<w>  at file C:\marketplace-sqlite\.next\server\app\api\seller\products\route.js
+<w>  at file dependencies C:\marketplace-sqlite\node_modules\next\dist\server\require.js
+<w>  at file C:\marketplace-sqlite\node_modules\next\dist\server\require.js
+<w>  at file dependencies C:\marketplace-sqlite\node_modules\next\dist\server\load-components.js
+<w>  at file C:\marketplace-sqlite\node_modules\next\dist\server\load-components.js
+<w>  at file dependencies C:\marketplace-sqlite\node_modules\next\dist\build\utils.js
+<w>  at file C:\marketplace-sqlite\node_modules\next\dist\build\utils.js
+<w>  at file dependencies C:\marketplace-sqlite\node_modules\next\dist\build\worker.js
+<w>  at file C:\marketplace-sqlite\node_modules\next\dist\build\worker.js
+<w>  at file dependencies C:\marketplace-sqlite\node_modules\next\dist\build\webpack\loaders\next-route-loader\index.js
+<w>  at file C:\marketplace-sqlite\node_modules\next\dist\build\webpack\loaders\next-route-loader\index.js
+<w>  at resolve commonjs C:\marketplace-sqlite\node_modules\next\dist\build\webpack\loaders\next-route-loader\index.js
+<w> [webpack.cache.PackFileCacheStrategy/webpack.FileSystemInfo] Resolving './vendor-chunks/jose' in C:\marketplace-sqlite\.next\server for build dependencies doesn't lead to expected result 'C:\marketplace-sqlite\.next\server\vendor-chunks\jose.js', but to 'Error: Can't resolve './vendor-chunks/jose' in 'C:\marketplace-sqlite\.next\server'' instead. Resolving dependencies are ignored for this path.
+<w>  at resolve commonjs file ./vendor-chunks/jose (expected C:\marketplace-sqlite\.next\server\vendor-chunks\jose.js)
+<w>  at file dependencies C:\marketplace-sqlite\.next\server\webpack-runtime.js
+<w>  at file C:\marketplace-sqlite\.next\server\webpack-runtime.js
+<w>  at file dependencies C:\marketplace-sqlite\.next\server\app\api\seller\products\route.js
+<w>  at file C:\marketplace-sqlite\.next\server\app\api\seller\products\route.js
+<w>  at file dependencies C:\marketplace-sqlite\node_modules\next\dist\server\require.js
+<w>  at file C:\marketplace-sqlite\node_modules\next\dist\server\require.js
+<w>  at file dependencies C:\marketplace-sqlite\node_modules\next\dist\server\load-components.js
+<w>  at file C:\marketplace-sqlite\node_modules\next\dist\server\load-components.js
+<w>  at file dependencies C:\marketplace-sqlite\node_modules\next\dist\build\utils.js
+<w>  at file C:\marketplace-sqlite\node_modules\next\dist\build\utils.js
+<w>  at file dependencies C:\marketplace-sqlite\node_modules\next\dist\build\worker.js
+<w>  at file C:\marketplace-sqlite\node_modules\next\dist\build\worker.js
+<w>  at file dependencies C:\marketplace-sqlite\node_modules\next\dist\build\webpack\loaders\next-route-loader\index.js
+<w>  at file C:\marketplace-sqlite\node_modules\next\dist\build\webpack\loaders\next-route-loader\index.js
+<w>  at resolve commonjs C:\marketplace-sqlite\node_modules\next\dist\build\webpack\loaders\next-route-loader\index.js
+<w> [webpack.cache.PackFileCacheStrategy/webpack.FileSystemInfo] Resolving './vendor-chunks/bcryptjs' in C:\marketplace-sqlite\.next\server for build dependencies doesn't lead to expected result 'C:\marketplace-sqlite\.next\server\vendor-chunks\bcryptjs.js', but to 'Error: Can't resolve './vendor-chunks/bcryptjs' in 'C:\marketplace-sqlite\.next\server'' instead. Resolving dependencies are ignored for this path.
+<w>  at resolve commonjs file ./vendor-chunks/bcryptjs (expected C:\marketplace-sqlite\.next\server\vendor-chunks\bcryptjs.js)
+<w>  at file dependencies C:\marketplace-sqlite\.next\server\webpack-runtime.js
+<w>  at file C:\marketplace-sqlite\.next\server\webpack-runtime.js
+<w>  at file dependencies C:\marketplace-sqlite\.next\server\app\api\seller\products\route.js
+<w>  at file C:\marketplace-sqlite\.next\server\app\api\seller\products\route.js
+<w>  at file dependencies C:\marketplace-sqlite\node_modules\next\dist\server\require.js
+<w>  at file C:\marketplace-sqlite\node_modules\next\dist\server\require.js
+<w>  at file dependencies C:\marketplace-sqlite\node_modules\next\dist\server\load-components.js
+<w>  at file C:\marketplace-sqlite\node_modules\next\dist\server\load-components.js
+<w>  at file dependencies C:\marketplace-sqlite\node_modules\next\dist\build\utils.js
+<w>  at file C:\marketplace-sqlite\node_modules\next\dist\build\utils.js
+<w>  at file dependencies C:\marketplace-sqlite\node_modules\next\dist\build\worker.js
+<w>  at file C:\marketplace-sqlite\node_modules\next\dist\build\worker.js
+<w>  at file dependencies C:\marketplace-sqlite\node_modules\next\dist\build\webpack\loaders\next-route-loader\index.js
+<w>  at file C:\marketplace-sqlite\node_modules\next\dist\build\webpack\loaders\next-route-loader\index.js
+<w>  at resolve commonjs C:\marketplace-sqlite\node_modules\next\dist\build\webpack\loaders\next-route-loader\index.js
+ ✓ Compiled in 2.3s (2316 modules)
+ ⚠ Fast Refresh had to perform a full reload due to a runtime error.
+ ✓ Compiled /api/seller/product-categories in 4.7s (2322 modules)
+ ✓ Compiled in 1ms (1195 modules)
+ ✓ Compiled /api/seller/products in 274ms (1197 modules)
+ ⚠ Fast Refresh had to perform a full reload due to a runtime error.
+ ✓ Compiled in 3.5s (2322 modules)
+ ✓ Compiled in 0ms (1175 modules)
+ ✓ Compiled in 0ms (1175 modules)
+ ✓ Compiled in 1ms (1175 modules)
+ ✓ Compiled in 0ms (1175 modules)
+ ○ Compiling /api/seller/product-categories ...
+ ✓ Compiled /api/seller/product-categories in 904ms (1195 modules)
+ ✓ Compiled (1197 modules)
+ ○ Compiling /not-found ...
+ ✓ Compiled /not-found in 4.5s (2334 modules)
+ ⚠ Fast Refresh had to perform a full reload due to a runtime error.
+ ✓ Compiled in 2.7s (2326 modules)
+ ✓ Compiled /api/seller/product-categories in 368ms (1197 modules)
+ ✓ Compiled (1199 modules)
+ ⚠ Found a change in next.config.js. Restarting the server to apply the changes...
+   ▲ Next.js 14.1.0
+   - Local:        http://localhost:3000
+   - Environments: .env
+
+ ✓ Ready in 4.4s
+ ✓ Compiled /src/middleware in 463ms (145 modules)
+ ○ Compiling /seller/products ...
+ ✓ Compiled /seller/products in 11.2s (875 modules)
+ ✓ Compiled in 1354ms (440 modules)
+ ○ Compiling /api/seller/product-categories ...
+ ✓ Compiled /api/seller/product-categories in 8.1s (994 modules)
+ ⨯ upstream image response failed for https://images.unsplash.com/photo-1513519245088-0e12902e35ca?w=800 404
+ ○ Compiling /seller/settings ...
+ ✓ Compiled /seller/settings in 740ms (1000 modules)
+ ⨯ upstream image response failed for https://images.unsplash.com/photo-1513519245088-0e12902e35ca?w=800 404
+ ✓ Compiled in 2.2s (1017 modules)
+ ✓ Compiled in 690ms (1017 modules)
+ ✓ Compiled in 1813ms (1017 modules)
+ ✓ Compiled /seller/live-shop in 440ms (864 modules)
+ ⚠ Fast Refresh had to perform a full reload. Read more: https://nextjs.org/docs/messages/fast-refresh-reload
+ ✓ Compiled in 3.3s (1043 modules)
+ ○ Compiling /api/seller/products ...
+ ✓ Compiled /api/seller/products in 539ms (584 modules)
+ ✓ Compiled (586 modules)
+ ✓ Compiled in 2.6s (898 modules)
+ ✓ Compiled in 792ms (898 modules)
+ ✓ Compiled /api/seller/product-categories in 326ms (584 modules)
+ ✓ Compiled (586 modules)
+ ✓ Compiled /api/seller/live-shop/products in 215ms (588 modules)
+ ⨯ upstream image response failed for https://images.unsplash.com/photo-1513519245088-0e12902e35ca?w=800 404
+ ✓ Compiled /api/seller/live-shop in 323ms (590 modules)
+ ○ Compiling /live/[storeSlug] ...
+ ✓ Compiled /live/[storeSlug] in 2.1s (916 modules)
+ ✓ Compiled /api/live/[storeSlug] in 200ms (478 modules)
+ ○ Compiling /api/seller/live-shop ...
+ ✓ Compiled /api/seller/live-shop in 554ms (594 modules)
+ ✓ Compiled /api/live/[storeSlug] in 219ms (596 modules)
+ ✓ Compiled in 2.1s (1061 modules)
+ ✓ Compiled in 2.5s (926 modules)
+ ⚠ Fast Refresh had to perform a full reload. Read more: https://nextjs.org/docs/messages/fast-refresh-reload
+ ✓ Compiled /api/seller/settings in 421ms (599 modules)
+ ✓ Compiled in 2.1s (1071 modules)
+ ✓ Compiled in 546ms (467 modules)
+ ○ Compiling /seller/shipping-settings ...
+ ✓ Compiled /seller/shipping-settings in 1627ms (926 modules)
+ ✓ Compiled /api/seller/shipping-settings in 274ms (607 modules)
+ ✓ Compiled in 1208ms (940 modules)
+ ⨯ ./src/app/seller/(dashboard)/shipping-settings/page.tsx
+Error: 
+  [31mx[0m Unexpected token `div`. Expected jsx identifier
+    ,-[[36;1;4mC:\marketplace-sqlite\src\app\seller\(dashboard)\shipping-settings\page.tsx[0m:89:1]
+ [2m89[0m |     if (loading) return <div className="p-8 text-center">Carregando...</div>
+ [2m90[0m | 
+ [2m91[0m |     return (
+ [2m92[0m |         <div className="space-y-6">
+    : [31;1m         ^^^[0m
+ [2m93[0m |             <div className="flex items-center justify-between">
+ [2m94[0m |                 <div>
+ [2m94[0m |                     <h1 className="text-3xl font-extrabold text-gray-900 tracking-tight">Configurações de Frete</h1>
+    `----
+
+Caused by:
+    Syntax Error
+
+Import trace for requested module:
+./src/app/seller/(dashboard)/shipping-settings/page.tsx
+ ○ Compiling /_error ...
+ ⨯ ./src/app/seller/(dashboard)/shipping-settings/page.tsx
+Error: 
+  [31mx[0m Unexpected token `div`. Expected jsx identifier
+    ,-[[36;1;4mC:\marketplace-sqlite\src\app\seller\(dashboard)\shipping-settings\page.tsx[0m:89:1]
+ [2m89[0m |     if (loading) return <div className="p-8 text-center">Carregando...</div>
+ [2m90[0m | 
+ [2m91[0m |     return (
+ [2m92[0m |         <div className="space-y-6">
+    : [31;1m         ^^^[0m
+ [2m93[0m |             <div className="flex items-center justify-between">
+ [2m94[0m |                 <div>
+ [2m94[0m |                     <h1 className="text-3xl font-extrabold text-gray-900 tracking-tight">Configurações de Frete</h1>
+    `----
+
+Caused by:
+    Syntax Error
+
+Import trace for requested module:
+./src/app/seller/(dashboard)/shipping-settings/page.tsx
+ ✓ Compiled /not-found in 2.6s (1107 modules)
+ ⚠ Fast Refresh had to perform a full reload due to a runtime error.
+ ✓ Compiled (1093 modules)
+ ○ Compiling /api/seller/shipping-settings ...
+ ✓ Compiled /api/seller/shipping-settings in 804ms (649 modules)
+ ✓ Compiled in 837ms (596 modules)
+ ✓ Compiled in 1670ms (1105 modules)
+ ✓ Compiled /api/seller/shipping-settings in 434ms (1231 modules)
+ ✓ Compiled in 1850ms (1390 modules)
+ ✓ Compiled in 702ms (597 modules)
+ ✓ Compiled in 612ms (597 modules)
+ ✓ Compiled in 827ms (597 modules)
+ ✓ Compiled in 413ms (597 modules)
+ ✓ Compiled in 842ms (597 modules)
+ ✓ Compiled in 501ms (597 modules)
+ ✓ Compiled in 622ms (597 modules)
+ ✓ Compiled in 557ms (597 modules)
+ ✓ Compiled in 552ms (597 modules)
+ ✓ Compiled in 1939ms (1250 modules)
+ ✓ Compiled in 1520ms (1250 modules)
+ ✓ Compiled in 1411ms (1250 modules)
+ ○ Compiling / ...
+ ⨯ ./src/components/CartDrawer.tsx:7:0
+Module not found: Can't resolve '@/components/ui/sheet'
+[0m [90m  5 |[39m [36mimport[39m { [33mButton[39m } [36mfrom[39m [32m'@/components/ui/button'[39m[0m
+[0m [90m  6 |[39m [36mimport[39m { [33mInput[39m } [36mfrom[39m [32m'@/components/ui/input'[39m[0m
+[0m[31m[1m>[22m[39m[90m  7 |[39m [36mimport[39m { [33mSheet[39m[33m,[39m [33mSheetContent[39m[33m,[39m [33mSheetHeader[39m[33m,[39m [33mSheetTitle[39m[33m,[39m [33mSheetTrigger[39m } [36mfrom[39m [32m'@/components/ui/sheet'[39m[0m
+[0m [90m  8 |[39m [36mimport[39m { [33mSeparator[39m } [36mfrom[39m [32m'@/components/ui/separator'[39m[0m
+[0m [90m  9 |[39m [36mimport[39m { [33mShoppingCart[39m[33m,[39m [33mTrash2[39m[33m,[39m [33mPlus[39m[33m,[39m [33mMinus[39m[33m,[39m [33mTruck[39m[33m,[39m [33mX[39m } [36mfrom[39m [32m'lucide-react'[39m[0m
+[0m [90m 10 |[39m [36mimport[39m [33mImage[39m [36mfrom[39m [32m'next/image'[39m[0m
+
+https://nextjs.org/docs/messages/module-not-found
+ ⨯ ./src/components/CartDrawer.tsx:7:0
+Module not found: Can't resolve '@/components/ui/sheet'
+[0m [90m  5 |[39m [36mimport[39m { [33mButton[39m } [36mfrom[39m [32m'@/components/ui/button'[39m[0m
+[0m [90m  6 |[39m [36mimport[39m { [33mInput[39m } [36mfrom[39m [32m'@/components/ui/input'[39m[0m
+[0m[31m[1m>[22m[39m[90m  7 |[39m [36mimport[39m { [33mSheet[39m[33m,[39m [33mSheetContent[39m[33m,[39m [33mSheetHeader[39m[33m,[39m [33mSheetTitle[39m[33m,[39m [33mSheetTrigger[39m } [36mfrom[39m [32m'@/components/ui/sheet'[39m[0m
+[0m [90m  8 |[39m [36mimport[39m { [33mSeparator[39m } [36mfrom[39m [32m'@/components/ui/separator'[39m[0m
+[0m [90m  9 |[39m [36mimport[39m { [33mShoppingCart[39m[33m,[39m [33mTrash2[39m[33m,[39m [33mPlus[39m[33m,[39m [33mMinus[39m[33m,[39m [33mTruck[39m[33m,[39m [33mX[39m } [36mfrom[39m [32m'lucide-react'[39m[0m
+[0m [90m 10 |[39m [36mimport[39m [33mImage[39m [36mfrom[39m [32m'next/image'[39m[0m
+
+https://nextjs.org/docs/messages/module-not-found
+ ✓ Compiled /not-found in 2.8s (1157 modules)
+ ⚠ Fast Refresh had to perform a full reload due to a runtime error.
+ ⨯ SqliteError: no such column: status
+    at getData (./src/app/page.tsx:49:27)
+    at Home (./src/app/page.tsx:57:65)
+    at stringify (<anonymous>)
+ ⨯ SqliteError: no such column: status
+    at getData (./src/app/page.tsx:49:27)
+    at Home (./src/app/page.tsx:57:65)
+    at stringify (<anonymous>)
+digest: "481601920"
+ ⨯ SqliteError: no such column: status
+    at getData (./src/app/page.tsx:49:27)
+    at Home (./src/app/page.tsx:57:65)
+    at stringify (<anonymous>)
+ ⨯ SqliteError: no such column: status
+    at getData (./src/app/page.tsx:49:27)
+    at Home (./src/app/page.tsx:57:65)
+    at stringify (<anonymous>)
+digest: "481601920"
+ ⨯ SqliteError: no such column: status
+    at getData (./src/app/page.tsx:49:27)
+    at Home (./src/app/page.tsx:57:65)
+    at stringify (<anonymous>)
+ ⨯ SqliteError: no such column: status
+    at getData (./src/app/page.tsx:49:27)
+    at Home (./src/app/page.tsx:57:65)
+    at stringify (<anonymous>)
+digest: "481601920"
+ ○ Compiling /api/seller/product-categories ...
+ ✓ Compiled /api/seller/product-categories in 2.5s (681 modules)
+ ✓ Compiled (683 modules)
+ ○ Compiling /seller/categories ...
+ ✓ Compiled /seller/categories in 3.7s (1309 modules)
+ ⨯ SqliteError: no such column: status
+    at getData (./src/app/page.tsx:49:27)
+    at Home (./src/app/page.tsx:57:65)
+    at stringify (<anonymous>)
+ ⨯ SqliteError: no such column: status
+    at getData (./src/app/page.tsx:49:27)
+    at Home (./src/app/page.tsx:57:65)
+    at stringify (<anonymous>)
+digest: "481601920"
+ ⨯ SqliteError: no such column: status
+    at getData (./src/app/page.tsx:49:27)
+    at Home (./src/app/page.tsx:57:65)
+    at stringify (<anonymous>)
+ ⨯ SqliteError: no such column: status
+    at getData (./src/app/page.tsx:49:27)
+    at Home (./src/app/page.tsx:57:65)
+    at stringify (<anonymous>)
+digest: "481601920"
+ ✓ Compiled in 1252ms (1294 modules)
+ ⨯ upstream image response failed for https://images.unsplash.com/photo-1513519245088-0e12902e35ca?w=800 404
+ ⨯ upstream image response failed for https://images.unsplash.com/photo-1513519245088-0e12902e35ca?w=800 404
+ ⨯ upstream image response failed for https://images.unsplash.com/photo-1513519245088-0e12902e35ca?w=800 404
+ ○ Compiling /seller/dashboard ...
+ ✓ Compiled /seller/dashboard in 7.7s (2198 modules)
+ ✓ Compiled in 1024ms (1141 modules)
+ ○ Compiling /api/auth/logout ...
+ ✓ Compiled /api/auth/logout in 637ms (1186 modules)
+ ○ Compiling /login ...
+ ✓ Compiled /login in 2.4s (2337 modules)
+ ○ Compiling /live/[storeSlug] ...
+ ✓ Compiled /live/[storeSlug] in 519ms (1185 modules)
+ ✓ Compiled /api/live/[storeSlug] in 353ms (1187 modules)
+ ○ Compiling /not-found ...
+ ✓ Compiled /not-found in 1533ms (2133 modules)
+ ⨯ upstream image response failed for https://images.unsplash.com/photo-1513519245088-0e12902e35ca?w=800 404
+ ⨯ upstream image response failed for https://images.unsplash.com/photo-1513519245088-0e12902e35ca?w=800 404
+ ⨯ upstream image response failed for https://images.unsplash.com/photo-1513519245088-0e12902e35ca?w=800 404
+ ○ Compiling /api/live/[storeSlug] ...
+ ✓ Compiled /api/live/[storeSlug] in 543ms (1005 modules)
+ ⨯ upstream image response failed for https://images.unsplash.com/photo-1513519245088-0e12902e35ca?w=800 404
+ ○ Compiling /api/auth/login ...
+ ✓ Compiled /api/auth/login in 576ms (1121 modules)
+ ○ Compiling /seller/shipping-settings ...
+ ✓ Compiled /seller/shipping-settings in 840ms (1154 modules)
+ ✓ Compiled /api/seller/shipping-settings in 358ms (1156 modules)
+ ○ Compiling /seller/products ...
+ ✓ Compiled /seller/products in 742ms (1197 modules)
+ ○ Compiling /api/seller/product-categories ...
+ ✓ Compiled /api/seller/product-categories in 610ms (1199 modules)
+ ✓ Compiled (1201 modules)
+ ⨯ upstream image response failed for https://images.unsplash.com/photo-1513519245088-0e12902e35ca?w=800 404
+ ✓ Compiled /api/seller/live-shop/products in 408ms (1203 modules)
+ ✓ Compiled in 2.8s (1822 modules)
+ ✓ Compiled in 1925ms (1822 modules)
+ ✓ Compiled in 1249ms (1145 modules)
+ ✓ Compiled in 830ms (1145 modules)
+ ○ Compiling /seller/finance ...
+ ✓ Compiled /seller/finance in 2.2s (1683 modules)
+ ✓ Compiled /api/seller/products in 477ms (674 modules)
+ ✓ Compiled in 2.4s (1966 modules)
+ ○ Compiling /seller/orders ...
+ ✓ Compiled /seller/orders in 1665ms (1827 modules)
+ ○ Compiling /api/seller/orders ...
+ ✓ Compiled /api/seller/orders in 845ms (680 modules)
+ ✓ Compiled /api/seller/product-categories in 443ms (665 modules)
+ ○ Compiling /api/seller/shipping-settings ...
+ ✓ Compiled /api/seller/shipping-settings in 2.9s (1961 modules)
+ ○ Compiling /seller/dashboard ...
+ ✓ Compiled /seller/dashboard in 1450ms (1193 modules)
+ ⨯ upstream image response failed for https://images.unsplash.com/photo-1513519245088-0e12902e35ca?w=800 404
+ ✓ Compiled in 1333ms (1149 modules)
+ ✓ Compiled in 836ms (1149 modules)
+ ⨯ upstream image response failed for https://images.unsplash.com/photo-1513519245088-0e12902e35ca?w=800 404
+ ✓ Compiled in 683ms (1149 modules)
+ ○ Compiling /api/auth/logout ...
+ ✓ Compiled /api/auth/logout in 648ms (1171 modules)
+ ○ Compiling /login ...
+ ✓ Compiled /login in 981ms (1178 modules)
+ ⨯ upstream image response failed for https://images.unsplash.com/photo-1513519245088-0e12902e35ca?w=800 404
+ ○ Compiling /api/auth/login ...
+ ✓ Compiled /api/auth/login in 760ms (1113 modules)
+ ○ Compiling /api/shipping/calculate ...
+ ✓ Compiled /api/shipping/calculate in 579ms (995 modules)
+ ✓ Compiled in 2.3s (1294 modules)
+ ⨯ upstream image response failed for https://images.unsplash.com/photo-1513519245088-0e12902e35ca?w=800 404
+ ○ Compiling /admin/login ...
+ ✓ Compiled /admin/login in 4.3s (2294 modules)
+ ✓ Compiled /api/auth/logout in 330ms (1160 modules)
+ ○ Compiling /api/auth/login ...
+ ✓ Compiled /api/auth/login in 3.3s (1113 modules)
+ ○ Compiling /admin/login ...
+ ✓ Compiled /admin/login in 1267ms (1160 modules)
+ ✓ Compiled in 1712ms (2113 modules)
+ ✓ Compiled /admin/login in 465ms (1140 modules)
+ ✓ Compiled in 1338ms (1154 modules)
+ ✓ Compiled in 4.6s (2272 modules)
+ ○ Compiling /sistema ...
+ ✓ Compiled /sistema in 1264ms (2121 modules)
+ ○ Compiling /api/auth/login ...
+ ✓ Compiled /api/auth/login in 918ms (1113 modules)
+ ○ Compiling /admin/dashboard ...
+ ✓ Compiled /admin/dashboard in 2.1s (2323 modules)
+ ○ Compiling /admin/ai-assistant ...
+ ✓ Compiled /admin/ai-assistant in 2.4s (2333 modules)
+ ○ Compiling /api/ai-chat ...
+ ✓ Compiled /api/ai-chat in 590ms (1174 modules)
+Processando mensagem: Quais são os planos disponíveis?
+Enviando para Gemini...
+Resposta recebida: Os planos disponíveis são: Básico, Profissional, P
+Processando mensagem: e qual a diferença entre elees
+Enviando para Gemini...
+Resposta recebida: As diferenças entre os planos estão principalmente
+ ○ Compiling /admin/stores ...
+ ✓ Compiled /admin/stores in 3.4s (2422 modules)
+ ✓ Compiled /api/admin/stores in 497ms (1242 modules)
+ ○ Compiling /admin/marketplace ...
+ ✓ Compiled /admin/marketplace in 14.8s (5121 modules)
+[?25h
+
+C:\marketplace-sqlite>
